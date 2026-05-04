@@ -1,0 +1,13 @@
+node_modules
+dist
+sonar-project.properties
+.scannerwork
+.angular
+.cursor/rules/nx-rules.mdc
+.github/instructions/nx.instructions.md
+*.log
+.venv
+__pycache__
+*.pyc
+.env
+ai-service/models/weights/
