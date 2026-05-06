@@ -1,0 +1,1292 @@
+@use '@angular/material' as mat;
+
+:root {
+  --tt-primary: #7b61ff;
+  --tt-primary-deep: #5d2cb4;
+  --tt-accent: #e625ea;
+  --tt-accent-soft: #f3ddff;
+  --tt-surface: #ffffff;
+  --tt-surface-alt: #faf7ff;
+  --tt-page: #f0f2f6;
+  /* matches dharmaj-webapp body background */
+  --tt-text: #2f2946;
+  --tt-muted: #766f8f;
+  --tt-border: #e7e3f4;
+  --tt-shadow: 0 18px 50px rgba(93, 44, 180, 0.08);
+  --tt-gradient: linear-gradient(45deg, #8226f5 0%, #e625ea 100%);
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  font-size: 0.9rem;
+  font-weight: 400;
+  line-height: 1.4;
+  background: var(--tt-page);
+  color: var(--tt-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.page-container {
+  padding: 0 20px 28px;
+}
+
+.mat-mdc-card {
+  margin-bottom: 16px;
+  border-radius: 18px !important;
+  border: 1px solid var(--tt-border);
+  box-shadow: var(--tt-shadow) !important;
+  background: var(--tt-surface) !important;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+
+  // Draft / Planned — muted slate blue
+  &.Draft {
+    background: #e8eaf0;
+    color: #3d4466;
+  }
+
+  // Approved / Active / Completed / Mitigated — pale sage green
+  &.Approved,
+  &.Active,
+  &.Completed,
+  &.Mitigated {
+    background: #deeee5;
+    color: #2e5e3e;
+  }
+
+  // Obsolete / Closed — warm stone grey
+  &.Obsolete,
+  &.Closed {
+    background: #e9e8ec;
+    color: #5a5570;
+  }
+
+  // Proposal / Identification / Determination / Open / Pending / Scheduled — pale amber
+  &.Proposal,
+  &.Identification,
+  &.Determination,
+  &.Open,
+  &.Pending,
+  &.Scheduled {
+    background: #f5edda;
+    color: #7a5200;
+  }
+
+  // Assessment / Evaluation — pale lavender
+  &.Assessment,
+  &.Evaluation {
+    background: #ece7f5;
+    color: #4a3480;
+  }
+
+  // Accepted / Conditional — pale mauve
+  &.Accepted,
+  &.Conditional {
+    background: #f0e8f5;
+    color: #62307a;
+  }
+
+  // Implementation / Resolution / InProgress / UnderReview / UnderInvestigation — pale steel blue
+  &.Implementation,
+  &.Resolution,
+  &.InProgress,
+  &.UnderReview,
+  &.UnderInvestigation {
+    background: #dceef5;
+    color: #1f5368;
+  }
+
+  // Rejected / Overdue / Disqualified — pale rose
+  &.Rejected,
+  &.Overdue,
+  &.Disqualified {
+    background: #f5dde2;
+    color: #8b2035;
+  }
+
+  // Risk / Severity levels
+  &.Low {
+    background: #deeee5;
+    color: #2e5e3e;
+  }
+
+  &.Medium {
+    background: #f5edda;
+    color: #7a5200;
+  }
+
+  &.High {
+    background: #f5dde2;
+    color: #8b2035;
+  }
+}
+
+.action-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 -20px 20px;
+  padding: 12px 20px;
+  flex-wrap: wrap;
+  background: #fafafc;
+  border-bottom: 1px solid #e8eaf0;
+  flex-wrap: wrap;
+}
+
+.action-toolbar h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 30px;
+  letter-spacing: 0;
+  color: #000;
+}
+
+.filter-bar,
+.listing-filter-panel {
+  display: flex;
+  gap: 14px;
+  align-items: end;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding: 18px 18px 6px;
+  border: 1px solid rgba(123, 97, 255, 0.14);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(247, 243, 255, 0.98));
+  box-shadow: 0 10px 30px rgba(93, 44, 180, 0.06);
+}
+
+.search-field {
+  flex: 1 1 280px;
+  min-width: 260px;
+}
+
+.table-container {
+  overflow-x: auto;
+  margin-top: 20px;
+  background: #fff;
+  border: 1px solid #dfe3eb;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(31, 38, 54, 0.05);
+}
+
+.table-container .mat-mdc-table {
+  min-width: 100%;
+  background: transparent !important;
+  white-space: nowrap;
+}
+
+.table-container .mat-mdc-header-row {
+  min-height: 52px;
+  background: var(--tt-gradient);
+}
+
+.table-container .mat-mdc-header-cell {
+  background: transparent !important;
+  color: #fff !important;
+  font-size: 1.05rem;
+  font-weight: 500;
+  line-height: 1.5;
+  padding: 0.85rem 0.75rem;
+  border-bottom: none;
+  box-sizing: border-box;
+}
+
+.table-container .mat-mdc-header-cell:first-child {
+  border-top-left-radius: 8px;
+}
+
+.table-container .mat-mdc-header-cell:last-child {
+  border-top-right-radius: 8px;
+}
+
+.table-container .mat-mdc-row {
+  min-height: 52px;
+}
+
+.table-container .mat-mdc-row:nth-child(even) {
+  background: #f2f2f2;
+}
+
+.table-container .mat-mdc-row:hover {
+  background: #e8e8ff;
+}
+
+.table-container .mat-mdc-cell,
+.table-container .mat-mdc-footer-cell {
+  padding: 0.75rem 0.75rem;
+  color: #212529;
+  border-bottom-color: #dee2e6;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  box-sizing: border-box;
+  vertical-align: middle;
+}
+
+.table-container .mat-column-actions {
+  white-space: nowrap;
+}
+
+.table-container .mat-mdc-cell .mat-mdc-icon-button {
+  width: 38px;
+  height: 38px;
+  padding: 7px;
+  margin-right: 6px;
+  border-radius: 999px;
+  background: #f2f0f7;
+  color: #1e88ff;
+}
+
+.table-container .mat-mdc-cell .mat-mdc-icon-button:last-child {
+  margin-right: 0;
+}
+
+.table-container .mat-mdc-cell .mat-mdc-icon-button.mat-warn {
+  color: #d43c5a;
+}
+
+.table-container .mat-mdc-cell .mat-mdc-icon-button:hover {
+  background: #ece8f5;
+}
+
+mat-table {
+  width: 100%;
+}
+
+.master-form-card,
+.page-container mat-card[style*="max-width"] {
+  max-width: none !important;
+}
+
+.master-form,
+.page-container mat-card[style*="max-width"] mat-card-content>form {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 18px;
+  align-items: start;
+}
+
+.master-form>*,
+.page-container mat-card[style*="max-width"] mat-card-content>form>* {
+  min-width: 0;
+}
+
+.master-form .full-width,
+.page-container mat-card[style*="max-width"] mat-card-content>form>mat-form-field.full-width {
+  width: 100%;
+}
+
+.master-form>.form-span-2,
+.page-container mat-card[style*="max-width"] mat-card-content>form>.form-span-2 {
+  grid-column: span 2;
+}
+
+.master-form>.form-span-3,
+.page-container mat-card[style*="max-width"] mat-card-content>form>.form-span-3 {
+  grid-column: span 3;
+}
+
+.master-form>.form-span-4,
+.page-container mat-card[style*="max-width"] mat-card-content>form>.form-span-4 {
+  grid-column: 1 / -1;
+}
+
+.master-form>.grid,
+.master-form>.form-row-2,
+.master-form>mat-divider,
+.master-form>.section-label,
+.master-form>.form-section-title,
+.master-form>.form-actions,
+.page-container mat-card[style*="max-width"] mat-card-content>form>.grid,
+.page-container mat-card[style*="max-width"] mat-card-content>form>.form-row-2,
+.page-container mat-card[style*="max-width"] mat-card-content>form>mat-divider,
+.page-container mat-card[style*="max-width"] mat-card-content>form>.section-label,
+.page-container mat-card[style*="max-width"] mat-card-content>form>.form-section-title,
+.page-container mat-card[style*="max-width"] mat-card-content>form>div[style*="justify-content:flex-end"],
+.page-container mat-card[style*="max-width"] mat-card-content>form>div[style*="margin-bottom:16px"] {
+  grid-column: 1 / -1;
+}
+
+.page-container mat-card[style*="max-width"] mat-card-content>form>mat-checkbox,
+.master-form>mat-checkbox {
+  grid-column: span 2;
+  margin-top: 4px;
+}
+
+.page-container mat-card[style*="max-width"] mat-card-content>form>mat-form-field:has(textarea),
+.master-form>mat-form-field:has(textarea) {
+  grid-column: 1 / -1;
+}
+
+.form-section-title {
+  margin: 10px 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1f1534;
+}
+
+.form-section-title:first-child {
+  margin-top: 0;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #ece7f7;
+}
+
+.page-container .mat-mdc-form-field {
+  margin-bottom: 2px;
+}
+
+.page-container .mat-mdc-text-field-wrapper {
+  background: #fff !important;
+  border-radius: 12px !important;
+}
+
+.page-container .mat-mdc-form-field-subscript-wrapper {
+  min-height: 18px;
+  line-height: 1.1;
+}
+
+.page-container .mat-mdc-paginator {
+  display: none !important;
+}
+
+/* ── Pagination bar (ngx-pagination style) ──────────────── */
+.pagination-bar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0;
+  padding: 10px 0 0;
+  background: transparent;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.page-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 9px;
+  min-width: 18px;
+  min-height: 24px;
+  border: 1px solid #dee3e6;
+  background: #fff;
+  color: #333;
+  font-size: 11px;
+  line-height: 1.2;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.2s ease;
+
+  &:not(:first-child) {
+    border-left: none;
+  }
+
+  &:hover:not(.active):not(.disabled) {
+    background: #f8f9fa;
+    color: var(--tt-primary);
+  }
+
+  &.active {
+    background: #7979ff;
+    /* Dharmaj primary blue-purple */
+    color: #fff;
+    border-color: #7979ff;
+    font-weight: 600;
+    z-index: 1;
+    min-width: 24px;
+    width: 24px;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  &.disabled {
+    color: #bbb;
+    cursor: default;
+    background: #fafafa;
+    pointer-events: none;
+  }
+}
+
+.mat-mdc-raised-button.mat-primary,
+.mat-mdc-unelevated-button.mat-primary {
+  background: var(--tt-gradient) !important;
+  color: #fff !important;
+  border: none !important;
+  box-shadow: 0 12px 26px rgba(130, 38, 245, 0.28) !important;
+}
+
+.mat-mdc-outlined-button {
+  border-color: rgba(123, 97, 255, 0.28) !important;
+}
+
+.cdk-overlay-pane .mat-mdc-select-panel {
+  background: #ffffff !important;
+}
+
+.cdk-overlay-pane .mat-mdc-option .mdc-list-item__primary-text,
+.cdk-overlay-pane .mat-mdc-option .mat-pseudo-checkbox+.mdc-list-item__primary-text,
+.cdk-overlay-pane .mat-mdc-option .mat-icon {
+  color: var(--tt-text) !important;
+}
+
+.cdk-overlay-pane .mat-mdc-option.mdc-list-item--selected .mdc-list-item__primary-text,
+.cdk-overlay-pane .mat-mdc-option.mat-mdc-option-active .mdc-list-item__primary-text,
+.cdk-overlay-pane .mat-mdc-option:hover .mdc-list-item__primary-text {
+  color: var(--tt-text) !important;
+}
+
+.tt-page-band {
+  margin: 0 -20px 0;
+  /* flush to left/right edges of page-container */
+  padding: 0 20px;
+  background: #fafafc;
+  /* matches dharmaj bg-light-opac */
+  border-bottom: 1px solid #e8eaf0;
+}
+
+.tt-main-container {
+  width: 100%;
+  max-width: 100%;
+}
+
+.tt-page-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  /* dharmaj: my-3 = 1rem top/bottom */
+  flex-wrap: wrap;
+}
+
+.tt-page-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: normal;
+  /* dharmaj: font-weight: normal */
+  line-height: 30px;
+  /* dharmaj: line-height: 30px */
+  color: #000000;
+  /* dharmaj: content-color-primary = #000000 */
+}
+
+.tt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 46px;
+  width: fit-content;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.tt-btn:hover {
+  transform: translateY(-1px);
+}
+
+.tt-btn-gradient {
+  background: var(--tt-gradient);
+  color: #fff;
+  box-shadow: 0 12px 26px rgba(130, 38, 245, 0.22);
+}
+
+.tt-btn-gradient:hover,
+.tt-btn-gradient:focus,
+.tt-btn-gradient:active,
+.tt-btn-gradient:visited,
+a.tt-btn.tt-btn-gradient,
+a.tt-btn.tt-btn-gradient:hover,
+a.tt-btn.tt-btn-gradient:focus,
+a.tt-btn.tt-btn-gradient:active,
+a.tt-btn.tt-btn-gradient:visited {
+  color: #fff !important;
+  text-decoration: none;
+}
+
+a.tt-btn.tt-btn-gradient:hover *,
+a.tt-btn.tt-btn-gradient:focus *,
+.tt-btn-gradient:hover *,
+.tt-btn-gradient:focus * {
+  color: #fff !important;
+}
+
+.tt-btn-secondary {
+  background: #e7e9ef;
+  color: #303849;
+}
+
+/* ── AI Assist trigger button ── */
+.ai-trigger-btn {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px !important;
+  padding: 0;
+  background: var(--tt-gradient);
+  color: #fff;
+  border: none;
+  border-radius: 50%; /* Circular */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(130, 38, 245, 0.3);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.2s ease;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.3), transparent);
+    pointer-events: none;
+  }
+
+  i.fas, i.fa {
+    font-size: 20px !important;
+    color: #fff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    animation: ai-pulse 2s ease-in-out infinite;
+  }
+
+  &:hover {
+    opacity: 0.95;
+    transform: translateY(-1.5px);
+    box-shadow: 0 6px 18px rgba(130, 38, 245, 0.35);
+  }
+}
+
+@keyframes ai-pulse {
+  0%, 100% { transform: scale(1);    opacity: 1; }
+  50%       { transform: scale(1.15); opacity: 0.85; }
+}
+
+/* Fix mat-icon vertical alignment inside buttons */
+.tt-btn mat-icon,
+.tt-btn .mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  line-height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tt-card {
+  border: 1px solid #dfe3eb;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(31, 38, 54, 0.05);
+  margin-top: 20px;
+  /* space between page band and card — mirrors dharmaj mt-4 */
+}
+
+/* ── Card header / filter row ── matches dharmaj card-header pb-0 style ─── */
+.tt-card-header {
+  padding: 12px 18px 10px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.tt-card-body {
+  padding: 1.5rem;
+  /* Added padding to prevent fields touching edges */
+}
+
+/* Single-row filter bar: search left, show-entries right */
+.tt-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: nowrap;
+}
+
+/* Hide labels inside the filter row — dharmaj has no above-labels in listing headers */
+.tt-card-header .tt-label {
+  display: none;
+}
+
+.tt-filter-spacer {
+  flex: 1 1 auto;
+}
+
+.tt-field-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  /* Added gap between label and input */
+}
+
+/* Search: compact, fixed small width like dharmaj */
+.tt-field-block.search {
+  flex: 0 0 auto;
+  width: 180px;
+  min-width: 0;
+}
+
+.tt-field-block.compact {
+  flex: 0 0 auto;
+  min-width: 80px;
+}
+
+/* "Show" text + select + "Entries" text inline row */
+.tt-show-entries {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 1rem;
+  color: #374151;
+  white-space: nowrap;
+}
+
+.tt-show-entries select.tt-select {
+  width: auto;
+  min-width: 70px;
+  display: inline-block;
+}
+
+/* Labels in forms (outside filter row) */
+.tt-label {
+  font-size: 14px;
+  font-weight: 400;
+  color: #1e2430;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.tt-label .req,
+.tt-req {
+  color: #ef4d22;
+}
+
+/* ── Form controls — Bootstrap-matching compact height ─────────────────── */
+.tt-control,
+.tt-select,
+.tt-textarea {
+  width: 100%;
+  height: 46px;
+  /* Increased from 38px/auto */
+  padding: 0.5rem 1rem;
+  /* Increased padding */
+  border: 1px solid #dde1e6;
+  border-radius: 6px;
+  /* Slightly softer corners */
+  background: #f9fafb;
+  color: #212529;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
+.tt-textarea {
+  height: auto;
+  min-height: 72px;
+  resize: vertical;
+}
+
+.tt-control:focus,
+.tt-select:focus,
+.tt-textarea:focus {
+  outline: none;
+  border-color: #80bdff;
+  box-shadow: 0 0 0 0.2rem rgba(121, 121, 255, 0.25);
+  /* dharmaj focus ring */
+}
+
+/* ── Form Validation Styles ─────────────────────────────── */
+.tt-field-block.tt-field-invalid {
+
+  .tt-control,
+  .tt-select,
+  .tt-textarea {
+    border-color: #ef4d22 !important;
+    box-shadow: 0 0 0 0 rgba(239, 77, 34, 0) !important;
+  }
+}
+
+.tt-field-block.tt-field-invalid:focus-within {
+
+  .tt-control,
+  .tt-select,
+  .tt-textarea {
+    border-color: #ef4d22 !important;
+    box-shadow: 0 0 0 0.2rem rgba(239, 77, 34, 0.15) !important;
+  }
+}
+
+.tt-error-message {
+  color: #ef4d22;
+  font-size: 0.75rem;
+  font-weight: 500;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tt-error-message::before {
+  content: '⚠';
+  flex-shrink: 0;
+}
+
+.invalid-feedback {
+  color: #ef4d22;
+  font-size: 0.75rem;
+  font-weight: 400;
+  margin-top: 2px;
+  display: block;
+}
+
+/* Phase input styling for BMR detail */
+.phase-input {
+  width: 100%;
+  height: 38px;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid #dde1e6;
+  border-radius: 6px;
+  background: #f9fafb;
+  color: #212529;
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
+.phase-input:focus {
+  outline: none;
+  border-color: #80bdff;
+  box-shadow: 0 0 0 0.2rem rgba(121, 121, 255, 0.25);
+}
+
+.phase-input.is-invalid {
+  border-color: #ef4d22 !important;
+  box-shadow: 0 0 0 0.2rem rgba(239, 77, 34, 0.15) !important;
+}
+
+.tt-form-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 18px 18px;
+}
+
+.tt-col-3 {
+  grid-column: span 3;
+}
+
+.tt-col-2 {
+  grid-column: span 2;
+}
+
+.tt-col-1 {
+  grid-column: span 1;
+}
+
+.tt-col-4 {
+  grid-column: span 4;
+}
+
+.tt-col-5 {
+  grid-column: span 5;
+}
+
+.tt-col-6 {
+  grid-column: span 6;
+}
+
+.tt-col-7 {
+  grid-column: span 7;
+}
+
+.tt-col-8 {
+  grid-column: span 8;
+}
+
+.tt-col-9 {
+  grid-column: span 9;
+}
+
+.tt-col-10 {
+  grid-column: span 10;
+}
+
+.tt-col-11 {
+  grid-column: span 11;
+}
+
+.tt-col-12 {
+  grid-column: 1 / -1;
+}
+
+.tt-form-section {
+  margin: 10px 0 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.tt-form-divider {
+  margin: 14px 0 2px;
+  border-top: 1px solid #edf0f5;
+}
+
+.tt-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+.tt-table-wrap {
+  overflow-x: auto;
+}
+
+.tt-table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  /* dharmaj: table white-space: nowrap */
+}
+
+/* Gradient header — exactly matches dharmaj thead.pink-gradient */
+.tt-table thead {
+  background: linear-gradient(45deg, #8226f5 0%, #e625ea 100%);
+  display: table-header-group !important;
+  border-color: transparent !important;
+}
+
+.tt-table th {
+  padding: 0.85rem 0.75rem;
+  color: #fff !important;
+  font-size: 1.05rem;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  border: none !important;
+  background: transparent !important;
+
+  &:last-child {
+    text-align: right;
+  }
+}
+
+/* Data rows — dharmaj: padding: 0.25rem */
+.tt-table td {
+  padding: 0.75rem 0.75rem;
+  border-bottom: 1px solid #dee2e6;
+  color: #212529;
+  font-size: 1.05rem;
+  vertical-align: middle;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:last-child .tt-icon-actions {
+    justify-content: flex-end;
+  }
+}
+
+/* Striped rows — dharmaj uses table-striped */
+.tt-table tbody tr:nth-child(odd) {
+  background: #ffffff;
+}
+
+.tt-table tbody tr:nth-child(even) {
+  background: #f2f2f2;
+}
+
+.tt-table tbody tr:hover {
+  background: #e8e8ff;
+}
+
+/* Action icon links in table — dharmaj gradient icon style */
+.tt-icon-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.tt-icon-btn {
+  width: 35px;
+  height: 35px;
+  border: 0;
+  border-radius: 50%;
+  background: #f1f1f1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  text-decoration: none;
+  color: #1e88ff;
+  /* Solid blue for Edit/View */
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: #e8e8e8;
+  }
+
+  mat-icon,
+  i {
+    font-size: 16px;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+.tt-icon-btn.warn {
+  color: #f63b55;
+  /* Solid red for Delete */
+}
+
+.tt-empty {
+  text-align: center;
+  color: #6b7280;
+  padding: 1rem !important;
+  white-space: normal !important;
+}
+
+@media (max-width: 1280px) {
+
+  .master-form,
+  .page-container mat-card[style*="max-width"] mat-card-content>form {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .page-container {
+    padding: 0 14px 20px;
+  }
+
+  .action-toolbar {
+    margin: 0 -14px 20px;
+    padding: 12px 14px;
+  }
+
+  .tt-page-band {
+    margin: 0 -14px 0;
+    padding: 0 14px;
+  }
+
+  .master-form,
+  .page-container mat-card[style*="max-width"] mat-card-content>form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .page-container mat-card[style*="max-width"] mat-card-content>form>mat-checkbox,
+  .master-form>mat-checkbox,
+  .master-form>.form-span-2,
+  .master-form>.form-span-3,
+  .page-container mat-card[style*="max-width"] mat-card-content>form>.form-span-2,
+  .page-container mat-card[style*="max-width"] mat-card-content>form>.form-span-3 {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+
+  .master-form,
+  .page-container mat-card[style*="max-width"] mat-card-content>form {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-bar,
+  .listing-filter-panel {
+    padding: 14px 14px 4px;
+  }
+
+  .tt-col-3,
+  .tt-col-2,
+  .tt-col-1,
+  .tt-col-4,
+  .tt-col-5,
+  .tt-col-6,
+  .tt-col-7,
+  .tt-col-8 {
+    grid-column: span 6;
+  }
+}
+
+@media (max-width: 720px) {
+
+  .tt-col-1,
+  .tt-col-2,
+  .tt-col-3,
+  .tt-col-4,
+  .tt-col-5,
+  .tt-col-6,
+  .tt-col-7,
+  .tt-col-8,
+  .tt-col-9,
+  .tt-col-10,
+  .tt-col-11,
+  .tt-col-12 {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ── Radio Button Group (Pill Style) ─────────────────────────────── */
+.tt-radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tt-radio-option {
+  display: none;
+  /* hide native radio button */
+}
+
+.tt-radio-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  border: 1.5px solid #dde1e6;
+  border-radius: 999px;
+  background: #f9fafb;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: #374151;
+  transition: all 0.2s ease;
+  user-select: none;
+  white-space: nowrap;
+  font-weight: 500;
+
+  &:hover {
+    border-color: #c4c9d0;
+    background: #f3f4f6;
+  }
+}
+
+.tt-radio-option:checked+.tt-radio-label {
+  border-color: var(--tt-primary);
+  background: #f0ebff;
+  color: var(--tt-primary);
+  font-weight: 600;
+  box-shadow: 0 0 0 3px rgba(123, 97, 255, 0.1);
+}
+
+/* Severity color variants */
+.tt-radio-option:checked+.tt-radio-label.opt-critical {
+  border-color: #bf2344;
+  background: #ffe5ea;
+  color: #bf2344;
+}
+
+.tt-radio-option:checked+.tt-radio-label.opt-major {
+  border-color: #bd6e00;
+  background: #fff4df;
+  color: #bd6e00;
+}
+
+.tt-radio-option:checked+.tt-radio-label.opt-minor {
+  border-color: #1d7a45;
+  background: #e7fbef;
+  color: #1d7a45;
+}
+
+.tt-radio-option:checked+.tt-radio-label.opt-cosmetic {
+  border-color: #6b7280;
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+/* Impact level variants */
+.tt-radio-option:checked+.tt-radio-label.opt-none {
+  border-color: #1d7a45;
+  background: #e7fbef;
+  color: #1d7a45;
+}
+
+.tt-radio-option:checked+.tt-radio-label.opt-low {
+  border-color: #1d7a45;
+  background: #e7fbef;
+  color: #1d7a45;
+}
+
+.tt-radio-option:checked+.tt-radio-label.opt-medium {
+  border-color: #bd6e00;
+  background: #fff4df;
+  color: #bd6e00;
+}
+
+.tt-radio-option:checked+.tt-radio-label.opt-high {
+  border-color: #bf2344;
+  background: #ffe5ea;
+  color: #bf2344;
+}
+
+.tt-radio-option:checked+.tt-radio-label.opt-critical {
+  border-color: #bf2344;
+  background: #ffe5ea;
+  color: #bf2344;
+}
+
+/* Smart hint / info banner */
+.tt-smart-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #f0ebff;
+  border: 1px solid rgba(123, 97, 255, 0.25);
+  color: #5d2cb4;
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-top: 8px;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.tt-smart-hint.tt-hint-warning {
+  background: #fff4df;
+  border-color: rgba(189, 110, 0, 0.25);
+  color: #bd6e00;
+}
+
+.tt-smart-hint.tt-hint-success {
+  background: #e7fbef;
+  border-color: rgba(29, 122, 69, 0.25);
+  color: #1d7a45;
+}
+
+.tt-smart-hint.tt-hint-danger {
+  background: #fff5f6;
+  border-color: rgba(179, 38, 66, 0.25);
+  color: #8b2035;
+}
+
+/* ── Checkbox Styles ─────────────────────────────── */
+.tt-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+  font-size: 14px;
+  color: #374151;
+  margin: 0;
+  padding: 8px 0;
+
+  input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid #d1d5db;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+    margin: 0;
+
+    &:hover {
+      border-color: #9ca3af;
+    }
+
+    &:checked {
+      background: var(--tt-gradient);
+      border-color: var(--tt-primary);
+    }
+
+    &:checked::after {
+      content: '';
+      position: absolute;
+      left: 6px;
+      top: 2px;
+      width: 5px;
+      height: 10px;
+      border: solid white;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    &:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(123, 97, 255, 0.15);
+    }
+
+    &:disabled {
+      background: #f3f4f6;
+      border-color: #e5e7eb;
+      cursor: not-allowed;
+    }
+  }
+
+  span {
+    line-height: 1.4;
+  }
+}
+
+/* Checkbox row for multiple checkboxes in a row */
+.tt-check-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+}
+
+/* Ensure checkboxes in field blocks align properly */
+.tt-field-block .tt-check {
+  margin-top: 4px;
+}
+
+.margin-common {
+  margin-top: 15px;
+  margin-bottom: 20px;
+}
