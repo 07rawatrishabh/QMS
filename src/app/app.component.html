@@ -1,0 +1,17 @@
+<div class="wrapper" *ngIf="!isLoginPage">
+	<app-header *ngIf="!isCompanyHeader"></app-header>
+	<app-company-header *ngIf="isCompanyHeader"></app-company-header>
+	<div class="loader justify-content-center myLoader" *ngIf="loading">
+		<div class="align-self-center text-center">
+			<div class="logo-img-loader">
+				<!-- <img src="assets/images/logo-150.png" alt="" class="logo-image"> -->
+			</div>
+		</div>
+	</div>
+	<div *ngIf="!loading">
+		<router-outlet></router-outlet>
+	</div>
+	<app-sidebar></app-sidebar>
+</div>
+<app-footer *ngIf="!isLoginPage"></app-footer>
+<router-outlet *ngIf="isLoginPage"></router-outlet>
