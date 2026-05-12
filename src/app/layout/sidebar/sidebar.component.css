@@ -1,0 +1,59 @@
+.active {
+  color: #009fdb;
+  /*font-family: font-bold;*/
+}
+
+li ul li ul li {
+  width: 100%;
+  /* background-color: #562da0; */
+}
+
+.closeTab {
+  overflow: hidden;
+  max-height: 0;
+  transition: max-height 1s normal; /* Adjust the duration for your desired speed */
+}
+
+.closeTab.highlight {
+  max-height: 1000px; /* Set a large value to accommodate potential content */
+}
+
+.sidebar-accordion-toggle + .nav {
+  flex-direction: column;
+  width: 100%;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.sidebar-accordion-toggle + .nav > .nav-item,
+.sidebar-accordion-toggle + .nav > .nav-item > .nav-link {
+  width: 100%;
+}
+
+.icon-retailer{
+  margin: -6px ;
+}
+
+
+.farmer{
+  margin-left: -6px ;
+}
+
+
+/* .childLink {
+  font-size: 12px;
+  padding-left: 20px;
+}
+.mySidebar {
+  background-color: rgba(255, 255, 255, 0.559);
+}
+
+.mySidebar * {
+  color: rgb(78, 78, 78);
+}
+.activeLink.active * {
+  color: white;
+}
+
+.mySidebar .nav .nav-item .nav-link :hover {
+  color: white;
+} */

@@ -1,0 +1,191 @@
+<div class="sidebar sidebar-left">
+  <ul class="nav flex-column">
+
+    <!-- Executive Overview -->
+    <li class="nav-item">
+      <a routerLink="/qms/dashboard" routerLinkActive="active" class="nav-link pink-gradient-active">
+        <i class="fas fa-chart-line icon"></i>
+        <span>Quality Dashboard</span>
+      </a>
+    </li>
+
+    <!-- Quality Core Processes -->
+    <li class="nav-item">
+      <a href="javascript:void(0);" class="nav-link sidebar-accordion-toggle" (click)="OpenSubSidebar(901, $event)">
+        <i class="fas fa-clipboard-check icon"></i>
+        <span>Quality Management</span><i class="material-icons icon arrow">expand_more</i>
+      </a>
+      <ul class="nav closeTab" id="sideBar901">
+        <li class="nav-item">
+          <a routerLink="/qms/deviations" routerLinkActive="active" class="nav-link pink-gradient-active">
+            <i class="fas fa-exclamation-triangle icon"></i><span>Deviations</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/qms/capas" routerLinkActive="active" class="nav-link pink-gradient-active">
+            <i class="fas fa-medkit icon"></i><span>CAPA Management</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/qms/changes" routerLinkActive="active" class="nav-link pink-gradient-active">
+            <i class="fas fa-random icon"></i><span>Change Control</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/qms/oos-oot" routerLinkActive="active" class="nav-link pink-gradient-active">
+            <i class="fas fa-flask icon"></i><span>OOS / OOT Investigation</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/qms/complaints" routerLinkActive="active" class="nav-link pink-gradient-active">
+            <i class="fas fa-comment-dots icon"></i><span>Customer Complaints</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/qms/audits" routerLinkActive="active" class="nav-link pink-gradient-active">
+            <i class="fas fa-clipboard-list icon"></i><span>Audit Management</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/qms/incidents" routerLinkActive="active" class="nav-link pink-gradient-active">
+            <i class="fas fa-exclamation-circle icon"></i><span>Incident Management</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/qms/risk-assessments" routerLinkActive="active" class="nav-link pink-gradient-active">
+            <i class="fas fa-shield-alt icon"></i><span>Risk Assessment</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/qms/maintenance" routerLinkActive="active" class="nav-link pink-gradient-active">
+            <i class="fas fa-wrench icon"></i><span>Equipment Maintenance</span>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <!-- Document & Batch Control -->
+    <li class="nav-item">
+      <a href="javascript:void(0);" class="nav-link sidebar-accordion-toggle" (click)="OpenSubSidebar(902, $event)">
+        <i class="fas fa-folder-open icon"></i>
+        <span>Document & Batch Control</span><i class="material-icons icon arrow">expand_more</i>
+      </a>
+      <ul class="nav closeTab" id="sideBar902">
+        <li class="nav-item">
+          <a routerLink="/qms/sops" routerLinkActive="active" class="nav-link pink-gradient-active">
+            <i class="fas fa-file-signature icon"></i><span>SOPs & Policies</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/qms/specifications" routerLinkActive="active" class="nav-link pink-gradient-active">
+            <i class="fas fa-file-invoice icon"></i><span>Specifications</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/qms/mbr" routerLinkActive="active" class="nav-link pink-gradient-active">
+            <i class="fas fa-file-alt icon"></i><span>Master Batch Records (MBR)</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/qms/bmr-execution" routerLinkActive="active" class="nav-link pink-gradient-active">
+            <i class="fas fa-clipboard-check icon"></i><span>BMR Execution</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/qms/bmr-templates" routerLinkActive="active" class="nav-link pink-gradient-active">
+            <i class="fas fa-layer-group icon"></i><span>BMR Templates</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/qms/bpr-templates" routerLinkActive="active" class="nav-link pink-gradient-active">
+            <i class="fas fa-box icon"></i><span>BPR Templates</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/qms/controlled-copies" routerLinkActive="active" class="nav-link pink-gradient-active">
+            <i class="fas fa-copy icon"></i><span>Controlled Copies</span>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <!-- Training & Learning (LMS) -->
+    <li class="nav-item">
+      <a href="javascript:void(0);" class="nav-link sidebar-accordion-toggle" (click)="OpenSubSidebar(904, $event)">
+        <i class="fas fa-graduation-cap icon"></i>
+        <span>Training & Qualification</span><i class="material-icons icon arrow">expand_more</i>
+      </a>
+      <ul class="nav closeTab" id="sideBar904">
+        <li class="nav-item">
+          <a routerLink="/qms/courses" routerLinkActive="active" class="nav-link pink-gradient-active">
+            <i class="fas fa-book icon"></i><span>Training Courses</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/qms/trainings" routerLinkActive="active" class="nav-link pink-gradient-active">
+            <i class="fas fa-chalkboard-teacher icon"></i><span>Training Sessions</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/qms/training-records" routerLinkActive="active" class="nav-link pink-gradient-active">
+            <i class="fas fa-id-card icon"></i><span>Employee Qualification</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/qms/assessments" routerLinkActive="active" class="nav-link pink-gradient-active">
+            <i class="fas fa-tasks icon"></i><span>Assessments</span>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <!-- Organization & Governance -->
+    <li class="nav-item">
+      <a href="javascript:void(0);" class="nav-link sidebar-accordion-toggle" (click)="OpenSubSidebar(905, $event)">
+        <i class="fas fa-sitemap icon"></i>
+        <span>Organization & Governance</span><i class="material-icons icon arrow">expand_more</i>
+      </a>
+      <ul class="nav closeTab" id="sideBar905">
+        <li class="nav-item">
+          <a routerLink="/qms/sites" routerLinkActive="active" class="nav-link pink-gradient-active">
+            <i class="fas fa-building icon"></i><span>Sites & Facilities</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/qms/departments" routerLinkActive="active" class="nav-link pink-gradient-active">
+            <i class="fas fa-users icon"></i><span>Departments</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/qms/users" routerLinkActive="active" class="nav-link pink-gradient-active">
+            <i class="fas fa-user icon"></i><span>Users & Personnel</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/qms/roles" routerLinkActive="active" class="nav-link pink-gradient-active">
+            <i class="fas fa-user-tag icon"></i><span>Roles & Permissions</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/qms/access-control" routerLinkActive="active" class="nav-link pink-gradient-active">
+            <i class="fas fa-user-lock icon"></i><span>Access Control Matrix</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/qms/audit-trail" routerLinkActive="active" class="nav-link pink-gradient-active">
+            <i class="fas fa-history icon"></i><span>21 CFR Part 11 Audit Trail</span>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <!-- Plant Monitoring & Systems -->
+    <li class="nav-item">
+      <a routerLink="/qms/scada-plc-mes" routerLinkActive="active" class="nav-link pink-gradient-active">
+        <i class="fas fa-microchip icon"></i>
+        <span>SCADA / MES Integration</span>
+      </a>
+    </li>
+
+  </ul>
+</div>

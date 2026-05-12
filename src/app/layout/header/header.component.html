@@ -1,0 +1,110 @@
+<header class="main-header">
+  <div class="container-fluid" style="position: relative;">
+    <div class="row align-items-center custom_position">
+      <div class="col-auto pl-0">
+        <button class="btn pink-gradient btn-icon" id="left-menu">
+          <i class="material-icons">widgets</i>
+        </button>
+        <a class="logo">
+          <img src="assets/images/panel-logo11.png" alt="" />
+          <span class="text-hide-xs"><span class="logo-text">QMS Enterprise</span></span></a>
+      </div>
+
+      <div class="col-auto text-center">
+        <b>| </b>
+      </div>
+
+      <div class="col text-center p-xs-0" *ngIf="adminId">
+        <ul class="time-day">
+          <li class="text-right">
+            You are logged into {{ companyName }} company
+            <a href="javascript:void(0);" (click)="switchToAdminAccount()">Switch Back to Admin account</a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="col-auto pr-0 custom_right">
+
+        <!-- Smart Alerts Bell -->
+        <div class="alert-bell-wrap" (click)="toggleAlerts()" #alertOrigin>
+          <i class="fas fa-bell alert-bell-icon"></i>
+          <span class="alert-bell-badge" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
+        </div>
+
+        <!-- Alert Dropdown -->
+        <div class="alert-dropdown" *ngIf="alertsOpen">
+          <div class="alert-drop-header">
+            <div>
+              <div class="alert-drop-title"><i class="fas fa-robot"></i> Smart Alerts</div>
+              <div class="alert-drop-sub">AI-driven Quality recommendations</div>
+            </div>
+            <button class="alert-mark-all" (click)="markAllRead()">Mark all read</button>
+          </div>
+          <div class="alert-drop-list">
+            <div class="alert-drop-item" *ngFor="let a of smartAlerts" [class.unread]="!a.read" (click)="markRead(a)">
+              <div class="alert-drop-dot" [ngClass]="'dot-' + a.type"></div>
+              <div class="flex-grow-1">
+                <div class="alert-drop-item-title">{{ a.title }}</div>
+                <div class="alert-drop-item-desc">{{ a.desc }}</div>
+                <div class="alert-drop-item-time">{{ a.time }}</div>
+              </div>
+              <span class="alert-drop-tag" [ngClass]="'tag-' + a.type">{{ a.tag }}</span>
+            </div>
+          </div>
+          <!-- <div class="alert-drop-footer" routerLink="/warehouse-list" (click)="alertsOpen = false">
+            View Warehouse Dashboard <i class="fas fa-arrow-right ml-1"></i>
+          </div> -->
+        </div>
+
+        <!-- Overlay to close -->
+        <div class="alert-overlay" *ngIf="alertsOpen" (click)="alertsOpen = false"></div>
+
+        <div class="dropdown d-inline-block" ngbDropdown>
+
+          <a class="btn header-color-secondary dropdown-toggle username" href="javascript:void(0);" role="button"
+            id="dropdownMenuLink" ngbDropdownToggle aria-haspopup="true" aria-expanded="false">
+            <figure class="userpic">
+              <img src="assets/images/header_logo.jpg" alt="" />
+            </figure>
+            <h5 class="text-hide-xs ">
+              <small>Welcome, <a class="fw-bold text-primary text-uppercase">{{user_name}}</a></small>
+              <small class="header-color-secondary mt-1">({{role_name}}) </small>
+            </h5>
+          </a>
+
+          <div class="dropdown-menu dropdown-menu-end profile-dropdown" ngbDropdownMenu
+            aria-labelledby="dropdownMenuLink">
+            <div class="card">
+              <div class="card-body text-center">
+                <a>
+                  <figure class="avatar avatar-120 mx-auto my-3">
+                    <img src="assets/images/header_logo.jpg" alt="" />
+                  </figure>
+                  <h6 class="card-title mb-2 header-color-primary">
+                    {{user_name}} <br>
+                    <span>({{role_name}})</span>
+                  </h6>
+                </a>
+              </div>
+            </div>
+            <div class="dropdown-divider m-0"></div>
+            <div class="dropdown-divider m-0"></div>
+            <a class="dropdown-item pink-gradient-active" (click)="Logout()">
+              <div class="row align-items-center">
+                <div class="col">
+                  Logout
+                </div>
+
+                <div class="col-auto">
+                  <div class="text-danger ml-2">
+                    <i class="material-icons vm">exit_to_app</i>
+                  </div>
+                </div>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
