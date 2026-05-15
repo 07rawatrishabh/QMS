@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ChartConfiguration, ChartOptions, ChartType } from 'chart.js';
 import { MatCardModule } from '@angular/material/card';
@@ -74,7 +74,38 @@ interface DataNode {
   templateUrl: './scada-plc-mes-dashboard.component.html',
   styleUrl: './scada-plc-mes-dashboard.component.scss'
 })
-export class ScadaPlcMesDashboardComponent {
+export class ScadaPlcMesDashboardComponent implements OnInit, OnDestroy {
+  private eventSource: EventSource | null = null;
+
+  ngOnInit(): void {
+    if (typeof window !== 'undefined' && 'EventSource' in window) {
+      try {
+        this.eventSource = new EventSource('http://localhost:3000/api/v1/telemetry/stream');
+        this.eventSource.addEventListener('telemetry', (event: MessageEvent) => {
+          const data = JSON.parse(event.data);
+          if (data.is_breach) {
+            const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            this.alerts.unshift({
+              time: timeStr,
+              level: 'HIGH',
+              source: `SCADA-${data.asset_id}`,
+              message: `${data.asset_name}: ${data.parameter} breach (${data.value} ${data.uom}) -> Auto-Deviation Created!`
+            });
+            if (this.alerts.length > 8) this.alerts.pop();
+          }
+        });
+      } catch (e) {
+        console.warn('SSE Telemetry connection failed:', e);
+      }
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (this.eventSource) {
+      this.eventSource.close();
+    }
+  }
+
   kpiCards: KpiCard[] = [
     { title: 'Live Tags', value: '128.4K', subtitle: 'SCADA points indexed', icon: 'memory', tone: 'primary' },
     { title: 'Records Today', value: '42.8M', subtitle: 'Historian samples stored', icon: 'storage', tone: 'info' },

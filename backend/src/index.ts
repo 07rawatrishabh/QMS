@@ -40,6 +40,9 @@ import controlledCopiesRouter from './routers/controlled-copies.router';
 import auditTrailRouter from './routers/audit-trail.router';
 import dashboardRouter from './routers/dashboard.router';
 import uploadsRouter from './routers/uploads.router';
+import eSignatureRouter from './routers/e-signature.router';
+import telemetryRouter from './routers/telemetry.router';
+import reportsRouter from './routers/reports.router';
 
 const app = express();
 
@@ -107,6 +110,9 @@ v1.use('/controlled-copies', controlledCopiesRouter);
 v1.use('/audit-trail', auditTrailRouter);
 v1.use('/dashboard', dashboardRouter);
 v1.use('/uploads', uploadsRouter);
+v1.use('/e-signature', eSignatureRouter);
+v1.use('/telemetry', telemetryRouter);
+v1.use('/reports', reportsRouter);
 
 app.use('/api/v1', v1);
 

@@ -662,6 +662,32 @@ export async function initDb(): Promise<void> {
       ip_address TEXT,
       created_at TEXT DEFAULT (datetime('now'))
     );
+
+    CREATE TABLE IF NOT EXISTS e_signatures (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER REFERENCES users(id),
+      user_name TEXT NOT NULL,
+      user_email TEXT NOT NULL,
+      record_type TEXT NOT NULL,
+      record_id TEXT NOT NULL,
+      action TEXT NOT NULL,
+      reason TEXT NOT NULL,
+      hash_checksum TEXT NOT NULL,
+      ip_address TEXT,
+      signed_at TEXT DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS telemetry_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      asset_id TEXT NOT NULL,
+      asset_name TEXT NOT NULL,
+      parameter TEXT NOT NULL,
+      value REAL NOT NULL,
+      uom TEXT NOT NULL,
+      status TEXT DEFAULT 'Normal',
+      is_breach INTEGER DEFAULT 0,
+      timestamp TEXT DEFAULT (datetime('now'))
+    );
   `);
 
   // Seed initial data if empty
