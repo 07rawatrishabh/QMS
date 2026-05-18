@@ -1,0 +1,40 @@
+.company-login-page {
+    min-height: 100vh;
+}
+
+.company-login-page > .row {
+    min-height: 100vh;
+}
+
+.logo-center {
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    width: 20%;
+  }
+
+.company-login-panel {
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+.company-login-panel-image {
+    width: 100%;
+    height: 100%;
+    min-height: 100vh;
+    display: block;
+    object-fit: cover;
+}
+
+@media (max-width: 767.98px) {
+    .company-login-page,
+    .company-login-page > .row,
+    .company-login-panel,
+    .company-login-panel-image {
+        min-height: auto;
+    }
+
+    .company-login-panel-image {
+        height: auto;
+    }
+}
