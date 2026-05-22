@@ -43,6 +43,8 @@ import uploadsRouter from './routers/uploads.router';
 import eSignatureRouter from './routers/e-signature.router';
 import telemetryRouter from './routers/telemetry.router';
 import reportsRouter from './routers/reports.router';
+import aiAnalyticsRouter from './routers/ai-analytics.router';
+import escalationRouter from './routers/escalation.router';
 
 const app = express();
 
@@ -113,6 +115,8 @@ v1.use('/uploads', uploadsRouter);
 v1.use('/e-signature', eSignatureRouter);
 v1.use('/telemetry', telemetryRouter);
 v1.use('/reports', reportsRouter);
+v1.use('/ai', aiAnalyticsRouter);
+v1.use('/escalations', escalationRouter);
 
 app.use('/api/v1', v1);
 
