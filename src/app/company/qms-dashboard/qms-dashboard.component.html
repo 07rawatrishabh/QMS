@@ -1,0 +1,27 @@
+<div class="page-container dashboard-page">
+
+  <section class="stats-section">
+    <div class="section-heading">
+      <div>
+        <h2>Operational Snapshot</h2>
+        <p>Core quality workload at a glance.</p>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      @for (tile of tiles; track tile.key) {
+        <mat-card class="stat-card" [routerLink]="tile.route" style="cursor:pointer">
+          <mat-card-content>
+            <div class="stat-icon" [style.background]="tile.color">
+              <mat-icon>{{ tile.icon }}</mat-icon>
+            </div>
+            <div class="stat-info">
+              <div class="stat-value">{{ stats[tile.key] ?? '--' }}</div>
+              <div class="stat-label">{{ tile.label }}</div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+  </section>
+</div>

@@ -1,0 +1,527 @@
+<div class="loader_wrapper" *ngIf="loader">
+  <div class="form_loader"></div>
+</div>
+
+<div class="container-fluid bg-light-opac">
+  <div class="row">
+    <div class="container-fluid my-3 main-container">
+      <div class="row align-items-center">
+
+        <div class="col">
+          <h2 class="content-color-primary page-title"> Marketing Dashboard</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="container-fluid  main-container">
+
+    <div class="col-auto row mt-2 d-flex">
+      <!-- 
+        <div class="col-2" *ngIf="false">
+          <label style="font-size: 15px;">Type</label>
+          <select class="form-control" placeholder="Choose Type " [(ngModel)]="selectType">
+            <option *ngFor="let list of baseType" [ngValue]="list.id">{{ list.name }}</option>
+          </select>
+        </div> -->
+
+
+      <!-- <div class="col-auto">
+          <label style="font-size: 15px;">Select Base Filter </label>
+          <select class="form-control" placeholder="choose Type" [(ngModel)]="selectedFilterType"
+            (click)="onSelectedType(selectedFilterType)">
+            <option *ngFor="let list of filterType" [ngValue]="list.id">{{ list.name }}</option>
+          </select>
+        </div> -->
+
+
+      <!-- <div class="col-2" *ngIf="selectedFilterType == 0">
+          <label style="font-size: 15px;">Customer Type</label>
+          <select class="form-control" placeholder="choose Customer Type" [(ngModel)]="selectedCustomer"
+            (change)="OnchageCustomerType($event)">
+            <option value="all">ALL</option>
+            <option *ngFor="let list of customerList" [ngValue]="list.id">{{ list.name }}</option>
+          </select>
+        </div> -->
+
+
+      <!-- <div class="col-auto">
+          <label style="font-size: 15px;"> {{filterType[selectedFilterType].headerName}} </label>
+          <select class="form-control" placeholder="choose SKUs" [(ngModel)]="selectedObject">
+            <option value="0">ALL</option>
+            <option *ngFor="let list of filterObjectList" [ngValue]="list.id">{{ list.name }}</option>
+          </select>
+        </div> -->
+
+      <!-- <div class="col-2">
+          <label>{{filterType[selectedFilterType].headerName}}<span class="text-warning">*</span></label>
+          <app-ng-multiselect-dropdown [placeholder]="'Select'"
+            [settings]="selectedFilterType == 0 ? multiDropdownSettings:singleDropdownSettings"
+            [data]="filterObjectList" [ngClass]="{'is-invalid': false}" [(ngModel)]="selectedObject">
+          </app-ng-multiselect-dropdown>
+          <div *ngIf="false" class="invalid-feedback">
+            <div *ngIf="false">
+              {{filterType[selectedFilterType].headerName}} is required
+            </div>
+          </div>
+        </div> -->
+
+
+      <!-- <div class="col-2" style="padding-top: 35px;">
+          <h4>--OR--</h4>
+        </div> -->
+    </div>
+
+    <div class="row card m-3 fullscreen">
+      <form [formGroup]="searchForm">
+        <div class="col-12 my-1">
+          <div class="row mt-2">
+            <!-- <div class="col-auto" class="col-3">
+              <label style="font-size: 15px;">Start Date
+              </label>
+              <input type="date" class="form-control  col-12" value="" placeholder="Start Date" onkeydown="return false"
+                [(ngModel)]="startDate" />
+            </div> -->
+            <div class="col-md-3 col-lg-3">
+              <div class="form-group custom_height">
+                <label>From Date<span class="text-danger">*</span></label>
+                <input type="date" class="form-control" placeholder="" formControlName="startDate"
+                  [ngClass]="{'is-invalid': submitted && f.startDate.errors }" />
+
+                <div *ngIf="submitted && f.startDate.errors" class="invalid-feedback">
+                  <div *ngIf="f.startDate.errors.required">
+                    From Date is required
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- <div class="col-auto" class="col-3">
+              <label style="font-size: 15px;">End Date
+              </label>
+              <input type="date" class="form-control col-12" value="" onkeydown="return false" [(ngModel)]="endDate"
+                placeholder="End Date" (change)="OnSelectEndDate($event)" />
+            </div> -->
+            <div class="col-md-3 col-lg-3">
+              <div class="form-group custom_height">
+                <label>To Date<span class="text-danger">*</span></label>
+                <input type="date" class="form-control" placeholder="" formControlName="endDate"
+                  [ngClass]="{'is-invalid': submitted && f.endDate.errors }" />
+
+                <div *ngIf="submitted && f.endDate.errors" class="invalid-feedback">
+                  <div *ngIf="f.endDate.errors.required">
+                    To Date is required
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- </div>
+        <div class="row mt-1"> -->
+            <!-- <div class="col-3">
+              <label>Customer Type</label>
+              <app-ng-multiselect-dropdown [placeholder]="'Select'" [settings]="multiDropdownSettings" [data]="customerList"
+                [ngClass]="{'is-invalid': false}" [(ngModel)]="selectedCustomer" (onSelect)="OnchageCustomerType(1)"
+                (onDeSelect)="OnchageCustomerType(1)" (onSelectAll)="OnchageCustomerType(2)"
+                (onDeSelectAll)="OnchageCustomerType(3)">
+              </app-ng-multiselect-dropdown>
+              <div *ngIf="false" class="invalid-feedback">
+                <div *ngIf="false">
+                  Customer Type is required
+                </div>
+              </div>
+            </div> -->
+
+            <div class="col-md-3 col-lg-3">
+              <label>Consumer Type<span class="text-danger"></span></label>
+              <app-ng-multiselect-dropdown [placeholder]="'--Select--'" [settings]="multiDropdownSettings"
+                [data]="customerList" formControlName="consumerType" class="singleselect"
+                [ngClass]="{'is-invalid': submitted && f.consumerType.errors}">
+              </app-ng-multiselect-dropdown>
+              <div *ngIf="submitted && f.consumerType.errors" class="invalid-feedback">
+                <div *ngIf="f.consumerType.errors.required">
+                  Consumer type is required
+                </div>
+              </div>
+            </div>
+
+            <!-- 
+            <div class="col-3">
+              <label>SKUs</label>
+              <app-ng-multiselect-dropdown [placeholder]="'Select'" [settings]="multiDropdownSettings" [data]="SKUsList"
+                [ngClass]="{'is-invalid': false}" [(ngModel)]="selectedSKUs" (onSelect)="OnSelectSkus(1)"
+                (onDeSelect)="OnSelectSkus(1)" (onSelectAll)="OnSelectSkus(2)" (onDeSelectAll)="OnSelectSkus(3)">
+              </app-ng-multiselect-dropdown>
+              <div *ngIf="false" class="invalid-feedback">
+                <div *ngIf="false">
+                  SKUs is required
+                </div>
+              </div>
+            </div> -->
+            <div class="col-md-3 col-lg-3">
+              <label>SKUs<span class="text-danger"></span></label>
+              <app-ng-multiselect-dropdown [placeholder]="'--Select--'" [settings]="multiDropdownSettings"
+                [data]="SKUsList" formControlName="skus" class="singleselect"
+                [ngClass]="{'is-invalid': submitted && f.skus.errors}">
+              </app-ng-multiselect-dropdown>
+              <div *ngIf="submitted && f.skus.errors" class="invalid-feedback">
+                <div *ngIf="f.skus.errors.required">
+                  SKUs is required
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row mt-2">
+            <div class="col-md-3 col-lg-3">
+              <label>Zone<span class="text-danger"></span></label>
+              <app-ng-multiselect-dropdown [placeholder]="'--Select--'" [settings]="ZRTdropdownSettings"
+                [data]="zoneData" formControlName="zones" class="singleselect" (onSelect)="onSelectZone()"
+                (onDeSelect)="onDeSelectZone()" (onSelectAll)="onSelectAllZone()" (onDeSelectAll)="onDeSelectAllZone()">
+              </app-ng-multiselect-dropdown>
+            </div>
+            <!-- (onDeSelect)="onDeSelectZone($event.id)" -->
+
+            <div class="col-md-3 col-lg-3">
+              <label>Region<span class="text-danger"></span></label>
+              <app-ng-multiselect-dropdown [placeholder]="'--Select--'" [settings]="ZRTdropdownSettings"
+                [data]="regionData" formControlName="regions" class="singleselect" (onSelect)="onSelectRegion()"
+                (onDeSelect)="onDeSelectRegion()" (onSelectAll)="onSelectAllRegion()"
+                (onDeSelectAll)="onDeSelectAllRegion()">
+              </app-ng-multiselect-dropdown>
+            </div>
+
+            <div class="col-md-3 col-lg-3">
+              <label>Territory<span class="text-danger"></span></label>
+              <app-ng-multiselect-dropdown [placeholder]="'--Select--'" [settings]="ZRTdropdownSettings"
+                [data]="territoryData" formControlName="territories" class="singleselect"
+                (onSelectAll)="onSelectAllTerritory()" (onDeSelectAll)="onDeSelectAllTerritory()">
+              </app-ng-multiselect-dropdown>
+            </div>
+            <div class="col-md-3 col-lg-3" style="margin-top: 32px;">
+              <!-- <button type="reset" (click)="schemeResetFilters()" class="btn btn-secondary float-right ml-2">
+                <span class="material-icons" style="font-size: large;">
+                  replay
+                </span>
+                Reset
+              </button> -->
+
+              <button type="submit" (click)="getPointsOutFlow()" class="btn pink-gradient float-right ml-1">
+                <i class="fas fa-thin fa-filter"></i>Filter
+              </button>
+            </div>
+          </div>
+          <hr>
+        </div>
+      </form>
+      <div class="col-12 ">
+        <div class="row">
+          <div class="col-3">
+            <label>Scheme Name<span class="text-warning">*</span></label>
+            <app-ng-multiselect-dropdown [placeholder]="'Select'" [settings]="singleDropdownSettings"
+              [data]="schemeList" [ngClass]="{'is-invalid': submitted && selectedScheme.length == 0}"
+              [(ngModel)]="selectedScheme">
+            </app-ng-multiselect-dropdown>
+            <div *ngIf="submitted1" class="invalid-feedback">
+              <div *ngIf="submitted1 && selectedScheme.length == 0">
+                Schemes is required
+              </div>
+            </div>
+          </div>
+          <div class="col-3">
+            <label style="font-size: 15px;">Duration<span class="text-warning">*</span> </label>
+            <app-ng-multiselect-dropdown [placeholder]="'Select'" [settings]="durationSettings" [data]="durationList"
+              [(ngModel)]="selectedDurationData" (onSelect)="onDurationSelect($event)"
+              (onDeSelect)="onDurationDeSelect($event)">
+            </app-ng-multiselect-dropdown>
+          </div>
+          <!-- </div>
+        <div class="row mt-1"> -->
+          <div class="col-3" *ngIf="selectedFilter === 'c'">
+            <label style="font-size: 15px;">Start Date<span class="text-warning">*</span>
+            </label>
+            <input type="date" class="form-control  col-12" value="" placeholder="Start Date" onkeydown="return false"
+              [(ngModel)]="filterStartDate" />
+          </div>
+
+          <div class="col-3" *ngIf="selectedFilter === 'c'">
+            <label style="font-size: 15px;">End Date<span class="text-warning">*</span>
+            </label>
+            <input type="date" class="form-control  col-12" value="" placeholder="End Date" onkeydown="return false"
+              [(ngModel)]="filterEndDate" />
+          </div>
+
+        </div>
+        <hr>
+      </div>
+      <div class="col-12 my-4">
+
+        <button type="submit" (click)="onApplyFilter()" class="btn pink-gradient float-right ml-1">
+          <i class="fas fa-thin fa-filter"></i>Apply
+        </button>
+        <button type="reset" (click)="resetFilters(true)" class="btn btn-secondary float-right ml-2">
+          <span class="material-icons" style="font-size: large;">
+            replay
+          </span>
+          Reset
+        </button>
+
+      </div>
+    </div>
+    <div class="row mt-2 ml-1 d-flex">
+    </div>
+  </div>
+</div>
+<div class="container-fluid mt-2 main-container">
+
+  <!-- ---------------- Data Tiles -->
+  <!-- <div class="row">
+    <div class="col-12 col-md-6 col-lg-3">
+      <div class="card mb-4">
+        <div class="card-body">
+          <div class="media">
+            <div class="icon-circle icon-50 bg-light-success mr-3">
+              <i class="material-icons">search</i>
+            </div>
+            <div class="media-body">
+              <p class="content-color-secondary mb-0">
+                {{ selectedDurationTitle }} Verified Products
+              </p>
+              <h4 class="content-color-primary mb-3">
+                {{
+                  dailyVerifiedProductCount != null
+                    ? dailyVerifiedProductCount
+                    : "-"
+                }}
+              </h4>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-6 col-lg-3">
+      <div class="card mb-4">
+        <div class="card-body">
+          <div class="media">
+            <div class="icon-circle icon-50 bg-light-primary mr-3">
+              <i class="material-icons">check_circle</i>
+            </div>
+            <div class="media-body">
+              <p class="content-color-secondary mb-0">
+                {{ selectedDurationTitle }} Registered Products
+              </p>
+              <h4 class="content-color-primary mb-3">
+                {{
+                  dailyRegisterProductsCount != null
+                    ? dailyRegisterProductsCount
+                    : "-"
+                }}
+              </h4>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-6 col-lg-3">
+      <div class="card mb-4">
+        <div class="card-body">
+          <div class="media">
+            <div class="icon-circle icon-50 bg-light-warning mr-3">
+              <i class="material-icons">map</i>
+            </div>
+            <div class="media-body">
+              <p class="content-color-secondary mb-0">
+                {{ selectedDurationTitle }} Verified Products (City Spread)
+              </p>
+              <h4 class="content-color-primary mb-3">
+                {{ cityCount != null ? cityCount : "-" }}
+              </h4>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-6 col-lg-3">
+      <div class="card mb-4">
+        <div class="card-body">
+          <div class="media">
+            <div class="icon-circle icon-50 bg-light-danger mr-3">
+              <i class="material-icons">supervisor_account</i>
+            </div>
+            <div class="media-body">
+              <p class="content-color-secondary mb-0">
+                {{ selectedDurationTitle }} Verified Product (M:
+                {{
+                  dailyVerifiedProductCountDemo
+                    ? dailyVerifiedProductCountDemo.m
+                    : "0"
+                }}
+                , F:
+                {{
+                  dailyVerifiedProductCountDemo
+                    ? dailyVerifiedProductCountDemo.f
+                    : "0"
+                }})
+              </p>
+              <div class="ml-0 pl-0 row">
+                <div>M</div>
+                <div class="progress progress-small ml-1 mr-0" style="position: unset; margin: auto auto auto 0px;"
+                  [ngStyle]="{
+                    width: dailyVerifiedProductCountDemoPer.m + '%'
+                  }">
+                  <div class="progress-bar col-12" style="background-color: #8500ff;" role="progressbar" aria-valuenow="25" aria-valuemin="0"
+                    aria-valuemax="100"></div>
+                </div>
+              </div>
+              <div class="ml-0 pl-0 row">
+                <div>F</div>
+                <div class="progress progress-small ml-2 mr-0" style="position: unset; margin: auto auto auto 0px;"
+                  [ngStyle]="{
+                    width: dailyVerifiedProductCountDemoPer.f + '%'
+                  }">
+                  <div class="progress-bar col-12" style="background-color: #ff47d7 !important" role="progressbar" aria-valuenow="25" aria-valuemin="0"
+                    aria-valuemax="100"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div> -->
+
+
+  <div class="row">
+
+    <div class="col-12 col-md-12 col-lg-6">
+      <div class="card mb-4 align-items-center">
+        <div class="loader_wrapper" *ngIf="WeeklyBrandVerifiedLoader">
+          <div class="form_loader"></div>
+        </div>
+
+        <div class="card-header">
+          <div class="media">
+            <div class="media-body ">
+              <h4 class="content-color-primary mb-0">
+                {{getBaseTypeName()}} - {{ selectedDurationTitle }} Break up chart
+              </h4>
+            </div>
+          </div>
+          <div class="row" id="graphfilter"></div>
+        </div>
+
+        <div class="card-body" style="min-height: 332px; height: 100%;min-width: 562px; width: 100%; max-height: 332px;"
+          *ngIf="!doughnutLoader">
+          <div class="control-section" style="overflow-y: auto;">
+            <!-- <canvas class="doughtnut_chart" baseChart [data]="doughnutChartData" type="doughnut"
+              [options]="pieChartOptions">
+            </canvas> -->
+            <!-- <canvas class="doughnut_chart" baseChart [data]="doughnutChartData" type="doughnut"
+              [options]="pieChartOptions" [labels]="doughnutChartData.labels"></canvas> -->
+            <!-- <canvas class="doughnut_chart" baseChart [data]="doughnutChartData" [options]="pieChartOptions"
+              [plugins]="chartPlugins" type="doughnut"></canvas>
+            <canvas baseChart [data]="doughnutChartData" [options]="pieChartOptions" [chartType]="'doughnut'"></canvas> -->
+            <canvas class="doughtnut_chart" baseChart [data]="doughnutChartData" [labels]="doughnutChartLabels1"
+              [options]="doughnutChartOptions" type="doughnut"></canvas>
+          </div>
+        </div>
+        <div class="card-body" style="min-height: 332px;" *ngIf="doughnutLoader">
+          <div class="form_loader" style="top: 40%;left: 5%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Line Chart Data Start -->
+    <div class="col-12 col-md-12 col-lg-6">
+      <div class="card mb-4 fullscreen ">
+        <div class="loader_wrapper" *ngIf="WeeklyBrandVerifiedlineLoader">
+          <div class="form_loader"></div>
+        </div>
+        <div class="card-header">
+          <div class="media">
+            <div class="media-body align-items-center text-center">
+              <h4 class="content-color-primary mb-0">
+                {{getBaseTypeName()}} - {{ selectedDurationTitle }} Cumulative Time Chart
+              </h4>
+            </div>
+          </div>
+          <div class="row" id="graphfilter"></div>
+        </div>
+        <div class="card-body" style="min-height: 332px;" *ngIf="!graphLoader">
+          <div class="control-section">
+            <div style="width: 100%;">
+              <canvas *ngIf="lineChartData.length > 0" baseChart [datasets]="lineChartData" [labels]="lineChartLabels"
+                [options]="lineChartOptions" [legend]="lineChartLegend" type="line" style="height: 300px; width: 100%;">
+              </canvas>
+            </div>
+          </div>
+        </div>
+        <div class="card-body" style="min-height: 332px;" *ngIf="graphLoader">
+          <div class="form_loader" style="top: 40%;left: 5%;"></div>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="col-12 col-md-12 col-lg-6">
+      <div class="card mb-4 fullscreen ">
+        <div class="loader_wrapper" *ngIf="WeeklyBrandVerifiedMapLoader">
+          <div class="form_loader"></div>
+        </div>
+        <div class="card-header">
+          <div class="media">
+            <div class="media-body align-items-center text-center">
+              <h4 class="content-color-primary mb-0">
+                {{getBaseTypeName()}} - {{ selectedDurationTitle }} Geography Chart
+              </h4>
+            </div>
+          </div>
+          <div class="row" id="graphfilter"></div>
+        </div>
+        <div class="card-body" style="min-height: 332px;">
+          <div class="control-section">
+            <div class="worldmap" id="mapindiawrap"></div>
+          </div>
+          <br />
+        </div>
+        <!-- <div class="card-body" style="min-height: 332px;" *ngIf="mapLoader">
+            <div class="form_loader" style="top: 40%;left: 5%;"></div>
+          </div> -->
+      </div>
+    </div>
+
+
+    <div class="col-12 col-md-12 col-lg-6">
+      <div class="card mb-4 fullscreen ">
+        <div class="loader_wrapper" *ngIf="WeeklyBrandVerifiedDemoLoader">
+          <div class="form_loader"></div>
+        </div>
+
+        <div class="card-header">
+          <div class="media">
+            <div class="media-body align-items-center text-center">
+              <h4 class="content-color-primary mb-0">
+                {{getBaseTypeName()}} - {{ selectedDurationTitle }} Time Period Bar Chart
+              </h4>
+            </div>
+          </div>
+          <div class="row" id="graphfilter"></div>
+        </div>
+        <div class="card-body" style="min-height: 332px;" *ngIf="!graphLoader">
+          <div class="control-section">
+            <div style="width: 100%;">
+              <canvas *ngIf="lineChartData.length > 0" baseChart [datasets]="barChartData" [labels]="barChartLabels"
+                [options]="barChartOptions" type="bar" style="height: 300px; width: 100%;">
+              </canvas>
+            </div>
+          </div>
+        </div>
+        <div class="card-body" style="min-height: 332px;" *ngIf="graphLoader">
+          <div class="form_loader" style="top: 40%;left: 5%;"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>

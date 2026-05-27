@@ -1,0 +1,868 @@
+<div class="loader_wrapper" *ngIf="loader">
+  <div class="form_loader"></div>
+</div>
+
+<div class="container-fluid bg-light-opac">
+  <div class="row">
+    <div class="container-fluid my-3 main-container">
+      <div class="row align-items-center">
+        <div class="col">
+          <h2 class="content-color-primary page-title">
+            Authentication Dashboard
+          </h2>
+          <!-- <p class="content-color-secondary page-sub-title">Creative, amazing and awesome</p> -->
+        </div>
+      </div>
+      <div class="col-12 row">
+        <div class="col-2">
+          <label style="font-size: 15px;">Duration </label>
+          <app-ng-multiselect-dropdown [placeholder]="'Select Duration'" [data]="filterList"
+            [(ngModel)]="selectedFilterItems" [settings]="singleDropdownSettings" (onSelect)="onFilterChange($event)">
+          </app-ng-multiselect-dropdown>
+        </div>
+        <div class="col-2" *ngIf="selectedFilter === 'c'">
+          <label style="font-size: 15px;">Start Date </label>
+          <input type="text" class="form-control daterange col-12" name="datepickerStart" value="" id="startDate"
+            onkeydown="return false" />
+        </div>
+        <div class="col-2" *ngIf="selectedFilter === 'c'">
+          <label style="font-size: 15px;">End Date </label>
+          <input type="text" class="form-control daterange col-12" name="datepickerEnd" value="" id="endDate"
+            onkeydown="return false" />
+        </div>
+
+        <div class="col-1">
+          <button class="btn btn-circle pink-gradient btn-rounded" style="position: absolute; bottom: 0;"
+            (click)="onApplyClick()" data-dismiss="modal">
+            <i class="material-icons vm">filter_list</i>
+            <span>Apply</span>
+          </button>
+        </div>
+        <div class="col">
+          <button style="position: absolute; bottom: 0; right: 0;" class="btn btn-rounded primary-gradient ml-3"
+            (click)="onBackClick()">
+            <span class="material-icons">
+              keyboard_arrow_left
+            </span>
+            Back
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid mt-4 main-container" *ngIf="!displayReport.status">
+  <div class="row">
+    <div class="col-12 col-md-6 col-lg-6">
+      <div class="card mb-4 fullscreen">
+        <div class="loader_wrapper" *ngIf="showSameNumberLoader">
+          <div class="form_loader"></div>
+        </div>
+        <div class="card-header">
+          <div class="media">
+            <div class="media-body row">
+              <div class="col">
+                <h4 class="content-color-primary mb-0">
+                  Multiple Codes Scanned By Same Number
+                </h4>
+                <div style="font-size: small;">
+                  Explore data to click on the marker in Map
+                </div>
+              </div>
+              <!-- <div class="col-auto" *ngIf="markers.sameNoDiffCode.length > 0">
+                <button class="btn btn-outline-primary" (click)="viewReport('sameNoDiffCode')">
+                  <span class="material-icons large"> assessment </span>
+                </button>
+              </div> -->
+            </div>
+          </div>
+          <div class="row" id="graphfilter"></div>
+        </div>
+        <div class="card-body" style="min-height: 246px;">
+          <div class="control-section map-responsive">
+            <agm-map [latitude]="latitude" [longitude]="longitude" [fitBounds]="true">
+              <agm-marker *ngFor="let marker of markers.sameNoDiffCode" [latitude]="marker.lat" [longitude]="marker.lng"
+                [agmFitBounds]="true" [animation]="'DROP'" [opacity]="marker.alpha" [markerDraggable]="true"
+                (markerClick)="
+                        selectMarker($event, marker.data, 'sameNoDiffCode')
+                      " [title]="marker.title">
+              </agm-marker>
+            </agm-map>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-lg-6">
+      <div class="card mb-4 fullscreen">
+        <div class="loader_wrapper" *ngIf="showSameCodeDiffCityLoader">
+          <div class="form_loader"></div>
+        </div>
+        <div class="card-header">
+          <div class="media">
+            <div class="media-body row">
+              <div class="col">
+                <h4 class="content-color-primary mb-0">
+                  Same Code Scanned From Different Cities
+                </h4>
+                <div style="font-size: small;" *ngIf="sameCodeDiffCityResult.length > 0">
+                  Last
+                  <span style="font-weight: 500;">{{
+                    sameCodeDiffCityResult[0].code
+                    }}</span>
+                  code scanned on
+                  {{
+                  sameCodeDiffCityResult[0].createdAt
+                  | customDate
+                  }}
+                </div>
+              </div>
+              <div class="col-auto" *ngIf="sameCodeDiffCityResult.length > 0">
+                <button class="btn btn-outline-primary" (click)="viewReport('sameCodeDiffCity')">
+                  <span class="material-icons large"> assessment </span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="row" id="graphfilter"></div>
+        </div>
+        <div class="card-body" style="min-height: 246px;">
+          <div class="control-section map-responsive">
+            <agm-map [latitude]="latitude" [longitude]="longitude" [fitBounds]="true">
+              <agm-marker *ngFor="let marker of markers.sameCodeDiffCity" [latitude]="marker.lat"
+                [longitude]="marker.lng" [agmFitBounds]="true" [animation]="'DROP'" [opacity]="marker.alpha"
+                [markerDraggable]="true" (markerClick)="
+                        selectMarker($event, marker.data, 'sameCodeDiffCity', '1')
+                      ">
+              </agm-marker>
+            </agm-map>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-lg-6">
+      <div class="card mb-4 fullscreen">
+        <div class="loader_wrapper" *ngIf="sameLocationDiffCodeLoader">
+          <div class="form_loader"></div>
+        </div>
+        <div class="card-header">
+          <div class="media">
+            <div class="media-body row">
+              <div class="col">
+                <h4 class="content-color-primary mb-0">
+                  Multiple Codes Scanned From Same Location
+                </h4>
+                <div style="font-size: small;" *ngIf="sameLocationDiffCodeResult.length > 0">
+                  Last detected in the
+                  <span style="font-weight: 500;">{{
+                    sameLocationDiffCodeResult[
+                    sameLocationDiffCodeResult.length - 1
+                    ].cityName
+                    }}</span>
+                  city at
+                  {{
+                  sameLocationDiffCodeResult[
+                  sameLocationDiffCodeResult.length - 1
+                  ].createdAt | customDate
+                  }}
+                </div>
+              </div>
+              <div class="col-auto" *ngIf="sameLocationDiffCodeResult.length > 0">
+                <button class="btn btn-outline-primary" (click)="viewReport('sameLocationDiffCode', '1')">
+                  <span class="material-icons large"> assessment </span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="row" id="graphfilter"></div>
+        </div>
+        <div class="card-body" style="min-height: 246px;">
+          <div class="control-section map-responsive">
+            <agm-map [latitude]="latitude" [longitude]="longitude" [fitBounds]="true">
+              <agm-marker *ngFor="let marker of markers.sameLocationDiffCode" [latitude]="marker.lat"
+                [longitude]="marker.lng" [agmFitBounds]="true" [animation]="'DROP'" [opacity]="marker.alpha"
+                [markerDraggable]="true" (markerClick)="
+                        selectMarker($event, marker.data, 'sameLocationDiffCode', '2')
+                      ">
+              </agm-marker>
+            </agm-map>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-lg-6">
+      <div class="card mb-4 fullscreen">
+        <div class="loader_wrapper" *ngIf="expCodeLoader">
+          <div class="form_loader"></div>
+        </div>
+        <div class="card-header">
+          <div class="media">
+            <div class="media-body row">
+              <div class="col">
+                <h4 class="content-color-primary mb-0">
+                  Expired Codes Scanned from any location
+                </h4>
+                <div style="font-size: small;">
+                  Explore data to click on the marker in Map
+                </div>
+              </div>
+              <div class="col-auto" *ngIf="expCodesFromAnyLocResult.length > 0">
+                <button class="btn btn-outline-primary" (click)="viewReport('expCodeAnyLoc', '3')">
+                  <span class="material-icons large"> assessment </span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="row" id="graphfilter"></div>
+        </div>
+        <div class="card-body" style="min-height: 246px;">
+          <div class="control-section map-responsive">
+            <agm-map [latitude]="latitude" [longitude]="longitude" [fitBounds]="true">
+              <agm-marker *ngFor="let marker of markers.expCodesFromAnyLoc" [latitude]="marker.lat"
+                [longitude]="marker.lng" [agmFitBounds]="true" [animation]="'DROP'" [opacity]="marker.alpha"
+                [markerDraggable]="true" (markerClick)="
+                        selectMarker($event, marker.data, 'expCodeAnyLoc', '3')
+                      " [title]="marker.data.code_id">
+              </agm-marker>
+            </agm-map>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="container-fluid mt-4 main-container" *ngIf="displayReport.status">
+  <div class="row">
+    <div class="col-12 col-md-12 col-lg-12">
+      <div class="card mb-4 fullscreen">
+        <!-- <div class="loader_wrapper">
+                    <div class="form_loader"></div>
+                </div> -->
+        <div class="card-header">
+          <div class="media mb-3">
+            <div class="media-body">
+              <h4 class="content-color-primary mb-0">
+                {{
+                displayReport.sameCodeDiffCity
+                ? "Same Code Scanned From Different City"
+                : displayReport.complaints
+                ? "Complaints and Registered Product Verified Multiple Times "
+                : displayReport.sameLocationDiffCode
+                ? "Multiple Codes Scanned From Same Location"
+                : displayReport.expCodeAnyLoc
+                ? "Expired Codes Scanned From any Location"
+                : "Multiple Codes Scanned By Same Number"
+                }}
+              </h4>
+            </div>
+          </div>
+          <div class="col-4 mb-3 pl-0 pull-left" *ngIf="displayReport.sameNoDiffCode">
+            <label for="">Select Mobile No. </label>
+            <app-ng-multiselect-dropdown [placeholder]="'Select Mobile Number'" [data]="mobileOptions"
+              [(ngModel)]="selectedMobileNumber" [settings]="singleDropdownSettings"
+              (onSelect)="onChangeMobileNo($event)">
+            </app-ng-multiselect-dropdown>
+          </div>
+
+          <!-- <div class="col-3 mb-3 pl-0 pull-left" *ngIf="displayReport.complaints"> -->
+          <!-- <label for="">Select Report </label> -->
+          <!-- <select name="" class="form-control" id="" (change)="onChangeReportType($event.target.value)">
+                <option ngValue="report" *ngFor="let report of ['Complaints', 'Verified Products']">{{ report }}</option>
+              </select> -->
+          <!-- </div> -->
+
+          <div class="col-4 mb-3 pl-0 pull-left d-none" *ngIf="displayReport.sameCodeDiffCity">
+            <label for="">Select QR Code </label>
+            <app-ng-multiselect-dropdown [placeholder]="'Select Code Index'" [data]="codeOptions"
+              [settings]="singleDropdownSettings" (onSelect)="onChangeCodeIndex($event)">
+            </app-ng-multiselect-dropdown>
+          </div>
+
+          <!-- <div class="col-4 mb-3 pl-0 pull-left" *ngIf="displayReport.multipleCodeFromStore">
+                        <label for="">Select Store </label>
+                        <select name="" class="form-control" [(ngModel)]="storeSelect" id=""
+                            (change)="onChangeCodeIndex($event)">
+                            <option [value]=i *ngFor="let store of storeReportData; let i = index">{{ store.storeName }}
+                            </option>
+                        </select>
+                    </div> -->
+          <div class="row" id="graphfilter"></div>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <!-- <div *ngIf="displayReport.multipleCodeFromStore">
+                            <b>Store Type</b> : {{storeReportData[selectedCodeIndex].storeType}} <br>
+                            <b>Store Latitude</b> : {{storeReportData[selectedCodeIndex].storeLat}} <br>
+                            <b>Store Longitude</b> : {{storeReportData[selectedCodeIndex].storeLng}} <br>
+                            <b>Address</b> : {{storeReportData[selectedCodeIndex].storeAddress}} <br><br>
+  
+                            <table class="table table-striped table-hover align-middle " id="dataTables-example">
+                                <thead class="pink-gradient">
+                                    <tr>
+                                        <th>
+                                            Sr No.
+                                        </th>
+                                        <th [class.active]="order === 'customerName'"
+                                            (click)="setOrder('customerName')">
+                                            Customer Name<span [hidden]="reverse"
+                                                class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                                                class="fas fa-sort-amount-down"></span>
+                                        </th>
+                                        <th [class.active]="order === 'gender'" (click)="setOrder('gender')">
+                                            Gender<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                                                [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                                        </th>
+                                        <th [class.active]="order === 'mobileNo'" (click)="setOrder('mobileNo')">
+                                            Mobile No.<span [hidden]="reverse"
+                                                class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                                                class="fas fa-sort-amount-down"></span>
+                                        </th>
+                                        <th [class.active]="order === 'code'" (click)="setOrder('code')">
+                                            Scanned Code<span [hidden]="reverse"
+                                                class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                                                class="fas fa-sort-amount-down"></span>
+                                        </th>
+                                        <th [class.active]="order === 'createdAt'" (click)="setOrder('createdAt')">
+                                            Scanned At<span [hidden]="reverse"
+                                                class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                                                class="fas fa-sort-amount-down"></span>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="
+                    let result of storeReportData[selectedCodeIndex].data
+                      | orderBy: order:reverse:'case-insensitive'
+                      | paginate
+                        : { itemsPerPage: currentLimit, currentPage: p };
+                    let i = index
+                  ">
+                                        <td>{{ (p - 1) * currentLimit + i + 1 }}</td>
+                                        <td>{{ result.customerName }}</td>
+                                        <td>{{ result.gender }}</td>
+                                        <td>{{ result.mobileNo }}</td>
+                                        <td>{{ result.code }}</td>
+                                        <td>{{ result.createdAt | date: "dd-MM-yyyy hh:mm:ss" }}</td>
+                                    </tr>
+                                    <tr class="nodata_found">
+                                        <td *ngIf="
+                      (
+                        storeReportData[selectedCodeIndex].data
+                        | orderBy: order:reverse:'case-insensitive'
+                      ).length <= 0
+                    " colspan="6">
+                                            No Record Found
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div> -->
+            <!-- complaint report -->
+            <!-- <table class="table table-striped table-hover align-middle " id="dataTables-example" *ngIf="
+                  displayReport.complaints && complaintReportType != 'Complaints'
+                ">
+                            <thead class="pink-gradient">
+                                <tr>
+                                    <th>
+                                        Sr No.
+                                    </th>
+                                    <th [class.active]="order === 'createdAt'" (click)="setOrder('createdAt')">
+                                        Verified On<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                                            [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                                    </th>
+                                    <th [class.active]="order === 'createdAt'" (click)="setOrder('createdAt')">
+                                        Product<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                                            [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                                    </th>
+                                    <th [class.active]="order === 'createdAt'" (click)="setOrder('createdAt')">
+                                        Product Code<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                                            [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                                    </th>
+                                    <th [class.active]="order === 'cellnumber'" (click)="setOrder('cellnumber')">
+                                        Reg. User Mobile No.<span [hidden]="reverse"
+                                            class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                                            class="fas fa-sort-amount-down"></span>
+                                    </th>
+                                    <th [class.active]="order === 'cellnumber'" (click)="setOrder('cellnumber')">
+                                        Verified Mobile No.<span [hidden]="reverse"
+                                            class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                                            class="fas fa-sort-amount-down"></span>
+                                    </th>
+                                    <th [class.active]="order === 'productName'" (click)="setOrder('productName')">
+                                        Verified Latitude
+                                        <span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                                            [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                                    </th>
+                                    <th [class.active]="order === 'productName'" (click)="setOrder('productName')">
+                                        Verified Longitude
+                                        <span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                                            [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                                    </th>
+                                    <th [class.active]="order === 'complain_message'"
+                                        (click)="setOrder('complain_message')">
+                                        Verified City
+                                        <span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                                            [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                                    </th>
+                                    <th [class.active]="order === 'complain_message'"
+                                        (click)="setOrder('complain_message')">
+                                        Verified State
+                                        <span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                                            [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="
+                      let result of complaintReportData
+                        | orderBy: order:reverse:'case-insensitive'
+                        | paginate
+                          : { itemsPerPage: currentLimit, currentPage: p };
+                      let i = index
+                    ">
+                                    <td>{{ (p - 1) * currentLimit + i + 1 }}</td>
+                                    <td>{{ result.createdAt | date: "dd-MM-yyyy hh:mm:ss" }}</td>
+                                    <td>{{ result.productName }}</td>
+                                    <td>{{ result.code }}</td>
+                                    <td>{{ result.regCellNo }}</td>
+                                    <td>{{ result.cellnumber }}</td>
+                                    <td>{{ result.latitude }}</td>
+                                    <td>{{ result.longitude }}</td>
+                                    <td>{{ result.city.city_name }}</td>
+                                    <td>{{ result.city.state.state_name }}</td>
+                                </tr>
+                                <tr class="nodata_found">
+                                    <td *ngIf="
+                        (
+                          complaintReportData
+                          | orderBy: order:reverse:'case-insensitive'
+                        ).length <= 0
+                      " colspan="10">
+                                        No Record Found
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table> -->
+
+            <!-- complaint report -->
+            <!-- <table class="table table-striped table-hover align-middle " id="dataTables-example" *ngIf="
+                  displayReport.complaints && complaintReportType == 'Complaints'
+                ">
+                            <thead class="pink-gradient">
+                                <tr>
+                                    <th>
+                                        Sr No.
+                                    </th>
+                                    <th [class.active]="order === 'createdAt'" (click)="setOrder('createdAt')">
+                                        Complained On<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                                            [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                                    </th>
+                                    <th [class.active]="order === 'cellnumber'" (click)="setOrder('cellnumber')">
+                                        Mobile No.<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                                            [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                                    </th>
+                                    <th [class.active]="order === 'productName'" (click)="setOrder('productName')">
+                                        Product
+                                        <span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                                            [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                                    </th>
+                                    <th [class.active]="order === 'complain_message'" (click)="setOrder('complain_message')">
+                      Complain
+                      <span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="
+                      let result of complaintReportData
+                        | orderBy: order:reverse:'case-insensitive'
+                        | paginate
+                          : { itemsPerPage: currentLimit, currentPage: p };
+                      let i = index
+                    ">
+                                    <td>{{ (p - 1) * currentLimit + i + 1 }}</td>
+                                    <td>{{ result.createdAt | date: "dd-MM-yyyy hh:mm:ss" }}</td>
+                                    <td>{{ result.cellnumber }}</td>
+                                    <td>{{ result.productName }}</td>
+                                    <td>
+                                        <button class="btn btn-sm pink-gradient btn-rounded" data-toggle="modal"
+                                            data-target="#viewComplainModal"
+                                            (click)="onSetComplainImage(result.front_image, result.back_image, result.purchased_bill)">View
+                                            Images</button>
+                                    </td>
+                                    <td>{{ result.complain_message }}</td>
+                                </tr>
+                                <tr class="nodata_found">
+                                    <td *ngIf="
+                        (
+                          complaintReportData
+                          | orderBy: order:reverse:'case-insensitive'
+                        ).length <= 0
+                      " colspan="8">
+                                        No Record Found
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table> -->
+
+            <!-- multiple codes scanned from same city -->
+            <table class="table table-striped table-hover align-middle " id="dataTables-example" *ngIf="displayReport.sameLocationDiffCode">
+              <thead class="pink-gradient">
+                <tr>
+                  <th>
+                    Sr No.
+                  </th>
+                  <th [class.active]="order === 'createdAt'" (click)="setOrder('createdAt')">
+                    Scanned Date and Time<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                      [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="order === 'phoneNumber'" (click)="setOrder('phoneNumber')">
+                    Mobile No.<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                      class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="
+                        order === 'product.name'
+                      " (click)="
+                        setOrder('product.name')
+                      ">
+                    Product
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                      class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="
+                        order === 'unique_code'
+                      " (click)="
+                        setOrder('unique_code')
+                      ">
+                    QR Code
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                      class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="order === 'latitude'" (click)="setOrder('latitude')">
+                    Latitude
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                      class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="order === 'longitude'" (click)="setOrder('longitude')">
+                    Longitude
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                      class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="order === 'city.state.state_name'" (click)="setOrder('city.state.state_name')">
+                    State
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                      class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="order === 'city.city_name'" (click)="setOrder('city.city_name')">
+                    City
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                      class="fas fa-sort-amount-down"></span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="
+                      let result of sameLocationDiffCodeTemp
+                        | orderBy: order:reverse:false
+                        | paginate
+                          : { itemsPerPage: currentLimit, currentPage: p };
+                      let i = index
+                    ">
+                  <td>{{ (p - 1) * currentLimit + i + 1 }}</td>
+                  <td>{{ result.createdAt | customDate }}</td>
+                  <td>{{ result.phone }}</td>
+                  <td>{{ result.product.name }}</td>
+                  <td>{{ result.unique_code }}</td>
+                  <td>{{ result.latitude }}</td>
+                  <td>{{ result.longitude }}</td>
+                  <td>{{ result.city.state.name }}</td>
+                  <td>{{ result.city.name }}</td>
+                </tr>
+                <tr class="nodata_found">
+                  <td *ngIf="
+                        (
+                          sameLocationDiffCodeResult        
+                          | orderBy: order:reverse
+                        ).length <= 0
+                      " colspan="8">
+                    No Record Found
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- same code scanned from diffrent cities -->
+            <table class="table table-striped table-hover align-middle " id="dataTables-example" *ngIf="displayReport.sameCodeDiffCity">
+              <thead class="pink-gradient">
+                <tr>
+                  <th>
+                    Sr No.
+                  </th>
+                  <th [class.active]="order === 'createdAt'" (click)="setOrder('createdAt')">
+                    Scanned Date and Time<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                      [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="order === 'phoneNumber'" (click)="setOrder('phoneNumber')">
+                    Mobile No.<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                      class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="
+                        order === 'product.name'
+                      " (click)="
+                        setOrder('trusted_qrcode.product_batch.product.name')
+                      ">
+                    Product
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                      class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="order === 'unique_code'" (click)="setOrder('unique_code')">
+                    Unique Code
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                      class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="order === 'latitude'" (click)="setOrder('latitude')">
+                    Latitude
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                      class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="order === 'longitude'" (click)="setOrder('longitude')">
+                    Longitude
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                      class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="order === 'city.state.state_name'" (click)="setOrder('city.state.state_name')">
+                    State
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                      class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="order === 'city.city_name'" (click)="setOrder('city.city_name')">
+                    City
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                      class="fas fa-sort-amount-down"></span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="
+                      let result of sameCodeDiffCityResult[selectedCodeIndex].data
+                        | orderBy: order:reverse:false
+                        | paginate
+                          : { itemsPerPage: currentLimit, currentPage: p };
+                      let i = index
+                    ">
+                  <td>{{ (p - 1) * currentLimit + i + 1 }}</td>
+                  <td>{{ result.createdAt | customDate }}</td>
+                  <td>{{ result?.phone }}</td>
+                  <td>{{ result.product.name }}</td>
+                  <td>{{ result.unique_code }}</td>
+                  <td>{{ result.latitude }}</td>
+                  <td>{{ result.longitude }}</td>
+                  <td>{{ result.city.state.name }}</td>
+                  <td>{{ result.city.name }}</td>
+                </tr>
+                <tr class="nodata_found">
+                  <td *ngIf="
+                        (
+                          sameCodeDiffCityResult[selectedCodeIndex].data
+                          | orderBy: order:reverse
+                        ).length <= 0
+                      " colspan="8">
+                    No Record Found
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- multiple codes scanned by same number -->
+            <table class="table table-striped table-hover align-middle " id="dataTables-example" *ngIf="displayReport.sameNoDiffCode">
+              <thead class="pink-gradient">
+                <tr>
+                  <th>
+                    Sr No.
+                  </th>
+                  <th [class.active]="order === 'createdAt'" (click)="setOrder('createdAt')">
+                    Scanned Date and Time<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                      [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="order === 'customer.cellnumber'" (click)="setOrder('customer.cellnumber')">
+                    Mobile No.<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                      class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="
+                        order === 'trusted_qrcode.product_batch.product.name'
+                      " (click)="
+                        setOrder('trusted_qrcode.product_batch.product.name')
+                      ">
+                    Product
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                      class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="order === 'code'" (click)="setOrder('code')">
+                    Code
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                      class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="order === 'latitude'" (click)="setOrder('latitude')">
+                    Latitude
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                      class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="order === 'longitude'" (click)="setOrder('longitude')">
+                    Longitude
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                      class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="order === 'state'" (click)="setOrder('state')">
+                    State
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                      class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="order === 'city'" (click)="setOrder('city')">
+                    City
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                      class="fas fa-sort-amount-down"></span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="
+                      let number of result[selectedCity].data[selectedSameNo]
+                        | orderBy: order:reverse:false
+                        | paginate
+                          : { itemsPerPage: currentLimit, currentPage: p };
+                      let i = index
+                    ">
+                  <td>{{ (p - 1) * currentLimit + i + 1 }}</td>
+                  <td>{{ number.createdAt | customDate }}</td>
+                  <td>{{ selectedSameNo }}</td>
+                  <td>
+                    {{
+                    number.product.name
+                    ?
+                    number.product.name
+                    : "-"
+                    }}
+                  </td>
+                  <td>{{ number.code }}</td>
+                  <td>{{ number.latitude }}</td>
+                  <td>{{ number.longitude }}</td>
+                  <td>{{ number.city.state.name }}</td>
+                  <td>{{ number.city.name }}</td>
+                </tr>
+                <tr class="nodata_found">
+                  <td *ngIf="
+                        (
+                          result[selectedCity].data[selectedSameNo]
+                          | orderBy: order:reverse
+                        ).length <= 0
+                      " colspan="8">
+                    No Record Found
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- expired codes scanned from any location -->
+            <table class="table table-striped table-hover align-middle " id="dataTables-example" *ngIf="displayReport.expCodeAnyLoc">
+              <thead class="pink-gradient">
+                <tr>
+                  <th>
+                    Sr No.
+                  </th>
+                  <th [class.active]="order === 'createdAt'" (click)="setOrder('createdAt')">
+                    Scanned Date and Time<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                      [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="order === 'phoneNumber'" (click)="setOrder('phoneNumber')">
+                    Mobile No.<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                      class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="
+                        order === 'product.name'
+                      " (click)="
+                        setOrder('product.name')
+                      ">
+                    Product
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                      class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="
+                        order === 'unique_code'
+                      " (click)="
+                        setOrder('unique_code')
+                      ">
+                    QR Code
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                      class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="order === 'latitude'" (click)="setOrder('latitude')">
+                    Latitude
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                      class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="order === 'longitude'" (click)="setOrder('longitude')">
+                    Longitude
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                      class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="order === 'city.state.state_name'" (click)="setOrder('city.state.state_name')">
+                    State
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                      class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="order === 'city.city_name'" (click)="setOrder('city.city_name')">
+                    City
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                      class="fas fa-sort-amount-down"></span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="
+                      let result of expCodesTemp
+                        | orderBy: order:reverse:false
+                        | paginate
+                          : { itemsPerPage: currentLimit, currentPage: p };
+                      let i = index
+                    ">
+                  <td>{{ (p - 1) * currentLimit + i + 1 }}</td>
+                  <td>{{ result.createdAt | customDate }}</td>
+                  <td>{{ result?.consumers?.phone ?? (result?.channel_partners?.phone ) ?? '-' }}</td>
+                  <td>{{ result.product.name }}</td>
+                  <!-- <td>{{ result.code_id }}</td> -->
+                  <td>{{ result.unique_code }}</td>
+                  <td>{{ result.latitude }}</td>
+                  <td>{{ result.longitude }}</td>
+                  <td>{{ result.city.state.name }}</td>
+                  <td>{{ result.city.name }}</td>
+                </tr>
+                <tr class="nodata_found">
+                  <td *ngIf="
+                        (
+                            expCodesTemp
+                          | orderBy: order:reverse
+                        ).length <= 0
+                      " colspan="8">
+                    No Record Found
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="col-sm-12">
+          <div class="text-right margin-common">
+            <pagination-controls (pageChange)="p = $event"></pagination-controls>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
