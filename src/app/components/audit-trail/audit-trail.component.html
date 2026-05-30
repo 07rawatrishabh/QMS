@@ -1,0 +1,44 @@
+<div class="tt-audit-trail-container">
+      <div class="tt-audit-header" (click)="toggleExpanded()">
+        <mat-icon>{{ expanded ? 'expand_less' : 'expand_more' }}</mat-icon>
+        <span>Audit Trail</span>
+        <span class="audit-count">{{ logs.length }} records</span>
+      </div>
+
+      @if (expanded && logs.length > 0) {
+        <div class="tt-audit-list">
+          @for (log of logs; track log.id; let i = $index) {
+            <div class="tt-audit-item" [class.even]="i % 2 === 1">
+              <div class="audit-timestamp">
+                {{ log.timestamp | date:'dd MMM yyyy, HH:mm' }}
+              </div>
+              <div class="audit-action">
+                {{ getActionLabel(log.action) }}
+              </div>
+              <div class="audit-actor">
+                {{ log.actor }}
+              </div>
+              @if (log.field_changed) {
+                <div class="audit-details">
+                  <span class="field-name">{{ log.field_changed }}</span>
+                  @if (log.old_value) {
+                    <span class="old-value">{{ log.old_value }}</span>
+                  }
+                  <span class="arrow">→</span>
+                  @if (log.new_value) {
+                    <span class="new-value">{{ log.new_value }}</span>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      @if (expanded && logs.length === 0) {
+        <div class="tt-audit-empty">
+          <mat-icon>history</mat-icon>
+          <span>No audit history available</span>
+        </div>
+      }
+    </div>

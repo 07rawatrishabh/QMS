@@ -1,0 +1,68 @@
+<!-- <ng-select [items]="data" [multiple]="!mergedSettings.singleSelection" [bindLabel]="mergedSettings.textField"
+    [placeholder]="placeholder" [(ngModel)]="value" [disabled]="disabled" (change)="onModelChange($event)"
+    (remove)="onItemDeSelect($event)" (clear)="onContainerClear()" (close)="onDropDownClose.emit()"
+    [closeOnSelect]="mergedSettings.singleSelection || mergedSettings.closeDropDownOnSelection">
+ 
+    <ng-template ng-label-tmp let-item="item" let-clear="clear">
+        <div class="custom-label-tag">
+            <span class="custom-label-text">{{item[mergedSettings.textField]}}</span>
+            <span class="custom-label-clear" (click)="clear(item); $event.stopPropagation()" aria-hidden="true">x</span>
+        </div>
+    </ng-template>
+    <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+        <input id="item-{{index}}" type="checkbox" [checked]="item$.selected"
+            style="margin-right: 10px; transform: scale(1.2);" />
+        <span>{{item[mergedSettings.textField]}}</span>
+    </ng-template>
+</ng-select> -->
+
+<ng-select #select [items]="data" [multiple]="!mergedSettings.singleSelection" [bindLabel]="mergedSettings.textField"
+    [ngModel]="value" (ngModelChange)="onModelChange($event)"
+    [placeholder]="(value && (value.length > 0 || mergedSettings.singleSelection)) ? '' : placeholder"
+    [disabled]="disabled" [dropdownPosition]="dropdownPosition" [appendTo]="appendTo || null" [searchable]="false" [clearable]="false" class="custom-ng-select" (clear)="onContainerClear()"
+    (close)="onDropDownClose.emit()" [closeOnSelect]="mergedSettings.singleSelection">
+
+    <ng-template ng-header-tmp>
+        <div class="select-all-row"
+            *ngIf="!mergedSettings.singleSelection && mergedSettings.enableCheckAll && data?.length > 0"
+            (click)="toggleSelectAll()" (mousedown)="$event.preventDefault()">
+            <input type="checkbox" [checked]="isAllSelected()" style="margin-right: 10px;"
+                (click)="$event.preventDefault()" />
+            <span>{{ isAllSelected() ? mergedSettings.unSelectAllText : mergedSettings.selectAllText }}</span>
+        </div>
+        <div class="search-row" *ngIf="mergedSettings.allowSearchFilter" (click)="$event.stopPropagation()"
+            (mousedown)="$event.stopPropagation()">
+            <input type="text" class="search-input" placeholder="{{mergedSettings.searchPlaceholderText}}"
+                (input)="select.filter($any($event.target).value)" (click)="$event.stopPropagation()"
+                (mousedown)="$event.stopPropagation()" (keydown)="$event.stopPropagation()" />
+        </div>
+    </ng-template>
+
+    <ng-template ng-label-tmp let-item="item" let-clear="clear">
+        <div class="custom-label-tag">
+            <span class="custom-label-text">{{ item[mergedSettings.textField] }}</span>
+            <span class="custom-label-clear" (mousedown)="onClearClick($event, item, clear)">
+                ×
+            </span>
+        </div>
+    </ng-template>
+
+    <ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
+        <div class="custom-label-tag" *ngFor="let item of items | slice:0:mergedSettings.itemsShowLimit">
+            <span class="custom-label-text">{{ item[mergedSettings.textField] }}</span>
+            <span class="custom-label-clear" (mousedown)="onClearClick($event, item, clear)">
+                ×
+            </span>
+        </div>
+        <div class="custom-label-tag" *ngIf="items.length > mergedSettings.itemsShowLimit">
+            <span class="custom-label-text">+{{ items.length - mergedSettings.itemsShowLimit }} more</span>
+        </div>
+    </ng-template>
+
+    <ng-template ng-option-tmp let-item="item" let-item$="item$">
+        <div class="option-row multiselect-item-checkbox" (click)="handleOptionClick($event, item)">
+            <input type="checkbox" [checked]="item$.selected" (click)="$event.preventDefault()" />
+            <div class="option-text">{{ item[mergedSettings.textField] }}</div>
+        </div>
+    </ng-template>
+</ng-select>

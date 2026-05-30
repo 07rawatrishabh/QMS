@@ -1,0 +1,85 @@
+.tt-related-records {
+      background: #f9f9fb;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 12px 0;
+    }
+    .tt-related-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: #3d3655;
+      margin-bottom: 10px;
+    }
+    .tt-related-header mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      color: #6c47d6;
+    }
+    .tt-related-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tt-related-item {
+      display: flex;
+      align-items: center;
+    }
+    .tt-related-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      padding: 8px 12px;
+      background: #fff;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: background 0.2s, box-shadow 0.2s;
+      border: 1px solid #e8e8e8;
+    }
+    .tt-related-link:hover {
+      background: #f3f0ff;
+      box-shadow: 0 2px 8px rgba(108, 71, 214, 0.15);
+    }
+    .record-id {
+      font-weight: 600;
+      color: #6c47d6;
+      min-width: 80px;
+      font-size: 0.85rem;
+    }
+    .record-title {
+      flex: 1;
+      color: #333;
+      font-size: 0.9rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .status-chip {
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .status-chip.Approved,
+    .status-chip.Completed,
+    .status-chip.Closed {
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+    .status-chip.Implementation,
+    .status-chip.Investigating {
+      background: #fff3cd;
+      color: #856404;
+    }
+    .status-chip.Identification,
+    .status-chip.Received,
+    .status-chip.Scheduled {
+      background: #e3f2fd;
+      color: #1565c0;
+    }

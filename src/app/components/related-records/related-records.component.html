@@ -1,0 +1,19 @@
+@if (records && records.length > 0) {
+      <div class="tt-related-records">
+        <div class="tt-related-header">
+          <mat-icon>link</mat-icon>
+          <span>{{ title }}</span>
+        </div>
+        <div class="tt-related-list">
+          @for (record of records; track record.id) {
+            <div class="tt-related-item">
+              <a [routerLink]="getLink(record)" class="tt-related-link">
+                <span class="record-id">{{ record.displayId }}</span>
+                <span class="record-title">{{ record.title }}</span>
+                <span class="status-chip {{ record.status }}">{{ record.status }}</span>
+              </a>
+            </div>
+          }
+        </div>
+      </div>
+    }

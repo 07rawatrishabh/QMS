@@ -1,0 +1,399 @@
+$base-color: #337ab7;
+$disable-background-color: #eceeef;
+
+.multiselect-dropdown {
+  position: relative;
+  width: 100%;
+  font-size: inherit;
+  font-family: inherit;
+
+  .dropdown-btn {
+    display: inline-block;
+    border: 1px solid #adadad;
+    width: 100%;
+    padding: 6px 12px;
+    margin-bottom: 0;
+    font-weight: normal;
+    line-height: 1.52857143;
+    text-align: left;
+    vertical-align: middle;
+    cursor: pointer;
+    background-image: none;
+    border-radius: 4px;
+
+    .selected-item-container {
+      display: flex;
+      float: left;
+
+      .selected-item {
+        border: 1px solid $base-color;
+        margin-right: 4px;
+        background: $base-color;
+        padding: 0px 5px;
+        color: #fff;
+        border-radius: 2px;
+        float: left;
+        max-width: 100px;
+
+        span {
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        a {
+          text-decoration: none;
+        }
+      }
+    }
+
+    .selected-item:hover {
+      box-shadow: 1px 1px #959595;
+    }
+
+    .dropdown-multiselect__caret {
+      line-height: 16px;
+      display: block;
+      position: absolute;
+      box-sizing: border-box;
+      width: 40px;
+      height: 38px;
+      right: 1px;
+      top: 0px;
+      padding: 4px 8px;
+      margin: 0;
+      text-decoration: none;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .dropdown-multiselect__caret:before {
+      position: relative;
+      right: 0;
+      top: 65%;
+      color: #999;
+      margin-top: 4px;
+      border-style: solid;
+      border-width: 8px 8px 0 8px;
+      border-color: #999999 transparent;
+      content: "";
+    }
+
+    .dropdown-multiselect--active .dropdown-multiselect__caret {
+      transform: rotateZ(180deg);
+    }
+  }
+
+  .disabled {
+    &>span {
+      background-color: $disable-background-color;
+    }
+  }
+}
+
+.dropdown-list {
+  position: absolute;
+  padding-top: 6px;
+  width: 100%;
+  z-index: 100;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  background: #fff;
+  margin-top: 10px;
+  box-shadow: 0px 1px 5px #959595;
+
+  ul {
+    padding: 0px;
+    list-style: none;
+    overflow: auto;
+    margin: 0px;
+  }
+
+  li {
+    padding: 6px 10px;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .filter-textbox {
+    border-bottom: 1px solid #ccc;
+    position: relative;
+    padding: 10px;
+
+    input {
+      border: 0px;
+      width: 100%;
+      padding: 0px 0px 0px 26px;
+    }
+
+    input:focus {
+      outline: none;
+    }
+  }
+}
+
+.multiselect-item-checkbox:hover {
+  background-color: #e4e3e3;
+}
+
+.multiselect-item-checkbox input[type='checkbox'] {
+  border: 0;
+  clip: rect(0 0 0 0);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  width: 1px;
+}
+
+.multiselect-item-checkbox input[type='checkbox']:focus+div:before,
+.multiselect-item-checkbox input[type='checkbox']:hover+div:before {
+  border-color: $base-color;
+  background-color: #f2f2f2;
+}
+
+.multiselect-item-checkbox input[type='checkbox']:active+div:before {
+  transition-duration: 0s;
+}
+
+.multiselect-item-checkbox input[type='checkbox']+div {
+  position: relative;
+  padding-left: 2em;
+  vertical-align: middle;
+  user-select: none;
+  cursor: pointer;
+  margin: 0px;
+  color: #000;
+}
+
+.multiselect-item-checkbox input[type='checkbox']+div:before {
+  box-sizing: content-box;
+  content: '';
+  color: $base-color;
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  margin-top: -9px;
+  border: 2px solid $base-color;
+  text-align: center;
+  transition: all 0.4s ease;
+}
+
+.multiselect-item-checkbox input[type='checkbox']+div:after {
+  box-sizing: content-box;
+  content: '';
+  background-color: $base-color;
+  position: absolute;
+  top: 50%;
+  left: 4px;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  transform: scale(0);
+  transform-origin: 50%;
+  transition: transform 200ms ease-out;
+}
+
+.multiselect-item-checkbox input[type='checkbox']:disabled+div:before {
+  border-color: #cccccc;
+}
+
+.multiselect-item-checkbox input[type='checkbox']:disabled:focus+div:before .multiselect-item-checkbox input[type='checkbox']:disabled:hover+div:before {
+  background-color: inherit;
+}
+
+.multiselect-item-checkbox input[type='checkbox']:disabled:checked+div:before {
+  background-color: #cccccc;
+}
+
+.multiselect-item-checkbox input[type='checkbox']+div:after {
+  background-color: transparent;
+  top: 50%;
+  left: 4px;
+  width: 8px;
+  height: 3px;
+  margin-top: -4px;
+  border-style: solid;
+  border-color: #ffffff;
+  border-width: 0 0 3px 3px;
+  border-image: none;
+  transform: rotate(-45deg) scale(0);
+}
+
+.multiselect-item-checkbox input[type='checkbox']:checked+div:after {
+  content: '';
+  transform: rotate(-45deg) scale(1);
+  transition: transform 200ms ease-out;
+}
+
+.multiselect-item-checkbox input[type='checkbox']:checked+div:before {
+  animation: borderscale 200ms ease-in;
+  background: $base-color;
+}
+
+.multiselect-item-checkbox input[type='checkbox']:checked+div:after {
+  transform: rotate(-45deg) scale(1);
+}
+
+@keyframes borderscale {
+  50% {
+    box-shadow: 0 0 0 2px $base-color;
+  }
+}
+
+.custom-label-tag {
+  display: inline-block;
+  background-color: $base-color;
+  color: #fff;
+  border-radius: 2px;
+  margin-right: 5px;
+  border: 1px solid $base-color;
+  padding: 0 5px;
+  font-size: 0.9em;
+
+  .custom-label-text {
+    margin-right: 5px;
+  }
+
+  .custom-label-clear {
+    cursor: pointer;
+    font-weight: bold;
+    display: inline-block;
+    padding-left: 4px;
+    border-left: 1px solid rgba(255, 255, 255, 0.5);
+
+    &:hover {
+      color: #eaeaea;
+    }
+  }
+}
+
+/* Dropdown panel */
+::ng-deep .custom-ng-select .ng-dropdown-panel {
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  background-color: #ffffff;
+  z-index: 9999 !important;
+  position: absolute !important;
+}
+
+::ng-deep .custom-ng-select .ng-dropdown-panel.ng-select-bottom {
+  top: 100%;
+  bottom: auto;
+  margin-top: 4px;
+}
+
+::ng-deep .custom-ng-select .ng-dropdown-panel.ng-select-top {
+  top: auto;
+  bottom: 100%;
+  margin-bottom: 4px;
+}
+
+/* Search row */
+::ng-deep .custom-ng-select .ng-dropdown-header {
+  padding: 0;
+  background: #fff;
+  border-bottom: 1px solid #ddd;
+}
+
+::ng-deep .custom-ng-select .select-all-row {
+  padding: 8px 12px;
+  cursor: pointer;
+  border-bottom: 1px solid #ccc;
+  display: flex;
+  align-items: center;
+}
+
+::ng-deep .custom-ng-select .select-all-row:hover {
+  background-color: #f5f5f5;
+}
+
+::ng-deep .custom-ng-select .search-row {
+  padding: 10px;
+}
+
+::ng-deep .custom-ng-select .search-row input {
+  width: 100%;
+  height: 38px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+
+/* Main Dropdown Container - Input Styling */
+::ng-deep .custom-ng-select .ng-select-container {
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  min-height: 38px;
+  align-items: center;
+  background-color: #fff;
+  padding-left: 8px;
+  /* Give some space for the placeholder/content */
+}
+
+/* Main Dropdown Container Pointer - High Specificity */
+::ng-deep .custom-ng-select,
+::ng-deep .custom-ng-select .ng-select-container,
+::ng-deep .custom-ng-select .ng-value-container {
+  cursor: pointer !important;
+}
+
+::ng-deep .custom-ng-select .ng-input,
+::ng-deep .custom-ng-select .ng-input>input {
+  cursor: pointer !important;
+}
+
+::ng-deep .custom-ng-select .ng-arrow-wrapper {
+  cursor: pointer;
+}
+
+::ng-deep .custom-ng-select .ng-clear-wrapper {
+  cursor: pointer;
+}
+
+/* Options */
+::ng-deep .custom-ng-select .ng-option {
+  padding: 4px 8px;
+  cursor: pointer !important;
+}
+
+::ng-deep .custom-ng-select .option-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer !important;
+}
+
+/* Checkbox look */
+::ng-deep .custom-ng-select .option-row input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  cursor: pointer !important;
+}
+
+/* Arrow Styling */
+::ng-deep .custom-ng-select .ng-arrow-wrapper {
+  padding-right: 10px;
+}
+
+::ng-deep .custom-ng-select .ng-arrow-wrapper .ng-arrow {
+  border-color: #999 transparent transparent;
+  border-style: solid;
+  border-width: 5px 5px 2.5px;
+}
+
+::ng-deep .custom-ng-select.ng-select-opened .ng-arrow-wrapper .ng-arrow {
+  top: -2px;
+  border-color: transparent transparent #999;
+  border-width: 0 5px 5px;
+}
+
+/* Hide placeholder when value is selected */
+::ng-deep .custom-ng-select.ng-has-value .ng-placeholder {
+  display: none !important;
+}

@@ -1,0 +1,75 @@
+@if (open) {
+  <div class="ai-overlay" (click)="close()"></div>
+  <div class="ai-panel">
+    <div class="ai-panel-header">
+      <div class="ai-header-left">
+        <div class="ai-logo">
+          <i class="fas fa-robot"></i>
+        </div>
+        <div>
+          <div class="ai-title">AI Insights</div>
+          <div class="ai-subtitle">Powered by TrustTags Intelligence</div>
+        </div>
+      </div>
+      <button class="ai-close-btn" (click)="close()">
+        <i class="material-icons">close</i>
+      </button>
+    </div>
+
+    @if (loading) {
+      <div class="ai-loading">
+        <div class="ai-spinner">
+          <div class="spinner-ring"></div>
+        </div>
+        <div class="ai-loading-text">Analysing context...</div>
+        <div class="ai-loading-sub">Applying pharma GMP intelligence</div>
+      </div>
+    }
+
+    @if (!loading && response) {
+      <div class="ai-summary">
+        <i class="material-icons" style="font-size:15px;color:#0f766e;flex-shrink:0;">info</i>
+        <span>{{ response.summary }}</span>
+      </div>
+
+      <div class="ai-suggestions">
+        @for (s of response.suggestions; track s.field) {
+          <div class="ai-suggestion-card">
+            <div class="ai-suggestion-header">
+              <span class="ai-suggestion-label">{{ s.label }}</span>
+              @if (!isInsightOnly && applied.has(s.field)) {
+                <span class="ai-applied-badge"><i class="material-icons" style="font-size:12px;">check</i> Applied</span>
+              }
+            </div>
+
+            @if (isInsightOnly) {
+              <ul class="ai-insight-list">
+                @for (item of s.value.split('|'); track item) {
+                  <li>{{ item.trim() }}</li>
+                }
+              </ul>
+            } @else {
+              <div class="ai-suggestion-value">{{ s.value }}</div>
+              @if (!applied.has(s.field)) {
+                <button class="ai-apply-btn" (click)="applySuggestion(s)">
+                  <i class="material-icons" style="font-size:14px;">arrow_downward</i> Apply
+                </button>
+              }
+            }
+          </div>
+        }
+      </div>
+
+      <div class="ai-panel-footer">
+        <button class="ai-regen-btn" (click)="regenerate()">
+          <i class="material-icons" style="font-size:15px;">refresh</i> Regenerate
+        </button>
+        @if (!isInsightOnly) {
+          <button class="ai-apply-all-btn" (click)="applyAll()">
+            <i class="material-icons" style="font-size:15px;">done_all</i> Apply All
+          </button>
+        }
+      </div>
+    }
+  </div>
+}

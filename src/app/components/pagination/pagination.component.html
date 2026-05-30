@@ -1,0 +1,31 @@
+@if (totalPages > 0) {
+  <div class="tt-pagination-wrap fullscreen">
+    <ul class="ngx-pagination">
+      <li class="pagination-previous" [class.disabled]="page === 1">
+        @if (page !== 1) {
+          <a (click)="changePage(page - 1)">Previous</a>
+        } @else {
+          <span>Previous</span>
+        }
+      </li>
+
+      @for (p of pageNumbers; track p) {
+        <li [class.current]="p === page">
+          @if (p !== page) {
+            <a (click)="changePage(p)"><span>{{ p }}</span></a>
+          } @else {
+            <span>{{ p }}</span>
+          }
+        </li>
+      }
+
+      <li class="pagination-next" [class.disabled]="page === totalPages">
+        @if (page !== totalPages) {
+          <a (click)="changePage(page + 1)">Next</a>
+        } @else {
+          <span>Next</span>
+        }
+      </li>
+    </ul>
+  </div>
+}

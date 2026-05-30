@@ -1,0 +1,87 @@
+:host {
+  display: block;
+}
+
+.tt-pagination-wrap {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 4px 4px;
+}
+
+/* ── ngx-pagination base styles (cloned from library) ───────────────── */
+.ngx-pagination {
+  margin-left: 0;
+  margin-bottom: 0;
+  padding-left: 0;
+  list-style: none;
+}
+.ngx-pagination::before,
+.ngx-pagination::after {
+  content: ' ';
+  display: table;
+}
+.ngx-pagination::after {
+  clear: both;
+}
+.ngx-pagination li {
+  -moz-user-select: none;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+  margin-right: 0.0625rem;
+  border-radius: 0;
+  display: inline-block;
+}
+.ngx-pagination a,
+.ngx-pagination button,
+.ngx-pagination > li > span {
+  color: #0a0a0a;
+  display: block;
+  padding: 0.1875rem 0.625rem;
+  border-radius: 0;
+  text-decoration: none;
+}
+.ngx-pagination a:hover,
+.ngx-pagination button:hover {
+  background: #e6e6e6;
+}
+.ngx-pagination .current {
+  background: #2199e8;
+  color: #fefefe;
+  cursor: default;
+}
+
+.ngx-pagination .disabled,
+.ngx-pagination .disabled > span {
+  color: #cacaca;
+  cursor: default;
+}
+.ngx-pagination .disabled:hover {
+  background: transparent;
+}
+.ngx-pagination a,
+.ngx-pagination button {
+  cursor: pointer;
+}
+.ngx-pagination .pagination-previous a::before,
+.ngx-pagination .pagination-previous > span::before {
+  content: '«';
+  display: inline-block;
+  margin-right: 0.5rem;
+}
+.ngx-pagination .pagination-next a::after,
+.ngx-pagination .pagination-next > span::after {
+  content: '»';
+  display: inline-block;
+  margin-left: 0.5rem;
+}
+
+/* ── .fullscreen overrides (matching supplier-list) ─────────────────── */
+.fullscreen .ngx-pagination li {
+  border: 1px solid #dee3e6;
+}
+.fullscreen .ngx-pagination .current,
+.fullscreen .ngx-pagination .current > span {
+  background: #7979ff;
+  border-color: #7979ff;
+  color: #fff;
+}

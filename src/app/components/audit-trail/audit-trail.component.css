@@ -1,0 +1,104 @@
+.tt-audit-trail-container {
+      background: #f9f9fb;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      margin: 16px 0;
+      overflow: hidden;
+    }
+    .tt-audit-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: #3d3655;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.2s;
+    }
+    .tt-audit-header:hover {
+      background: #f0ebe8;
+    }
+    .tt-audit-header mat-icon {
+      color: #6c47d6;
+    }
+    .audit-count {
+      margin-left: auto;
+      font-size: 0.8rem;
+      color: #999;
+      font-weight: 400;
+    }
+    .tt-audit-list {
+      max-height: 600px;
+      overflow-y: auto;
+      border-top: 1px solid #e0e0e0;
+    }
+    .tt-audit-item {
+      padding: 12px 16px;
+      border-bottom: 1px solid #e8e8e8;
+      display: grid;
+      grid-template-columns: 140px 1fr 140px;
+      gap: 16px;
+      align-items: start;
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+    .tt-audit-item.even {
+      background: #fafbfc;
+    }
+    .audit-timestamp {
+      color: #666;
+      font-weight: 500;
+    }
+    .audit-action {
+      color: #333;
+    }
+    .audit-actor {
+      color: #666;
+      font-weight: 500;
+      text-align: right;
+    }
+    .audit-details {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 4px;
+      padding-left: 16px;
+      border-left: 2px solid #d0d0d0;
+      color: #555;
+      font-family: 'Courier New', monospace;
+      font-size: 0.8rem;
+    }
+    .field-name {
+      font-weight: 600;
+      color: #6c47d6;
+    }
+    .old-value {
+      background: #ffebee;
+      padding: 2px 4px;
+      border-radius: 3px;
+      color: #c62828;
+    }
+    .new-value {
+      background: #e8f5e9;
+      padding: 2px 4px;
+      border-radius: 3px;
+      color: #2e7d32;
+    }
+    .arrow {
+      color: #999;
+    }
+    .tt-audit-empty {
+      padding: 32px 16px;
+      text-align: center;
+      color: #999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .tt-audit-empty mat-icon {
+      color: #ddd;
+    }
