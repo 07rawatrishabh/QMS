@@ -1,0 +1,800 @@
+@if (item) {
+  <style>
+    /* Force native inputs and multiselect to have exact same dimensions */
+    :host ::ng-deep .tt-control {
+      height: 40px !important;
+      padding: 0.375rem 0.75rem !important;
+    }
+    :host ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-btn {
+      height: 40px !important;
+      padding: 0.375rem 0.75rem !important;
+      border: 1px solid #dde1e6 !important;
+      border-radius: 6px !important;
+      background: #f9fafb !important;
+      color: #212529 !important;
+      font-size: 1rem !important;
+      line-height: 1.5 !important;
+      display: flex !important;
+      align-items: center !important;
+      box-shadow: none !important;
+    }
+    :host ::ng-deep .tt-multiselect.is-invalid .multiselect-dropdown .dropdown-btn {
+      border-color: #dc3545 !important;
+    }
+    :host ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-btn .selected-item {
+      margin-top: 0 !important;
+      background: transparent !important;
+      border: none !important;
+      color: inherit !important;
+      padding: 0 !important;
+      max-width: 100% !important;
+    }
+    :host ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-btn > span:not(.dropdown-multiselect__caret) {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    /* Validation standardization to match User Add Form */
+    .invalid-feedback {
+      display: block;
+      width: 100%;
+      margin-top: 4px;
+      font-size: 12px;
+      color: #dc3545;
+      font-weight: 400;
+    }
+    .tt-control.is-invalid, .tt-textarea.is-invalid {
+      border-color: #dc3545 !important;
+    }
+    .tt-radio-group.is-invalid {
+      border: 1px solid #dc3545 !important;
+      border-radius: 8px;
+      padding: 4px;
+    }
+  </style>
+  <div class="page-container">
+    <div class="tt-page-band">
+      <div class="tt-main-container">
+        <div class="tt-page-row">
+          <div class="col">
+            <h2 class="tt-page-title">{{ item.deviation_id }}: {{ item.title }}</h2>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="status-chip">{{ item.status }}</span>
+            
+              <a class="tt-btn tt-btn-secondary" [routerLink]="['/qms/deviations', item.id, 'edit']">
+                <i class="material-icons">edit</i><span>Edit</span>
+              </a>
+            
+            <a class="tt-btn tt-btn-gradient" routerLink="/qms/deviations">
+              <i class="material-icons">arrow_back</i><span>Back</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase Progress Bar -->
+    <div class="tt-card progress-card" style="margin-bottom:16px;">
+      <div class="tt-card-body" style="padding:12px 16px;">
+        <div class="phase-bar">
+          @for (phase of PHASE_ORDER; track phase; let i = $index) {
+            <div class="phase-step"
+                 [class.done]="isStepDone(i)"
+                 [class.active]="isStepActive(i)"
+                 [class.pending]="isStepPending(i)">
+              <div class="phase-inner">
+                @if (isStepDone(i)) {
+                  <i class="material-icons phase-icon">check_circle</i>
+                } @else if (isStepActive(i)) {
+                  <i class="material-icons phase-icon">radio_button_checked</i>
+                } @else {
+                  <i class="material-icons phase-icon">info</i>
+                }
+                <span class="phase-label">{{ phase }}</span>
+              </div>
+              @if (i < PHASE_ORDER.length - 1) {
+                <div class="phase-arrow"></div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Detail Card -->
+    <div class="tt-card deviation-detail-card">
+      <div class="tt-card-body">
+        <div class="tt-form-grid">
+
+          <!-- ── 1. Incident Details ──────────────────────────────────── -->
+          @if (item.status === 'Identification') {
+          <div class="tt-col-12"><div class="tt-form-section">1. Incident Details</div></div>
+
+          <!-- Hero banner: ID + Title + Severity -->
+          <div class="tt-col-12">
+            <div class="incident-hero">
+              <div class="incident-hero-left">
+                <div class="incident-id-pill">
+                  <i class="material-icons">confirmation_number</i>
+                  {{ item.deviation_id }}
+                </div>
+                <div class="incident-title-divider"></div>
+                <div class="incident-title">{{ item.title }}</div>
+              </div>
+              <span class="severity-badge-lg {{ item.severity?.toLowerCase() }}">
+                <i class="material-icons">{{ item.severity === 'Critical' ? 'error' : item.severity === 'Major' ? 'warning' : 'info' }}</i>
+                {{ item.severity || 'No Severity' }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Meta info row -->
+          <div class="tt-col-3">
+            <div class="info-card">
+              <div class="info-card-icon" style="background:#eef2ff;color:#4f46e5;">
+                <i class="material-icons">category</i>
+              </div>
+              <div class="info-card-body">
+                <div class="info-card-label">Type</div>
+                <div class="info-card-value">{{ item.deviation_type || '—' }}</div>
+              </div>
+            </div>
+          </div>
+          <div class="tt-col-3">
+            <div class="info-card">
+              <div class="info-card-icon" style="background:#f0fdf4;color:#16a34a;">
+                <i class="material-icons">inventory_2</i>
+              </div>
+              <div class="info-card-body">
+                <div class="info-card-label">Batch No.</div>
+                <div class="info-card-value">{{ item.batch_no || '—' }}</div>
+              </div>
+            </div>
+          </div>
+          <div class="tt-col-3">
+            <div class="info-card">
+              <div class="info-card-icon" style="background:#fff7ed;color:#ea580c;">
+                <i class="material-icons">business</i>
+              </div>
+              <div class="info-card-body">
+                <div class="info-card-label">Department</div>
+                <div class="info-card-value">{{ item.department || '—' }}</div>
+              </div>
+            </div>
+          </div>
+          <div class="tt-col-3">
+            <div class="info-card">
+              <div class="info-card-icon" style="background:#fdf4ff;color:#9333ea;">
+                <i class="material-icons">person_pin</i>
+              </div>
+              <div class="info-card-body">
+                <div class="info-card-label">Identified By</div>
+                <div class="info-card-value">{{ item.identified_by }}</div>
+                <div class="info-card-sub">{{ item.identified_on | date:'dd MMM yyyy' }}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="tt-col-12">
+            <div class="narrative-card">
+              <div class="narrative-header">
+                <i class="material-icons">description</i>
+                <span>Description</span>
+              </div>
+              <div class="narrative-body">{{ item.identification }}</div>
+            </div>
+          </div>
+
+          @if (item.immediate_action) {
+            <div class="tt-col-12">
+              <div class="narrative-card narrative-card-action">
+                <div class="narrative-header">
+                  <i class="material-icons">flash_on</i>
+                  <span>Immediate Action Taken</span>
+                </div>
+                <div class="narrative-body">{{ item.immediate_action }}</div>
+              </div>
+            </div>
+          }
+
+          <!-- ── 2. Classification ──────────────────────────────────── -->
+          }
+
+          @if (item.status === 'Classification') {
+            <div class="tt-col-12"><div class="tt-form-divider"></div><div class="tt-form-section">2. Classification</div></div>
+            <div class="tt-field-block detail-cell detail-cell-compact tt-col-4">
+              <label class="tt-label">Classified By</label>
+              <div class="tt-detail-value">{{ item.classified_by }} on {{ item.classified_on | date:'dd MMM yyyy' }}</div>
+            </div>
+            @if (item.classification_notes) {
+              <div class="tt-field-block detail-cell detail-cell-story tt-col-8">
+                <label class="tt-label">Classification Notes</label>
+                <div class="tt-detail-value">{{ item.classification_notes }}</div>
+              </div>
+            }
+          }
+
+          <!-- ── 3. Investigation ───────────────────────────────────── -->
+          @if (item.status === 'Investigation') {
+            <div class="tt-col-12"><div class="tt-form-divider"></div><div class="tt-form-section">3. Investigation</div></div>
+            <div class="tt-col-3">
+              <div class="info-card">
+                <div class="info-card-icon" style="background:#fff1f2;color:#be123c;">
+                  <i class="material-icons">manage_search</i>
+                </div>
+                <div class="info-card-body">
+                  <div class="info-card-label">Root Cause Category</div>
+                  <div class="info-card-value">{{ item.root_cause_category || '—' }}</div>
+                </div>
+              </div>
+            </div>
+            <div class="tt-col-3">
+              <div class="info-card">
+                <div class="info-card-icon" style="background:#eff6ff;color:#1d4ed8;">
+                  <i class="material-icons">science</i>
+                </div>
+                <div class="info-card-body">
+                  <div class="info-card-label">Investigation Method</div>
+                  <div class="info-card-value">{{ item.investigation_method || '—' }}</div>
+                </div>
+              </div>
+            </div>
+            <div class="tt-col-3">
+              <div class="info-card">
+                <div class="info-card-icon" style="background:#fdf4ff;color:#9333ea;">
+                  <i class="material-icons">manage_accounts</i>
+                </div>
+                <div class="info-card-body">
+                  <div class="info-card-label">Investigation Owner</div>
+                  <div class="info-card-value">{{ resolveUsers(item.investigation_owner) }}</div>
+                </div>
+              </div>
+            </div>
+            <div class="tt-col-3">
+              <div class="info-card">
+                <div class="info-card-icon" style="background:#fff7ed;color:#ea580c;">
+                  <i class="material-icons">event</i>
+                </div>
+                <div class="info-card-body">
+                  <div class="info-card-label">Due Date</div>
+                  <div class="info-card-value">{{ item.due_date ? (item.due_date | date:'dd MMM yyyy') : '—' }}</div>
+                </div>
+              </div>
+            </div>
+            <div class="tt-col-12">
+              <div class="inv-team-card">
+                <div class="inv-team-header">
+                  <i class="material-icons">groups</i>
+                  <span>Investigation Team &amp; QA Reviewer</span>
+                </div>
+                <div class="inv-team-body">
+                  <div class="inv-team-col">
+                    <div class="inv-team-role-label"><i class="material-icons">badge</i> Team Members</div>
+                    @if (item.investigation_team) {
+                      <div class="inv-team-chips">
+                        @for (name of resolveUsers(item.investigation_team).split(','); track name) {
+                          <span class="inv-chip inv-chip-team"><i class="material-icons">person</i>{{ name.trim() }}</span>
+                        }
+                      </div>
+                    } @else {
+                      <span class="inv-empty">Not assigned</span>
+                    }
+                  </div>
+                  <div class="inv-team-divider"></div>
+                  <div class="inv-team-col">
+                    <div class="inv-team-role-label"><i class="material-icons">verified_user</i> QA Reviewer</div>
+                    <div class="inv-team-chips">
+                      @for (name of resolveUsers(item.qa_reviewer).split(','); track name) {
+                        <span class="inv-chip inv-chip-qa"><i class="material-icons">shield</i>{{ name.trim() }}</span>
+                      }
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            @if (item.root_cause_detail) {
+              <div class="tt-col-12">
+                <div class="narrative-card narrative-card-rootcause">
+                  <div class="narrative-header">
+                    <i class="material-icons">troubleshoot</i>
+                    <span>Root Cause Detail</span>
+                  </div>
+                  <div class="narrative-body">{{ item.root_cause_detail }}</div>
+                </div>
+              </div>
+            }
+            @if (item.investigation_summary) {
+              <div class="tt-col-12">
+                <div class="narrative-card narrative-card-summary">
+                  <div class="narrative-header">
+                    <i class="material-icons">summarize</i>
+                    <span>Investigation Summary</span>
+                  </div>
+                  <div class="narrative-body">{{ item.investigation_summary }}</div>
+                </div>
+              </div>
+            }
+          }
+
+          <!-- ── 4. Impact Assessment ───────────────────────────────── -->
+          @if (item.status === 'Impact Assessment') {
+            <div class="tt-col-12"><div class="tt-form-divider"></div><div class="tt-form-section">4. Impact Assessment</div></div>
+            <div class="tt-field-block detail-cell detail-cell-compact tt-col-3">
+              <label class="tt-label">Product Impact</label>
+              <div class="tt-detail-value">{{ item.product_impact || '—' }}</div>
+            </div>
+            <div class="tt-field-block detail-cell detail-cell-compact tt-col-3">
+              <label class="tt-label">Patient Safety Impact</label>
+              <div class="tt-detail-value">{{ item.patient_safety_impact || '—' }}</div>
+            </div>
+            <div class="tt-field-block detail-cell detail-cell-compact tt-col-3">
+              <label class="tt-label">Regulatory Impact</label>
+              <div class="tt-detail-value">{{ item.regulatory_impact || '—' }}</div>
+            </div>
+            <div class="tt-field-block detail-cell detail-cell-compact tt-col-3">
+              <label class="tt-label">Market Impact</label>
+              <div class="tt-detail-value">{{ item.market_impact || '—' }}</div>
+            </div>
+            <div class="tt-field-block detail-cell detail-cell-compact tt-col-3">
+              <label class="tt-label">Material Impact</label>
+              <div class="tt-detail-value">{{ item.material_impact || '—' }}</div>
+            </div>
+            <div class="tt-field-block detail-cell detail-cell-compact tt-col-3">
+              <label class="tt-label">Batch Disposition</label>
+              <div class="tt-detail-value">
+                <span class="disposition-badge {{ item.batch_disposition?.toLowerCase() }}">{{ item.batch_disposition || '—' }}</span>
+              </div>
+            </div>
+            @if (item.batches_affected) {
+              <div class="tt-field-block detail-cell tt-col-6">
+                <label class="tt-label">Other Affected Batches</label>
+                <div class="tt-detail-value">{{ item.batches_affected }}</div>
+              </div>
+            }
+            <div class="tt-field-block detail-cell detail-cell-compact tt-col-12">
+              <label class="tt-label">Assessed By</label>
+              <div class="tt-detail-value">{{ item.impact_assessed_by }} on {{ item.impact_assessed_on | date:'dd MMM yyyy' }}</div>
+            </div>
+          }
+
+          <!-- ── 5. CAPA & Acceptance ───────────────────────────────── -->
+          @if (item.status === 'CAPA & Acceptance') {
+            <div class="tt-col-12"><div class="tt-form-divider"></div><div class="tt-form-section">5. CAPA &amp; Acceptance</div></div>
+            <div class="tt-field-block detail-cell detail-cell-compact tt-col-4">
+              <label class="tt-label">CAPA Required</label>
+              <div class="tt-detail-value">{{ item.capa_required ? 'Yes' : 'No' }}</div>
+            </div>
+            <div class="tt-field-block detail-cell detail-cell-compact tt-col-4">
+              <label class="tt-label">Accepted By</label>
+              <div class="tt-detail-value">{{ item.accepted_by }} on {{ item.accepted_on | date:'dd MMM yyyy' }}</div>
+            </div>
+            @if (item.capa_justification) {
+              <div class="tt-field-block detail-cell detail-cell-story tt-col-12">
+                <label class="tt-label">{{ item.capa_required ? 'CAPA Notes' : 'Justification (No CAPA)' }}</label>
+                <div class="tt-detail-value">{{ item.capa_justification }}</div>
+              </div>
+            }
+            <!-- CAPA link status -->
+            @if (item.capa_required && hasLinkedCapa) {
+              <div class="tt-col-12">
+                <div style="display:flex;align-items:center;gap:8px;padding:6px 0;color:#15803d;font-size:0.88rem;font-weight:600;">
+                  <i class="material-icons" style="color:#16a34a;font-size:18px;">check_circle</i>
+                  <span>CAPA linked to this deviation</span>
+                </div>
+              </div>
+            }
+          }
+
+          <!-- ── 6. Resolution ──────────────────────────────────────── -->
+          @if (item.status === 'Resolution') {
+            <div class="tt-col-12"><div class="tt-form-divider"></div><div class="tt-form-section">6. Resolution</div></div>
+            <div class="tt-field-block detail-cell detail-cell-compact tt-col-4">
+              <label class="tt-label">Resolved By</label>
+              <div class="tt-detail-value">{{ item.resolved_by }} on {{ item.resolved_on | date:'dd MMM yyyy' }}</div>
+            </div>
+            <div class="tt-field-block detail-cell detail-cell-compact tt-col-4">
+              <label class="tt-label">Effectiveness Check Required</label>
+              <div class="tt-detail-value">{{ item.effectiveness_check_required ? 'Yes' : 'No' }}</div>
+            </div>
+            @if (item.effectiveness_check_date) {
+              <div class="tt-field-block detail-cell detail-cell-compact tt-col-4">
+                <label class="tt-label">Effectiveness Check Due</label>
+                <div class="tt-detail-value">{{ item.effectiveness_check_date | date:'dd MMM yyyy' }}</div>
+              </div>
+            }
+            <div class="tt-field-block detail-cell detail-cell-story tt-col-12">
+              <label class="tt-label">Resolution Summary</label>
+              <div class="tt-detail-value">{{ item.resolution }}</div>
+            </div>
+          }
+
+          <!-- ── 7. QA Review ───────────────────────────────────────── -->
+          @if (item.status === 'QA Review') {
+            <div class="tt-col-12"><div class="tt-form-divider"></div><div class="tt-form-section">7. QA Review</div></div>
+            <div class="tt-field-block detail-cell detail-cell-compact tt-col-4">
+              <label class="tt-label">QA Reviewed By</label>
+              <div class="tt-detail-value">{{ item.qa_reviewed_by }} on {{ item.qa_reviewed_on | date:'dd MMM yyyy' }}</div>
+            </div>
+            @if (item.qa_review_comments) {
+              <div class="tt-field-block detail-cell detail-cell-story tt-col-8">
+                <label class="tt-label">QA Review Comments</label>
+                <div class="tt-detail-value">{{ item.qa_review_comments }}</div>
+              </div>
+            }
+          }
+
+          <!-- ── 8. Closure ─────────────────────────────────────────── -->
+          @if (item.status === 'Approved') {
+            <div class="tt-col-12"><div class="tt-form-divider"></div><div class="tt-form-section">8. Closure</div></div>
+            <div class="tt-col-12">
+              <div class="approval-done-banner">
+                <i class="material-icons">check_circle</i>
+                <span>Approved &amp; Closed by <strong>{{ item.approved_by }}</strong> on {{ item.approved_on | date:'dd MMM yyyy' }}</span>
+              </div>
+            </div>
+            @if (item.closure_comments) {
+              <div class="tt-field-block detail-cell detail-cell-story tt-col-12">
+                <label class="tt-label">Closure Comments</label>
+                <div class="tt-detail-value">{{ item.closure_comments }}</div>
+              </div>
+            }
+          }
+
+          <!-- ── Workflow Actions ───────────────────────────────────── -->
+          @if (item.status !== 'Approved') {
+          <div class="tt-col-12"><div class="tt-form-divider"></div><div class="tt-form-section">Current Phase Action</div></div>
+
+          @if (approvalPending) {
+            <div class="tt-col-12">
+              <div class="approval-pending-banner">
+                <i class="material-icons">hourglass_empty</i><span>{{ pendingMessage }}</span>
+              </div>
+            </div>
+          }
+
+          <!-- Phase 1 → Classify -->
+          @if (item.status === 'Identification') {
+            <div class="tt-field-block tt-col-4">
+              <label class="tt-label">Confirm Severity <span class="tt-req">*</span></label>
+              <div class="tt-radio-group" [class.is-invalid]="isFieldInvalid('severity')">
+                <input type="radio" id="class-critical" class="tt-radio-option" [(ngModel)]="classify.severity" value="Critical" />
+                <label for="class-critical" class="tt-radio-label opt-critical">Critical</label>
+
+                <input type="radio" id="class-major" class="tt-radio-option" [(ngModel)]="classify.severity" value="Major" />
+                <label for="class-major" class="tt-radio-label opt-major">Major</label>
+
+                <input type="radio" id="class-minor" class="tt-radio-option" [(ngModel)]="classify.severity" value="Minor" />
+                <label for="class-minor" class="tt-radio-label opt-minor">Minor</label>
+              </div>
+              <div *ngIf="isFieldInvalid('severity')" class="invalid-feedback">Severity confirmation is required</div>
+              @if (classify.severity === 'Critical') {
+                <div class="tt-smart-hint">
+                  <i class="material-icons">lightbulb</i>
+                  <span>Critical severity — CAPA is strongly recommended</span>
+                </div>
+              }
+            </div>
+            <div class="tt-field-block tt-col-8">
+              <label class="tt-label">Classification Notes</label>
+              <textarea class="tt-textarea" [(ngModel)]="classify.classification_notes" placeholder="Notes on classification decision"></textarea>
+            </div>
+            <div class="tt-col-12 tt-action-row">
+              <button class="tt-btn tt-btn-gradient" type="button" (click)="action('classify', classify)">
+                <i class="material-icons">label</i><span>Classify &amp; Start Investigation</span>
+              </button>
+            </div>
+          }
+
+          <!-- Phase 2 → Investigate -->
+          @if (item.status === 'Classification') {
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Root Cause Category <span class="tt-req">*</span></label>
+              <app-ng-multiselect-dropdown [placeholder]="'-- Select --'"
+                [settings]="dropdownSettings" [data]="rootCauseCategoryList"
+                [(ngModel)]="investigate.root_cause_category" class="singleselect tt-multiselect"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('root_cause_category') }"></app-ng-multiselect-dropdown>
+              <div *ngIf="isFieldInvalid('root_cause_category')" class="invalid-feedback">Category is required</div>
+            </div>
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Investigation Method</label>
+              <app-ng-multiselect-dropdown [placeholder]="'-- Select --'"
+                [settings]="dropdownSettings" [data]="investigationMethodList"
+                [(ngModel)]="investigate.investigation_method" class="singleselect tt-multiselect"></app-ng-multiselect-dropdown>
+            </div>
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Investigation Owner <span class="tt-req">*</span></label>
+              <app-ng-multiselect-dropdown [placeholder]="'-- Select Owner --'"
+                [settings]="dropdownSettings" [data]="usersList"
+                [(ngModel)]="investigate.investigation_owner" class="singleselect tt-multiselect"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('investigation_owner') }"></app-ng-multiselect-dropdown>
+              <div *ngIf="isFieldInvalid('investigation_owner')" class="invalid-feedback">Owner is required</div>
+            </div>
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Due Date</label>
+              <input class="tt-control" type="date" [(ngModel)]="investigate.due_date" />
+            </div>
+            <div class="tt-field-block tt-col-6">
+              <label class="tt-label">Investigation Team</label>
+              <app-ng-multiselect-dropdown [placeholder]="'-- Select Team --'"
+                [settings]="multiDropdownSettings" [data]="usersList"
+                [(ngModel)]="investigate.investigation_team" class="tt-multiselect"></app-ng-multiselect-dropdown>
+            </div>
+            <div class="tt-field-block tt-col-6">
+              <label class="tt-label">QA Reviewer</label>
+              <app-ng-multiselect-dropdown [placeholder]="'-- Select QA Reviewer --'"
+                [settings]="dropdownSettings" [data]="usersList"
+                [(ngModel)]="investigate.qa_reviewer" class="singleselect tt-multiselect"></app-ng-multiselect-dropdown>
+            </div>
+            <div class="tt-field-block tt-col-12">
+              <label class="tt-label">Root Cause Detail</label>
+              <textarea class="tt-textarea" [(ngModel)]="investigate.root_cause_detail" placeholder="Detailed root cause analysis (5-Why, Fishbone, etc.)"></textarea>
+            </div>
+            <div class="tt-field-block tt-col-12">
+              <label class="tt-label">Investigation Summary</label>
+              <textarea class="tt-textarea" [(ngModel)]="investigate.investigation_summary" placeholder="Summary of investigation findings"></textarea>
+            </div>
+            <div class="tt-col-12 tt-action-row">
+              <button class="tt-btn tt-btn-gradient" type="button" (click)="action('evaluate', investigate)">
+                <i class="material-icons">search</i><span>Submit Investigation</span>
+              </button>
+            </div>
+          }
+
+          <!-- Phase 3 → Impact Assessment -->
+          @if (item.status === 'Investigation') {
+            <div class="tt-field-block tt-col-6">
+              <label class="tt-label">Product Impact</label>
+              <div class="tt-radio-group">
+                @for (l of impactLevels; track l) {
+                  <input type="radio" [id]="'product-' + l" name="product_impact" class="tt-radio-option" [(ngModel)]="impact.product_impact" [value]="l" />
+                  <label [for]="'product-' + l" class="tt-radio-label" [ngClass]="'opt-' + l.toLowerCase()">{{ l }}</label>
+                }
+              </div>
+            </div>
+            <div class="tt-field-block tt-col-6">
+              <label class="tt-label">Patient Safety Impact</label>
+              <div class="tt-radio-group">
+                @for (l of impactLevels; track l) {
+                  <input type="radio" [id]="'patient-' + l" name="patient_safety_impact" class="tt-radio-option" [(ngModel)]="impact.patient_safety_impact" [value]="l" />
+                  <label [for]="'patient-' + l" class="tt-radio-label" [ngClass]="'opt-' + l.toLowerCase()">{{ l }}</label>
+                }
+              </div>
+            </div>
+            <div class="tt-field-block tt-col-6">
+              <label class="tt-label">Regulatory Impact</label>
+              <div class="tt-radio-group">
+                @for (l of impactLevels; track l) {
+                  <input type="radio" [id]="'regulatory-' + l" name="regulatory_impact" class="tt-radio-option" [(ngModel)]="impact.regulatory_impact" [value]="l" />
+                  <label [for]="'regulatory-' + l" class="tt-radio-label" [ngClass]="'opt-' + l.toLowerCase()">{{ l }}</label>
+                }
+              </div>
+            </div>
+            <div class="tt-field-block tt-col-6">
+              <label class="tt-label">Market Impact</label>
+              <div class="tt-radio-group">
+                @for (l of impactLevels; track l) {
+                  <input type="radio" [id]="'market-' + l" name="market_impact" class="tt-radio-option" [(ngModel)]="impact.market_impact" [value]="l" />
+                  <label [for]="'market-' + l" class="tt-radio-label" [ngClass]="'opt-' + l.toLowerCase()">{{ l }}</label>
+                }
+              </div>
+            </div>
+            <div class="tt-field-block tt-col-6">
+              <label class="tt-label">Material Impact</label>
+              <div class="tt-radio-group">
+                @for (l of impactLevels; track l) {
+                  <input type="radio" [id]="'material-' + l" name="material_impact" class="tt-radio-option" [(ngModel)]="impact.material_impact" [value]="l" />
+                  <label [for]="'material-' + l" class="tt-radio-label" [ngClass]="'opt-' + l.toLowerCase()">{{ l }}</label>
+                }
+              </div>
+            </div>
+            <div class="tt-field-block tt-col-6">
+              <label class="tt-label">Batch Disposition <span class="tt-req">*</span></label>
+              <div class="tt-radio-group" [class.is-invalid]="isFieldInvalid('batch_disposition')">
+                @for (d of batchDispositions; track d) {
+                  <input type="radio" [id]="'batch-' + d" name="batch_disposition" class="tt-radio-option" [(ngModel)]="impact.batch_disposition" [value]="d" />
+                  <label [for]="'batch-' + d" class="tt-radio-label">{{ d }}</label>
+                }
+              </div>
+              <div *ngIf="isFieldInvalid('batch_disposition')" class="invalid-feedback">Batch disposition is required</div>
+            </div>
+            <div class="tt-field-block tt-col-12">
+              <label class="tt-label">Other Affected Batches</label>
+              <input class="tt-control" [(ngModel)]="impact.batches_affected" placeholder="Batch numbers, comma separated" />
+            </div>
+            <div class="tt-col-12 tt-action-row">
+              <button class="tt-btn tt-btn-gradient" type="button" (click)="action('assess-impact', impact)">
+                <i class="material-icons">assessment</i><span>Submit Impact Assessment</span>
+              </button>
+            </div>
+          }
+
+          <!-- Phase 4 → Accept + CAPA decision -->
+          @if (item.status === 'Impact Assessment') {
+            <div class="tt-field-block tt-col-4">
+              <label class="tt-label">
+                CAPA Required? <span class="tt-req">*</span>
+                @if (item.severity === 'Critical' || item.severity === 'Major') {
+                  <i class="material-icons" style="font-size:14px;vertical-align:middle;color:#b32642;margin-left:4px;" title="Locked — CAPA mandatory for {{ item.severity }} severity">lock</i>
+                }
+              </label>
+              <div class="tt-radio-group" [class.is-invalid]="isFieldInvalid('capa_required')">
+                <input type="radio" id="capa-yes" class="tt-radio-option" [(ngModel)]="acceptance.capa_required" [value]="true"
+                  [disabled]="item.severity === 'Critical' || item.severity === 'Major'" />
+                <label for="capa-yes" class="tt-radio-label">Yes — Raise CAPA</label>
+
+                <input type="radio" id="capa-no" class="tt-radio-option" [(ngModel)]="acceptance.capa_required" [value]="false"
+                  [disabled]="item.severity === 'Critical' || item.severity === 'Major'" />
+                <label for="capa-no" class="tt-radio-label">No — Not Required</label>
+              </div>
+              <div *ngIf="isFieldInvalid('capa_required')" class="invalid-feedback">CAPA decision is required</div>
+              @if (item.severity === 'Critical' || item.severity === 'Major') {
+                <div class="tt-smart-hint tt-hint-danger">
+                  <i class="material-icons">lock</i>
+                  <span>CAPA is mandatory for <strong>{{ item.severity }}</strong> deviations — this cannot be overridden</span>
+                </div>
+              }
+            </div>
+            <div class="tt-field-block tt-col-8">
+              <label class="tt-label">{{ acceptance.capa_required ? 'CAPA Notes' : 'Justification for No CAPA' }}</label>
+              <textarea class="tt-textarea" [(ngModel)]="acceptance.capa_justification" placeholder="Provide justification or notes"></textarea>
+            </div>
+            <div class="tt-col-12 tt-action-row">
+              <button class="tt-btn tt-btn-gradient" type="button" (click)="action('accept', acceptance)">
+                <i class="material-icons">check</i><span>Accept &amp; Proceed to Resolution</span>
+              </button>
+            </div>
+          }
+
+          <!-- Phase 5 → Resolve -->
+          @if (item.status === 'CAPA & Acceptance') {
+            @if (!capaCheckDone) {
+              <div class="tt-col-12" style="padding:12px 0;color:#6b7280;font-size:0.88rem;">
+                <i class="material-icons" style="font-size:16px;vertical-align:middle;">hourglass_top</i>
+                Checking CAPA status...
+              </div>
+            }
+            @if (item.capa_required && capaCheckDone && !hasLinkedCapa) {
+              <!-- CAPA gate: block resolution until CAPA is created -->
+              <div class="tt-col-12">
+                <div class="capa-gate-banner">
+                  <div class="capa-gate-icon">
+                    <i class="material-icons">lock</i>
+                  </div>
+                  <div class="capa-gate-body">
+                    <div class="capa-gate-title">CAPA Required Before Proceeding</div>
+                    <div class="capa-gate-desc">A CAPA must be created and linked to this deviation before you can submit the Resolution. Already created one? Click Refresh.</div>
+                  </div>
+                  <div style="display:flex;gap:8px;flex-shrink:0;">
+                    <button class="tt-btn tt-btn-secondary" type="button" (click)="loadRelatedRecords()" title="Refresh CAPA status">
+                      <i class="material-icons">refresh</i><span>Refresh</span>
+                    </button>
+                    <button class="tt-btn tt-btn-gradient" type="button" (click)="createCapaFromDeviation()">
+                      <i class="material-icons">add_circle</i><span>Create CAPA</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            } @else {
+              <div class="tt-field-block tt-col-12">
+                <label class="tt-label">Resolution Summary <span class="tt-req">*</span></label>
+                <textarea class="tt-textarea" [(ngModel)]="resolve.resolution" placeholder="Describe what was done to resolve the deviation"
+                  [ngClass]="{ 'is-invalid': isFieldInvalid('resolution') }"></textarea>
+                <div *ngIf="isFieldInvalid('resolution')" class="invalid-feedback">Resolution summary is required</div>
+              </div>
+              <div class="tt-field-block tt-col-3">
+                <label class="tt-label">Effectiveness Check Required?</label>
+                <div class="tt-radio-group">
+                  <input type="radio" id="ec-no" class="tt-radio-option" [(ngModel)]="resolve.effectiveness_check_required" [value]="false" />
+                  <label for="ec-no" class="tt-radio-label">No</label>
+
+                  <input type="radio" id="ec-yes" class="tt-radio-option" [(ngModel)]="resolve.effectiveness_check_required" [value]="true" />
+                  <label for="ec-yes" class="tt-radio-label">Yes</label>
+                </div>
+              </div>
+              @if (resolve.effectiveness_check_required) {
+                <div class="tt-field-block tt-col-3">
+                  <label class="tt-label">Effectiveness Check Due Date</label>
+                  <input class="tt-control" type="date" [(ngModel)]="resolve.effectiveness_check_date" />
+                </div>
+              }
+              <div class="tt-col-12 tt-action-row">
+                <button class="tt-btn tt-btn-gradient" type="button" (click)="action('resolve', resolve)">
+                  <i class="material-icons">assignment_turned_in</i><span>Submit Resolution</span>
+                </button>
+              </div>
+            }
+          }
+
+          <!-- Phase 6 → QA Review -->
+          @if (item.status === 'Resolution') {
+            <div class="tt-field-block tt-col-12">
+              <label class="tt-label">QA Review Comments</label>
+              <textarea class="tt-textarea" [(ngModel)]="qaReview.qa_review_comments" placeholder="QA review notes, observations, sign-off remarks"></textarea>
+            </div>
+            <div class="tt-col-12 tt-action-row">
+              <button class="tt-btn tt-btn-gradient" type="button" (click)="action('qa-review', qaReview)">
+                <i class="material-icons">rate_review</i><span>Complete QA Review</span>
+              </button>
+            </div>
+          }
+
+          <!-- Phase 7 → Approve -->
+          @if (item.status === 'QA Review' && auth.canApproveWorkflow()) {
+            <div class="tt-field-block tt-col-6">
+              <label class="tt-label">Closure Comments</label>
+              <textarea class="tt-textarea" [(ngModel)]="approvalComments" placeholder="Final approval / closure comments"></textarea>
+            </div>
+            <div class="tt-col-12 tt-action-row">
+              <button class="tt-btn tt-btn-gradient" type="button" (click)="action('approve', { comments: approvalComments })">
+                <i class="material-icons">verified</i><span>Approve &amp; Close Deviation</span>
+              </button>
+            </div>
+          }
+
+          <!-- Send Back for Re-work -->
+            <div class="tt-col-12" style="margin-top:4px;">
+              <button class="tt-btn tt-btn-warn" type="button" (click)="rejectModalOpen = true">
+                <i class="material-icons">undo</i><span>Send Back for Re-work</span>
+              </button>
+            </div>
+          }
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Related Records -->
+    <app-related-records [title]="'Related Records'" [records]="relatedRecords" />
+
+    <!-- Audit Trail -->
+    <app-audit-trail-widget [entityType]="'deviation'" [entityId]="item.id" />
+
+  </div>
+  }
+
+<!-- ── Send Back for Re-work Modal ── -->
+<div class="rework-overlay" *ngIf="rejectModalOpen" (click)="rejectModalOpen = false"></div>
+<div class="rework-modal" [class.rework-modal-open]="rejectModalOpen">
+  <div class="rework-modal-header">
+    <div class="rework-modal-icon"><i class="material-icons">undo</i></div>
+    <div>
+      <div class="rework-modal-title">Send Back for Re-work</div>
+      <div class="rework-modal-sub">Provide a clear reason so the assignee knows what to fix</div>
+    </div>
+    <button class="rework-close-btn" (click)="rejectModalOpen = false"><i class="material-icons">close</i></button>
+  </div>
+  <div class="rework-modal-body">
+    <div class="rework-phase-row">
+      <span class="rework-phase-label">Current Phase</span>
+      <span class="rework-phase-chip">{{ item?.status }}</span>
+      <i class="material-icons rework-arrow">arrow_forward</i>
+      <span class="rework-phase-chip rework-phase-back">Re-work Required</span>
+    </div>
+    <label class="rework-label">Reason for Re-work <span class="rework-req">*</span></label>
+    <textarea
+      class="rework-textarea"
+      [(ngModel)]="rejectReason"
+      placeholder="Describe what needs to be corrected or re-done before this deviation can proceed..."
+      rows="4">
+    </textarea>
+    <div class="rework-hint" *ngIf="rejectReasonTouched && !rejectReason.trim()">
+      <i class="material-icons">error_outline</i> Reason is required before sending back.
+    </div>
+    <div class="rework-checklist">
+      <div class="rework-checklist-title"><i class="material-icons">checklist</i> Common Re-work Reasons</div>
+      <div class="rework-chip-list">
+        <span class="rework-chip" *ngFor="let r of rejectReasons" (click)="rejectReason = r">{{ r }}</span>
+      </div>
+    </div>
+  </div>
+  <div class="rework-modal-footer">
+    <button class="rework-btn-cancel" (click)="rejectModalOpen = false">Cancel</button>
+    <button class="rework-btn-confirm" (click)="confirmReject()">
+      <i class="material-icons">undo</i> Send Back for Re-work
+    </button>
+  </div>
+</div>

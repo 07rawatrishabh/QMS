@@ -1,0 +1,303 @@
+@if (item) {
+  <style>
+    /* Force native inputs and multiselect to have exact same dimensions */
+    :host ::ng-deep .tt-control {
+      height: 40px !important;
+      padding: 0.375rem 0.75rem !important;
+    }
+    :host ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-btn {
+      height: 40px !important;
+      padding: 0.375rem 0.75rem !important;
+      border: 1px solid #dde1e6 !important;
+      border-radius: 6px !important;
+      background: #f9fafb !important;
+      color: #212529 !important;
+      font-size: 1rem !important;
+      line-height: 1.5 !important;
+      display: flex !important;
+      align-items: center !important;
+      box-shadow: none !important;
+    }
+    :host ::ng-deep .tt-multiselect.is-invalid .multiselect-dropdown .dropdown-btn {
+      border-color: #dc3545 !important;
+    }
+    :host ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-btn .selected-item {
+      margin-top: 0 !important;
+      background: transparent !important;
+      border: none !important;
+      color: inherit !important;
+      padding: 0 !important;
+      max-width: 100% !important;
+    }
+    :host ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-btn > span:not(.dropdown-multiselect__caret) {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    /* Validation standardization to match User Add Form */
+    .invalid-feedback {
+      display: block;
+      width: 100%;
+      margin-top: 4px;
+      font-size: 12px;
+      color: #dc3545;
+      font-weight: 400;
+    }
+    .tt-control.is-invalid, .tt-textarea.is-invalid {
+      border-color: #dc3545 !important;
+    }
+  </style>
+  <div class="page-container">
+    <div class="tt-page-band">
+      <div class="tt-main-container">
+        <div class="tt-page-row">
+          <div class="col">
+            <h2 class="tt-page-title">{{ item.capa_id }}: {{ item.title }}</h2>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="status-chip">{{ item.status }}</span>
+
+              <a class="tt-btn tt-btn-secondary" [routerLink]="['/qms/capas', item.id, 'edit']">
+                <i class="material-icons">edit</i><span>Edit</span>
+              </a>
+
+            <a class="tt-btn tt-btn-gradient" routerLink="/qms/capas">
+              <i class="material-icons">arrow_back</i><span>Back</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase Progress Bar (always visible) -->
+    <div class="tt-card" style="margin-bottom:16px;">
+      <div class="tt-card-body" style="padding:12px 16px;">
+        <div class="phase-bar">
+          @for (phase of PHASE_ORDER; track phase; let i = $index) {
+            <div class="phase-step"
+                 [class.done]="i < stepIndex()"
+                 [class.active]="i === stepIndex()"
+                 [class.pending]="i > stepIndex()">
+              <div class="phase-inner">
+                @if (i < stepIndex()) {
+                  <i class="material-icons phase-icon">check_circle</i>
+                } @else if (i === stepIndex()) {
+                  <i class="material-icons phase-icon">radio_button_checked</i>
+                } @else {
+                  <i class="material-icons phase-icon">info</i>
+                }
+                <span class="phase-label">{{ phase }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 1: Determination -->
+    @if (item.status === 'Determination') {
+      <div class="tt-card">
+        <div class="tt-card-body">
+          <div class="tt-form-grid">
+
+            <!-- Source Info -->
+            @if (item.source_type) {
+              <div class="tt-col-12"><div class="tt-form-section">Source</div></div>
+              <div class="tt-field-block tt-col-4">
+                <label class="tt-label">Source Type</label>
+                <div class="tt-detail-value">{{ item.source_type }}</div>
+              </div>
+              <div class="tt-field-block tt-col-4">
+                <label class="tt-label">Source Reference</label>
+                <div class="tt-detail-value">{{ item.source_no }}</div>
+              </div>
+            }
+
+            <div class="tt-col-12"><div class="tt-form-section">1. Determination</div></div>
+            @if (item.root_cause) {
+              <div class="tt-field-block tt-col-12">
+                <label class="tt-label">Root Cause</label>
+                <div class="tt-detail-value">{{ item.root_cause }}</div>
+              </div>
+            }
+            <div class="tt-field-block tt-col-6">
+              <label class="tt-label">Corrective Action</label>
+              <div class="tt-detail-value">{{ item.corrective_action }}</div>
+            </div>
+            <div class="tt-field-block tt-col-6">
+              <label class="tt-label">Preventive Action</label>
+              <div class="tt-detail-value">{{ item.preventive_action }}</div>
+            </div>
+            <div class="tt-field-block tt-col-4">
+              <label class="tt-label">Determined By</label>
+              <div class="tt-detail-value">{{ item.determined_by }} on {{ item.determined_on | date:'dd MMM yyyy' }}</div>
+            </div>
+
+            <div class="tt-col-12"><div class="tt-form-divider"></div><div class="tt-form-section">Workflow Action</div></div>
+            <div class="tt-field-block tt-col-12">
+              <label class="tt-label">Assessment Notes <span class="tt-req">*</span></label>
+              <textarea class="tt-textarea" [(ngModel)]="assessment" placeholder="Enter assessment details"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('assessment') }"></textarea>
+              <div *ngIf="isFieldInvalid('assessment')" class="invalid-feedback">Assessment notes are required</div>
+            </div>
+            <div class="tt-col-12">
+              <button class="tt-btn tt-btn-gradient" type="button" (click)="action('assess', { assessment })">
+                <i class="material-icons">rate_review</i><span>Submit Assessment</span>
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Phase 2: Assessment -->
+    @if (item.status === 'Assessment') {
+      <div class="tt-card">
+        <div class="tt-card-body">
+          <div class="tt-form-grid">
+
+            <div class="tt-col-12"><div class="tt-form-section">2. Assessment</div></div>
+            <div class="tt-field-block tt-col-8">
+              <label class="tt-label">Assessment</label>
+              <div class="tt-detail-value">{{ item.assessment }}</div>
+            </div>
+            <div class="tt-field-block tt-col-4">
+              <label class="tt-label">Assessed By</label>
+              <div class="tt-detail-value">{{ item.assessed_by }} on {{ item.assessed_on | date:'dd MMM yyyy' }}</div>
+            </div>
+
+            <div class="tt-col-12"><div class="tt-form-divider"></div><div class="tt-form-section">Workflow Action</div></div>
+            <div class="tt-col-12">
+              <button class="tt-btn tt-btn-gradient" type="button" (click)="action('accept')">
+                <i class="material-icons">check</i><span>Accept</span>
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Phase 3: Accepted -->
+    @if (item.status === 'Accepted') {
+      <div class="tt-card">
+        <div class="tt-card-body">
+          <div class="tt-form-grid">
+
+            <div class="tt-col-12"><div class="tt-form-section">3. Accepted</div></div>
+            <div class="tt-field-block tt-col-4">
+              <label class="tt-label">Accepted By</label>
+              <div class="tt-detail-value">{{ item.accepted_by }} on {{ item.accepted_on | date:'dd MMM yyyy' }}</div>
+            </div>
+
+            <div class="tt-col-12"><div class="tt-form-divider"></div><div class="tt-form-section">Workflow Action</div></div>
+            <div class="tt-field-block tt-col-12">
+              <label class="tt-label">Implementation Details <span class="tt-req">*</span></label>
+              <textarea class="tt-textarea" [(ngModel)]="implementation" placeholder="Describe implementation actions taken"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('implementation') }"></textarea>
+              <div *ngIf="isFieldInvalid('implementation')" class="invalid-feedback">Implementation details are required</div>
+            </div>
+            <div class="tt-col-12">
+              <button class="tt-btn tt-btn-gradient" type="button" (click)="action('implement', { implementation })">
+                <i class="material-icons">build</i><span>Mark Implemented</span>
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Phase 4: Implementation -->
+    @if (item.status === 'Implementation') {
+      <div class="tt-card">
+        <div class="tt-card-body">
+          <div class="tt-form-grid">
+
+            <div class="tt-col-12"><div class="tt-form-section">4. Implementation</div></div>
+            <div class="tt-field-block tt-col-8">
+              <label class="tt-label">Implementation Details</label>
+              <div class="tt-detail-value">{{ item.implementation }}</div>
+            </div>
+            <div class="tt-field-block tt-col-4">
+              <label class="tt-label">Implemented By</label>
+              <div class="tt-detail-value">{{ item.implemented_by }} on {{ item.implemented_on | date:'dd MMM yyyy' }}</div>
+            </div>
+
+            @if (item.effectiveness_check) {
+              <div class="tt-field-block tt-col-8">
+                <label class="tt-label">Effectiveness Check</label>
+                <div class="tt-detail-value">{{ item.effectiveness_check }}</div>
+              </div>
+              <div class="tt-field-block tt-col-4">
+                <label class="tt-label">Checked By</label>
+                <div class="tt-detail-value">{{ item.checked_by }} on {{ item.checked_on | date:'dd MMM yyyy' }}</div>
+              </div>
+            }
+
+            @if (auth.canApproveWorkflow()) {
+              <div class="tt-col-12"><div class="tt-form-divider"></div><div class="tt-form-section">Workflow Action</div></div>
+              <div class="tt-field-block tt-col-12">
+                <label class="tt-label">Effectiveness Check <span class="tt-req">*</span></label>
+                <textarea class="tt-textarea" [(ngModel)]="effectivenessCheck" placeholder="Document effectiveness check results"
+                  [ngClass]="{ 'is-invalid': isFieldInvalid('effectiveness_check') }"></textarea>
+                <div *ngIf="isFieldInvalid('effectiveness_check')" class="invalid-feedback">Effectiveness check results are required</div>
+              </div>
+              <div class="tt-col-12">
+                <button class="tt-btn tt-btn-gradient" type="button" (click)="action('approve', { effectiveness_check: effectivenessCheck })">
+                  <i class="material-icons">verified</i><span>Approve</span>
+                </button>
+              </div>
+            }
+
+            <!-- Create Change from CAPA -->
+            <div class="tt-col-12" style="margin-top:12px;">
+              <div class="tt-form-divider"></div>
+              <div class="tt-form-section">Change Control</div>
+              @if (!hasLinkedChange) {
+                <button class="tt-btn tt-btn-gradient" type="button" (click)="createChangeFromCapa()" [disabled]="creatingChange">
+                  <i class="material-icons">swap_horiz</i><span>{{ creatingChange ? 'Creating...' : 'Create Change Control from this CAPA' }}</span>
+                </button>
+              } @else {
+                <div style="display:flex;align-items:center;gap:8px;padding:8px 0;">
+                  <i class="material-icons" style="color:#10b981;">check_circle</i>
+                  <span>Change Control already linked to this CAPA</span>
+                </div>
+              }
+            </div>
+
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Phase 5: Approved -->
+    @if (item.status === 'Approved') {
+      <div class="tt-card">
+        <div class="tt-card-body">
+          <div class="tt-form-grid">
+
+            <div class="tt-col-12"><div class="tt-form-section">5. Approved</div></div>
+            <div class="tt-col-12">
+              <div class="approval-done-banner">
+                <i class="material-icons">check_circle</i>
+                <span>Approved by <strong>{{ item.approved_by }}</strong> on {{ item.approved_on | date:'dd MMM yyyy' }}</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Related Records -->
+    <app-related-records [title]="'Related Records'" [records]="relatedRecords" />
+
+    <!-- Audit Trail -->
+    <app-audit-trail-widget [entityType]="'capa'" [entityId]="item.id" />
+
+  </div>
+}

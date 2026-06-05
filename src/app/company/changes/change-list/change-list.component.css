@@ -1,0 +1,12 @@
+.successBadge {
+  background-color: #c2ffcc;      /* soft light green background */
+  color: #0a8a2a;  
+}
+
+.nodata_found {
+    height: 100px;
+}
+
+.nodata_found td {
+    vertical-align: middle !important;
+}

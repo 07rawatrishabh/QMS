@@ -1,0 +1,195 @@
+<div class="page-container">
+    <div class="tt-page-band">
+      <div class="tt-main-container">
+        <div class="tt-page-row">
+          <div class="col">
+            <h2 class="tt-page-title">{{ isEditMode ? 'Update Deviation' : 'Add Deviation' }}</h2>
+          </div>
+          <button class="tt-btn ai-trigger-btn" (click)="aiOpen=true" title="AI Assist">
+            <i class="fas fa-robot"></i>
+          </button>
+          <a class="tt-btn tt-btn-gradient" routerLink="/qms/deviations">
+            <i class="material-icons">arrow_back</i>
+            <span>Back</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <style>
+      /* Force native inputs and multiselect to have exact same dimensions */
+      :host ::ng-deep .tt-control {
+        height: 40px !important;
+        padding: 0.375rem 0.75rem !important;
+      }
+      :host ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-btn {
+        height: 40px !important;
+        padding: 0.375rem 0.75rem !important;
+        border: 1px solid #dde1e6 !important;
+        border-radius: 6px !important;
+        background: #f9fafb !important;
+        color: #212529 !important;
+        font-size: 1rem !important;
+        line-height: 1.5 !important;
+        display: flex !important;
+        align-items: center !important;
+        box-shadow: none !important;
+      }
+      :host ::ng-deep .tt-multiselect.is-invalid .multiselect-dropdown .dropdown-btn {
+        border-color: #dc3545 !important;
+      }
+      :host ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-btn .selected-item {
+        margin-top: 0 !important;
+        background: transparent !important;
+        border: none !important;
+        color: inherit !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      :host ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-btn > span:not(.dropdown-multiselect__caret) {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+      }
+
+      /* Validation standardization to match User Add Form */
+      .invalid-feedback {
+        display: block;
+        width: 100%;
+        margin-top: 4px;
+        font-size: 12px;
+        color: #dc3545;
+        font-weight: 400;
+      }
+      .tt-control.is-invalid, .tt-textarea.is-invalid {
+        border-color: #dc3545 !important;
+      }
+    </style>
+
+    <div *ngIf="linkedBmrId" class="alert alert-warning d-flex align-items-center mx-3 mt-3 mb-0" style="border-left:4px solid #f59e0b;border-radius:6px;">
+      <i class="fa fa-link me-2" style="color:#f59e0b;"></i>
+      <span>Linked to BMR Instance <strong>#{{ linkedBmrId }}</strong> — this deviation will be associated with the batch record.</span>
+    </div>
+
+    <div class="tt-card">
+      <div class="tt-card-body">
+        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+          <div class="tt-form-grid">
+            <div class="tt-col-12">
+              <div class="tt-form-section">1. Incident Details</div>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Deviation ID</label>
+              <input class="tt-control" formControlName="deviation_id" readonly
+                style="background:#f1eff7;color:#6d6780;cursor:not-allowed;"
+                placeholder="Auto-generated on save" />
+            </div>
+
+            <div class="tt-field-block tt-col-6">
+              <label class="tt-label">Title <span class="tt-req">*</span></label>
+              <input class="tt-control" formControlName="title" placeholder="Enter Deviation Title"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('title') }" />
+              <div *ngIf="isFieldInvalid('title')" class="invalid-feedback">
+                {{ getFieldLabel('title') }} is required
+              </div>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Deviation Type <span class="tt-req">*</span></label>
+              <app-ng-multiselect-dropdown [placeholder]="'-- Select Deviation Type --'"
+                [settings]="dropdownSettings" [data]="deviationTypeList"
+                formControlName="deviation_type" class="singleselect tt-multiselect"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('deviation_type') }"></app-ng-multiselect-dropdown>
+              <div *ngIf="isFieldInvalid('deviation_type')" class="invalid-feedback">
+                Deviation Type is required
+              </div>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Severity</label>
+              <div class="tt-radio-group">
+                <input type="radio" id="sev-critical" class="tt-radio-option" formControlName="severity" value="Critical" />
+                <label for="sev-critical" class="tt-radio-label opt-critical">Critical</label>
+
+                <input type="radio" id="sev-major" class="tt-radio-option" formControlName="severity" value="Major" />
+                <label for="sev-major" class="tt-radio-label opt-major">Major</label>
+
+                <input type="radio" id="sev-minor" class="tt-radio-option" formControlName="severity" value="Minor" />
+                <label for="sev-minor" class="tt-radio-label opt-minor">Minor</label>
+              </div>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Product <span class="tt-req">*</span></label>
+              <app-ng-multiselect-dropdown [placeholder]="'-- Select Product --'"
+                [settings]="dropdownSettings" [data]="productList"
+                formControlName="product_id" class="singleselect tt-multiselect"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('product_id') }"></app-ng-multiselect-dropdown>
+              <div *ngIf="isFieldInvalid('product_id')" class="invalid-feedback">
+                Product is required
+              </div>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Batch No. <span class="tt-req">*</span></label>
+              <input class="tt-control" formControlName="batch_no" placeholder="Enter Batch No."
+                [ngClass]="{ 'is-invalid': isFieldInvalid('batch_no') }" />
+              <div *ngIf="isFieldInvalid('batch_no')" class="invalid-feedback">
+                Batch No. is required
+              </div>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Department <span class="tt-req">*</span></label>
+              <app-ng-multiselect-dropdown [placeholder]="'-- Select Department --'"
+                [settings]="dropdownSettings" [data]="departmentList"
+                formControlName="department" class="singleselect tt-multiselect"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('department') }"></app-ng-multiselect-dropdown>
+              <div *ngIf="isFieldInvalid('department')" class="invalid-feedback">
+                Department is required
+              </div>
+            </div>
+
+            <div class="tt-field-block tt-col-12">
+              <label class="tt-label">Identification / Description <span class="tt-req">*</span></label>
+              <textarea class="tt-textarea" formControlName="identification" placeholder="Describe the deviation"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('identification') }"></textarea>
+              <div *ngIf="isFieldInvalid('identification')" class="invalid-feedback">
+                {{ getFieldLabel('identification') }} is required
+              </div>
+            </div>
+
+            <div class="tt-field-block tt-col-12">
+              <label class="tt-label">Immediate Action Taken <span class="tt-req">*</span></label>
+              <textarea class="tt-textarea" formControlName="immediate_action" placeholder="Enter Immediate Action"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('immediate_action') }"></textarea>
+              <div *ngIf="isFieldInvalid('immediate_action')" class="invalid-feedback">
+                Immediate Action Taken is required
+              </div>
+            </div>
+
+            <div class="tt-col-12">
+              <div style="padding:12px 14px;border:1px solid #d9d3ea;border-radius:8px;background:#f8f6fc;color:#5b5470;">
+                Investigation and Impact Assessment are completed later from the deviation detail workflow after this record is created.
+              </div>
+            </div>
+
+            <div class="tt-col-12">
+              <div class="tt-actions">
+                <a class="tt-btn tt-btn-secondary" routerLink="/qms/deviations">Cancel</a>
+                <button class="tt-btn tt-btn-gradient" type="submit" [disabled]="loader">
+                  {{ isEditMode ? 'Save' : 'Submit' }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+<app-ai-panel context="deviation" [open]="aiOpen" (apply)="applyAi($event)" (closePanel)="aiOpen=false" />
+<app-e-sign [signData]="signData" (closed)="onModalClosed($event)" *ngIf="signData" [class]="signData?'':'d-none'">
+</app-e-sign>

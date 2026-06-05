@@ -1,0 +1,196 @@
+<style>
+  /* Force native inputs and multiselect to have exact same dimensions */
+  :host ::ng-deep .tt-control {
+    height: 40px !important;
+    padding: 0.375rem 0.75rem !important;
+  }
+  :host ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-btn {
+    height: 40px !important;
+    padding: 0.375rem 0.75rem !important;
+    border: 1px solid #dde1e6 !important;
+    border-radius: 6px !important;
+    background: #f9fafb !important;
+    color: #212529 !important;
+    font-size: 1rem !important;
+    line-height: 1.5 !important;
+    display: flex !important;
+    align-items: center !important;
+    box-shadow: none !important;
+  }
+  :host ::ng-deep .tt-multiselect.is-invalid .multiselect-dropdown .dropdown-btn {
+    border-color: #dc3545 !important;
+  }
+  :host ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-btn .selected-item {
+    margin-top: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    color: inherit !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+  :host ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-btn > span:not(.dropdown-multiselect__caret) {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  /* Validation standardization to match User Add Form */
+  .invalid-feedback {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+    font-size: 12px;
+    color: #dc3545;
+    font-weight: 400;
+  }
+  .tt-control.is-invalid, .tt-textarea.is-invalid {
+    border-color: #dc3545 !important;
+  }
+</style>
+<div class="page-container">
+    <div class="tt-page-band">
+      <div class="tt-main-container">
+        <div class="tt-page-row">
+          <div class="col">
+            <h2 class="tt-page-title">{{ isEdit ? 'Update CAPA' : 'Add CAPA' }}</h2>
+          </div>
+          <button class="tt-btn ai-trigger-btn" (click)="aiOpen=true" title="AI Assist">
+            <i class="fas fa-robot"></i>
+          </button>
+          <button class="tt-btn tt-btn-gradient" type="button" (click)="goBack()">
+            <i class="material-icons">arrow_back</i>
+            <span>Back</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tt-card">
+      <div class="tt-card-body">
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          <div class="tt-form-grid">
+            <div class="tt-col-12">
+              <div class="tt-form-section">1. CAPA Header</div>
+            </div>
+
+            <div class="tt-field-block tt-col-6">
+              <label class="tt-label">Title <span class="tt-req">*</span></label>
+              <input class="tt-control" formControlName="title" placeholder="Enter CAPA Title"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('title') }" />
+              <div *ngIf="isFieldInvalid('title')" class="invalid-feedback">
+                {{ getFieldLabel('title') }} is required
+              </div>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Owner <span class="tt-req">*</span></label>
+              <input class="tt-control" formControlName="owner" placeholder="Enter Owner"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('owner') }" />
+              <div *ngIf="isFieldInvalid('owner')" class="invalid-feedback">Owner is required</div>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Due Date <span class="tt-req">*</span></label>
+              <input class="tt-control" type="date" formControlName="due_date"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('due_date') }" />
+              <div *ngIf="isFieldInvalid('due_date')" class="invalid-feedback">Due date is required</div>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Source Type <span class="tt-req">*</span></label>
+              <app-ng-multiselect-dropdown [placeholder]="'-- Select --'"
+                [settings]="dropdownSettings" [data]="sourceTypeList"
+                formControlName="source_type" class="singleselect tt-multiselect"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('source_type') }"></app-ng-multiselect-dropdown>
+              <div *ngIf="isFieldInvalid('source_type')" class="invalid-feedback">Source type is required</div>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Source No. <span class="tt-req">*</span></label>
+              @if (showSourceDropdown) {
+                <app-ng-multiselect-dropdown [placeholder]="sourceLoading ? 'Loading...' : '-- Select --'"
+                  [settings]="dropdownSettings" [data]="sourceNumberList"
+                  formControlName="source_no" class="singleselect tt-multiselect"
+                  [ngClass]="{ 'is-invalid': isFieldInvalid('source_no') }"></app-ng-multiselect-dropdown>
+              } @else {
+                <input class="tt-control" formControlName="source_no" placeholder="Enter Source No."
+                  [ngClass]="{ 'is-invalid': isFieldInvalid('source_no') }" />
+              }
+              <div *ngIf="isFieldInvalid('source_no')" class="invalid-feedback">Source No. is required</div>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Product</label>
+              <app-ng-multiselect-dropdown [placeholder]="'-- None --'"
+                [settings]="dropdownSettings" [data]="productList"
+                formControlName="product_id" class="singleselect tt-multiselect"></app-ng-multiselect-dropdown>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Checked By <span class="tt-req">*</span></label>
+              <app-ng-multiselect-dropdown [placeholder]="'-- Select Reviewer --'"
+                [settings]="dropdownSettings" [data]="checkedByList"
+                formControlName="checked_by" class="singleselect tt-multiselect"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('checked_by') }"></app-ng-multiselect-dropdown>
+              <div *ngIf="isFieldInvalid('checked_by')" class="invalid-feedback">Reviewer is required</div>
+            </div>
+
+            <div class="tt-col-12">
+              <div class="tt-form-divider"></div>
+              <div class="tt-form-section">2. Root Cause & Actions</div>
+            </div>
+
+            <div class="tt-field-block tt-col-12">
+              <label class="tt-label">Root Cause <span class="tt-req">*</span></label>
+              <textarea class="tt-textarea" formControlName="root_cause" placeholder="Enter Root Cause"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('root_cause') }"></textarea>
+              <div *ngIf="isFieldInvalid('root_cause')" class="invalid-feedback">Root cause is required</div>
+            </div>
+
+            <div class="tt-field-block tt-col-6">
+              <label class="tt-label">Corrective Action <span class="tt-req">*</span></label>
+              <textarea class="tt-textarea" formControlName="corrective_action" placeholder="Enter Corrective Action"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('corrective_action') }"></textarea>
+              <div *ngIf="isFieldInvalid('corrective_action')" class="invalid-feedback">
+                {{ getFieldLabel('corrective_action') }} is required
+              </div>
+            </div>
+
+            <div class="tt-field-block tt-col-6">
+              <label class="tt-label">Preventive Action <span class="tt-req">*</span></label>
+              <textarea class="tt-textarea" formControlName="preventive_action" placeholder="Enter Preventive Action"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('preventive_action') }"></textarea>
+              <div *ngIf="isFieldInvalid('preventive_action')" class="invalid-feedback">
+                {{ getFieldLabel('preventive_action') }} is required
+              </div>
+            </div>
+
+            <div class="tt-col-12">
+              <div class="tt-form-divider"></div>
+              <div class="tt-form-section">3. Effectiveness Check</div>
+            </div>
+
+            <div class="tt-field-block tt-col-12">
+              <label class="tt-label">Effectiveness Check Summary</label>
+              <textarea class="tt-textarea" formControlName="effectiveness_check" placeholder="Enter Effectiveness Check Summary"></textarea>
+            </div>
+
+            <div class="tt-col-12">
+              <div class="tt-actions">
+                <button class="tt-btn tt-btn-secondary" type="button" (click)="goBack()">Cancel</button>
+                <button class="tt-btn tt-btn-gradient" type="submit" [disabled]="loading">
+                  {{ isEdit ? 'Save' : 'Submit' }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+<app-ai-panel context="capa" [open]="aiOpen" (apply)="applyAi($event)" (closePanel)="aiOpen=false" />
+
+<app-e-sign [signData]="signData" (closed)="onModalClosed($event)" *ngIf="signData" [class]="signData ? '' : 'd-none'">
+</app-e-sign>

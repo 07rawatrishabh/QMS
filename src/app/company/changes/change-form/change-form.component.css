@@ -1,0 +1,133 @@
+.tt-check-block { justify-content: flex-end; }
+
+.capa-source-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  font-size: 0.875rem;
+  color: #1e40af;
+  font-weight: 500;
+}
+.capa-source-banner .material-icons {
+  font-size: 18px;
+  color: #3b82f6;
+  flex-shrink: 0;
+}
+
+/* ── Affected Item ───────────────────────────────────── */
+.affected-item-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.affected-type-pills {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.affected-item-dropdown {
+  flex: 1;
+  min-width: 220px;
+}
+
+/* ── Requirements & Affected Item shared pill style ──── */
+.req-toggle-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.req-toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border: 1.5px solid #dde1e6;
+  border-radius: 999px;
+  background: #f9fafb;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #6b7280;
+  transition: all 0.18s ease;
+  user-select: none;
+  font-family: inherit;
+}
+
+.req-toggle-pill:hover {
+  border-color: #a78bfa;
+  background: #f5f3ff;
+  color: #5b21b6;
+}
+
+.req-toggle-pill.active {
+  border-color: #7c3aed;
+  background: #ede9fe;
+  color: #5b21b6;
+  font-weight: 600;
+}
+
+.req-pill-icon {
+  font-size: 18px;
+  color: #d1d5db;
+  transition: color 0.18s ease;
+}
+
+.req-toggle-pill.active .req-pill-icon {
+  color: #7c3aed;
+}
+
+.req-toggle-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.req-toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border: 1.5px solid #dde1e6;
+  border-radius: 999px;
+  background: #f9fafb;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #6b7280;
+  transition: all 0.18s ease;
+  user-select: none;
+}
+
+.req-toggle-pill:hover {
+  border-color: #a78bfa;
+  background: #f5f3ff;
+  color: #5b21b6;
+}
+
+.req-toggle-pill.active {
+  border-color: #7c3aed;
+  background: #ede9fe;
+  color: #5b21b6;
+  font-weight: 600;
+}
+
+.req-pill-icon {
+  font-size: 18px;
+  color: #d1d5db;
+  transition: color 0.18s ease;
+}
+
+.req-toggle-pill.active .req-pill-icon {
+  color: #7c3aed;
+}
