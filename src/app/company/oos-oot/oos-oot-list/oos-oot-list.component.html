@@ -1,0 +1,162 @@
+<div class="container-fluid bg-light-opac">
+  <div class="row">
+    <div class="container-fluid my-3 main-container">
+      <div class="row align-items-center">
+        <div class="col">
+          <h2 class="content-color-primary page-title">OOS / OOT Events</h2>
+        </div>
+        <div class="col-auto">
+          <a routerLink="/qms/oos-oot/new" class="btn btn-rounded pink-gradient text-uppercase pr-3">
+            <i class="material-icons mr-2">add</i>
+            <span class="text-hide-xs">Add Event</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid mt-4 main-container">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card mb-4 fullscreen">
+        <div class="card-header pb-0">
+          <div class="col-md-12">
+            <div class="pull-left">
+              <input type="text" class="form-control" placeholder="Search OOS / OOT" [(ngModel)]="search" (input)="page = 1; load()" />
+            </div>
+            <div class="pull-left ml-2" style="width: 150px;">
+              <select class="form-control" [(ngModel)]="filterType" (change)="page = 1; load()">
+                <option value="">All Types</option>
+                <option value="OOS">OOS</option>
+                <option value="OOT">OOT</option>
+              </select>
+            </div>
+            <div class="pull-left ml-2" style="width: 150px;">
+              <select class="form-control" [(ngModel)]="filterStatus" (change)="page = 1; load()">
+                <option value="">All Statuses</option>
+                @for (status of statuses; track status) {
+                  <option [value]="status">{{ status | statusLabel }}</option>
+                }
+              </select>
+            </div>
+            <div class="form-group pull-right">
+              <div class="row">
+                <span class="col-auto" style="line-height: 36px">Show</span>
+                <select class="form-control col-auto" style="width: auto;" [(ngModel)]="pageSize" (change)="page = 1; load()">
+                  <option [value]="10">10</option>
+                  <option [value]="50">50</option>
+                  <option [value]="100">100</option>
+                </select>
+                <span class="col-auto" style="line-height: 36px">Entries</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body pt-2">
+          <div class="table-responsive">
+            <table class="table table-striped align-middle table-hover">
+              <thead class="pink-gradient">
+                <tr>
+                  <th class="text-center" style="width: 70px;">Sr No.</th>
+                  <th>Event ID</th>
+                  <th>Title / Test</th>
+                  <th>Batch / Product</th>
+                  <th>Result vs Spec</th>
+                  <th>Analyst</th>
+                  <th class="text-center">Severity</th>
+                  <th class="text-center">Status</th>
+                  <th class="text-center" style="width: 120px;">Actions</th>
+                  <th class="text-center">E-Sign Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of items; track item.id; let i = $index) {
+                  <tr>
+                    <td class="text-center">{{ ((page - 1) * pageSize) + i + 1 }}</td>
+                    <td>
+                      <div class="d-flex align-items-center">
+                        <span class="status-chip mr-2 {{ item.event_type === 'OOS' ? 'sev-critical' : 'sev-major' }}" style="min-width: 45px; padding: 0 8px;">{{ item.event_type }}</span>
+                        <span>{{ item.event_id }}</span>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="font-weight-600">{{ item.title }}</div>
+                      <small class="text-muted">{{ item.test_name || '-' }}</small>
+                    </td>
+                    <td>
+                      <div>{{ item.batch_no || '-' }}</div>
+                      <small class="text-muted">{{ item.product_name || '-' }}</small>
+                    </td>
+                    <td>
+                      <div [class.text-danger]="item.event_type === 'OOS'" class="font-weight-600">
+                        {{ item.observed_result }} {{ item.result_unit || '' }}
+                      </div>
+                      <small class="text-muted">
+                        Spec: {{ item.specification_min ?? '-' }} to {{ item.specification_max ?? '-' }} {{ item.specification_unit || '' }}
+                      </small>
+                    </td>
+                    <td>{{ item.analyst_name || '-' }}</td>
+                    <td class="text-center">
+                      <span class="status-chip {{ getSeverityClass(item.severity) }}">
+                        {{ item.severity || '-' }}
+                      </span>
+                    </td>
+                    <td class="text-center">
+                      <span class="status-chip {{ getStatusClass(item.status) }}">
+                        {{ item.status | statusLabel }}
+                      </span>
+                    </td>
+                    <td class="text-center">
+                      <a class="text-primary mr-2" [routerLink]="['/qms/oos-oot', item.id]" title="View">
+                        <i class="fa fa-eye"></i>
+                      </a>
+                      @if (item.status === 'Draft') {
+                        <a class="text-primary mr-2" [routerLink]="['/qms/oos-oot', item.id, 'edit']" title="Edit">
+                          <i class="fa fa-edit"></i>
+                        </a>
+                      }
+                      <a class="text-danger" href="javascript:void(0);" (click)="del(item.id)" title="Delete">
+                        <i class="fa fa-trash"></i>
+                      </a>
+                    </td>
+                    <td class="text-center">
+                      <span class="badge badge-pill p-2" style="background:#f3f4f6; color:#6b7280;"
+                        *ngIf="item.esign_status == 1 && !item.pending_esign">
+                        <i class="fa fa-pencil-alt" style="font-size:10px;"></i> Draft
+                      </span>
+                      <span class="badge badge-pill p-2 successBadge"
+                        *ngIf="item.esign_status == 2 && !item.pending_esign">
+                        <i class="fa fa-check" aria-hidden="true"></i> Approved
+                      </span>
+                      <button *ngIf="item.pending_esign" class="btn btn-sm btn-success"
+                        (click)="getPendingSignatureDetails(item.pendingesignId || item.id, item.id)">
+                        <i class="fas fa-file-signature" style='font-size:12px'></i>
+                        E-Sign
+                      </button>
+                    </td>
+                  </tr>
+                }
+                @if (!items.length) {
+                  <tr class="nodata_found">
+                    <td colspan="10" class="text-center">No Record Found</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <div class="col-sm-12">
+            <div class="text-right margin-common">
+              <app-pagination [length]="total" [pageSize]="pageSize" [page]="page" (pageChange)="onPage($event)"></app-pagination>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-e-sign [signData]="signData" (closed)="onModalClosed($event)" *ngIf="signData" [class]="signData ? '' : 'd-none'">
+</app-e-sign>

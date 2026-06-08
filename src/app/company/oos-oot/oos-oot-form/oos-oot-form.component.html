@@ -1,0 +1,364 @@
+<style>
+  .tt-form-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  .tt-form-section {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tt-form-divider {
+    height: 1px;
+    background: #e9ecef;
+    margin: 12px 0 24px;
+  }
+  .tt-field-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .tt-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #4b5563;
+    margin-bottom: 2px;
+  }
+  .tt-control, .tt-select, .tt-textarea {
+    width: 100%;
+    height: 40px;
+    padding: 8px 12px;
+    border: 1.5px solid #dde1e6;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+    background: #fff;
+  }
+  .tt-textarea {
+    height: 100px;
+    resize: vertical;
+  }
+  .tt-control:focus, .tt-select:focus, .tt-textarea:focus {
+    outline: none;
+    border-color: var(--tt-primary);
+    box-shadow: 0 0 0 3px rgba(123, 97, 255, 0.1);
+  }
+
+  /* Validation standardization */
+  .invalid-feedback {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+    font-size: 12px;
+    color: #dc3545;
+    font-weight: 400;
+  }
+  .tt-control.is-invalid, .tt-textarea.is-invalid {
+    border-color: #dc3545 !important;
+  }
+
+  :host ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-btn {
+    min-height: 40px !important;
+    border: 1.5px solid #dde1e6 !important;
+    border-radius: 6px !important;
+  }
+  :host ::ng-deep .tt-multiselect.is-invalid .multiselect-dropdown .dropdown-btn {
+    border-color: #dc3545 !important;
+  }
+  :host ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-btn .selected-item {
+    background: transparent !important;
+    border: none !important;
+    color: inherit !important;
+    padding: 0 !important;
+    margin-top: 0 !important;
+  }
+  :host ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-btn > span:not(.dropdown-multiselect__caret) {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+  .tt-type-toggle-well {
+    background: #f8f9fa;
+    border: 1px solid #dde1e6;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 8px;
+  }
+  .date-field-compact {
+    max-width: 220px !important;
+  }
+</style>
+<div class="page-container">
+  <div class="tt-page-band">
+    <div class="tt-main-container">
+      <div class="tt-page-row">
+        <div class="col">
+          <h2 class="tt-page-title">{{ isEdit ? 'Update OOS / OOT Event' : 'Add OOS / OOT Event' }}</h2>
+        </div>
+          <button class="tt-btn ai-trigger-btn" (click)="aiOpen=true" title="AI Assist">
+            <i class="fas fa-robot"></i>
+          </button>
+        <a class="tt-btn tt-btn-gradient" routerLink="/qms/oos-oot">
+          <i class="material-icons">arrow_back</i>
+          <span>Back</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="tt-card">
+    <div class="tt-card-body">
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="tt-form-grid">
+          <div class="tt-col-12">
+            <div class="tt-form-section" style="margin-bottom:12px;">1. Event Classification</div>
+            <div class="tt-type-toggle-well">
+              <mat-radio-group formControlName="event_type" class="oos-event-toggle">
+                <mat-radio-button value="OOS">OOS / Out of Specification</mat-radio-button>
+                <mat-radio-button value="OOT">OOT / Out of Trend</mat-radio-button>
+              </mat-radio-group>
+            </div>
+          </div>
+
+          <div class="tt-col-12">
+            <div class="tt-form-divider"></div>
+            <div class="tt-form-section">2. Event Details</div>
+          </div>
+
+          <div class="tt-field-block tt-col-9">
+            <label class="tt-label">Event Title <span class="tt-req">*</span></label>
+            <input class="tt-control" formControlName="title" placeholder="Brief description of the event"
+              [ngClass]="{ 'is-invalid': isFieldInvalid('title') }" />
+            <div *ngIf="isFieldInvalid('title')" class="invalid-feedback">Event title is required</div>
+          </div>
+
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Severity <span class="tt-req">*</span></label>
+            <app-ng-multiselect-dropdown
+              class="tt-multiselect"
+              formControlName="severity"
+              [placeholder]="'Select Severity'"
+              [data]="severities"
+              [settings]="dropdownSettings"
+              [ngClass]="{ 'is-invalid': isFieldInvalid('severity') }"
+            ></app-ng-multiselect-dropdown>
+            <div *ngIf="isFieldInvalid('severity')" class="invalid-feedback">Severity is required</div>
+          </div>
+
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Product <span class="tt-req">*</span></label>
+            <app-ng-multiselect-dropdown
+              class="tt-multiselect"
+              formControlName="product_id"
+              [placeholder]="'Select Product'"
+              [data]="products"
+              [settings]="dropdownSettings"
+              [ngClass]="{ 'is-invalid': isFieldInvalid('product_id') }"
+            ></app-ng-multiselect-dropdown>
+            <div *ngIf="isFieldInvalid('product_id')" class="invalid-feedback">Product is required</div>
+          </div>
+
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Material</label>
+            <app-ng-multiselect-dropdown
+              class="tt-multiselect"
+              formControlName="material_id"
+              [placeholder]="'Select Material'"
+              [data]="materials"
+              [settings]="dropdownSettings"
+            ></app-ng-multiselect-dropdown>
+          </div>
+
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Batch / Lot Number <span class="tt-req">*</span></label>
+            <input class="tt-control" formControlName="batch_no" placeholder="Enter Batch / Lot Number"
+              [ngClass]="{ 'is-invalid': isFieldInvalid('batch_no') }" />
+            <div *ngIf="isFieldInvalid('batch_no')" class="invalid-feedback">Batch number is required</div>
+          </div>
+
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Test Name <span class="tt-req">*</span></label>
+            <app-ng-multiselect-dropdown
+              class="tt-multiselect"
+              formControlName="test_name"
+              [placeholder]="'Select Test'"
+              [data]="testNames"
+              [settings]="dropdownSettings"
+              [ngClass]="{ 'is-invalid': isFieldInvalid('test_name') }"
+            ></app-ng-multiselect-dropdown>
+            <div *ngIf="isFieldInvalid('test_name')" class="invalid-feedback">Test name is required</div>
+          </div>
+
+          <div class="tt-field-block tt-col-6">
+            <label class="tt-label">Test Method</label>
+            <input class="tt-control" formControlName="test_method" placeholder="e.g. USP <711>" />
+          </div>
+
+          <div class="tt-field-block tt-col-2">
+            <label class="tt-label">Date of Analysis <span class="tt-req">*</span></label>
+            <input class="tt-control date-field-compact" type="date" formControlName="date_of_analysis"
+              [ngClass]="{ 'is-invalid': isFieldInvalid('date_of_analysis') }" />
+            <div *ngIf="isFieldInvalid('date_of_analysis')" class="invalid-feedback">Date is required</div>
+          </div>
+
+          <div class="tt-field-block tt-col-12">
+            <label class="tt-label">Description / Background</label>
+            <textarea class="tt-textarea" formControlName="description" placeholder="Enter Description or Background"></textarea>
+          </div>
+
+          <div class="tt-col-12">
+            <div class="tt-form-divider"></div>
+            <div class="tt-form-section">3. Test Results</div>
+          </div>
+
+          <div class="tt-field-block tt-col-2">
+            <label class="tt-label">Spec Min <span class="tt-req">*</span></label>
+            <input class="tt-control" type="number" formControlName="specification_min"
+              [ngClass]="{ 'is-invalid': isFieldInvalid('specification_min') }" />
+            <div *ngIf="isFieldInvalid('specification_min')" class="invalid-feedback">Min spec is required</div>
+          </div>
+
+          <div class="tt-field-block tt-col-2">
+            <label class="tt-label">Spec Max <span class="tt-req">*</span></label>
+            <input class="tt-control" type="number" formControlName="specification_max"
+              [ngClass]="{ 'is-invalid': isFieldInvalid('specification_max') }" />
+            <div *ngIf="isFieldInvalid('specification_max')" class="invalid-feedback">Max spec is required</div>
+          </div>
+
+          <div class="tt-field-block tt-col-2">
+            <label class="tt-label">Spec Unit <span class="tt-req">*</span></label>
+            <app-ng-multiselect-dropdown
+              class="tt-multiselect"
+              formControlName="specification_unit"
+              [placeholder]="'Unit'"
+              [data]="resultUnits"
+              [settings]="dropdownSettings"
+              [ngClass]="{ 'is-invalid': isFieldInvalid('specification_unit') }"
+            ></app-ng-multiselect-dropdown>
+            <div *ngIf="isFieldInvalid('specification_unit')" class="invalid-feedback">Unit is required</div>
+          </div>
+
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Observed Result <span class="tt-req">*</span></label>
+            <input class="tt-control" type="number" formControlName="observed_result"
+              [ngClass]="{ 'is-invalid': isFieldInvalid('observed_result') }" />
+            <div *ngIf="isFieldInvalid('observed_result')" class="invalid-feedback">Result is required</div>
+          </div>
+
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Result Unit <span class="tt-req">*</span></label>
+            <app-ng-multiselect-dropdown
+              class="tt-multiselect"
+              formControlName="result_unit"
+              [placeholder]="'Unit'"
+              [data]="resultUnits"
+              [settings]="dropdownSettings"
+              [ngClass]="{ 'is-invalid': isFieldInvalid('result_unit') }"
+            ></app-ng-multiselect-dropdown>
+            <div *ngIf="isFieldInvalid('result_unit')" class="invalid-feedback">Unit is required</div>
+          </div>
+
+          @if (isOot) {
+            <div class="tt-col-12">
+              <div class="tt-form-divider"></div>
+              <div class="tt-form-section">4. OOT Trend Limits</div>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Trend Limit Min</label>
+              <input class="tt-control" type="number" formControlName="trend_limit_min" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Trend Limit Max</label>
+              <input class="tt-control" type="number" formControlName="trend_limit_max" />
+            </div>
+          }
+
+          <div class="tt-col-12">
+            <div class="tt-form-divider"></div>
+            <div class="tt-form-section">{{ isOot ? '5' : '4' }}. Laboratory & Personnel</div>
+          </div>
+
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Analyst Name <span class="tt-req">*</span></label>
+            <app-ng-multiselect-dropdown
+              class="tt-multiselect"
+              formControlName="analyst_name"
+              [placeholder]="'Select Analyst'"
+              [data]="analysts"
+              [settings]="dropdownSettings"
+              [dropdownPosition]="'top'"
+              [ngClass]="{ 'is-invalid': isFieldInvalid('analyst_name') }"
+            ></app-ng-multiselect-dropdown>
+            <div *ngIf="isFieldInvalid('analyst_name')" class="invalid-feedback">Analyst name is required</div>
+          </div>
+
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Laboratory <span class="tt-req">*</span></label>
+            <app-ng-multiselect-dropdown
+              class="tt-multiselect"
+              formControlName="laboratory"
+              [placeholder]="'Select Laboratory'"
+              [data]="laboratories"
+              [settings]="dropdownSettings"
+              [dropdownPosition]="'top'"
+              [ngClass]="{ 'is-invalid': isFieldInvalid('laboratory') }"
+            ></app-ng-multiselect-dropdown>
+            <div *ngIf="isFieldInvalid('laboratory')" class="invalid-feedback">Laboratory is required</div>
+          </div>
+
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Department <span class="tt-req">*</span></label>
+            <app-ng-multiselect-dropdown
+              class="tt-multiselect"
+              formControlName="department"
+              [placeholder]="'Select Department'"
+              [data]="departments"
+              [settings]="dropdownSettings"
+              [dropdownPosition]="'top'"
+              [ngClass]="{ 'is-invalid': isFieldInvalid('department') }"
+            ></app-ng-multiselect-dropdown>
+            <div *ngIf="isFieldInvalid('department')" class="invalid-feedback">Department is required</div>
+          </div>
+
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Instrument ID</label>
+            <app-ng-multiselect-dropdown
+              class="tt-multiselect"
+              formControlName="instrument_id"
+              [placeholder]="'Select Instrument'"
+              [data]="instruments"
+              [settings]="dropdownSettings"
+              [dropdownPosition]="'top'"
+            ></app-ng-multiselect-dropdown>
+          </div>
+
+          <div class="tt-col-12">
+            <div class="tt-actions">
+              <a class="tt-btn tt-btn-secondary" routerLink="/qms/oos-oot">Cancel</a>
+              <button class="tt-btn tt-btn-gradient" type="submit" [disabled]="loading">
+                {{ isEdit ? 'Save' : 'Create Event' }}
+              </button>
+              <button *ngIf="isEdit" class="tt-btn pink-gradient" type="button" [disabled]="loading" (click)="submitForInvestigation()">
+                <i class="material-icons">send</i> Submit for Investigation
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<app-e-sign [signData]="signData" (closed)="onModalClosed($event)" *ngIf="signData" [class]="signData ? '' : 'd-none'">
+</app-e-sign>
+
+<app-ai-panel context="oos" [open]="aiOpen" (apply)="applyAi($event)" (closePanel)="aiOpen=false" />

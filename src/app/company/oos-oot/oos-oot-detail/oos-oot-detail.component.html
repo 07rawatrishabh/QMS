@@ -1,0 +1,578 @@
+<style>
+  .tt-form-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 20px;
+    align-items: start;
+    margin-top: 16px;
+  }
+
+  .tt-field-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .tt-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #4b5563;
+    margin-bottom: 2px;
+  }
+
+  .tt-control,
+  .tt-textarea {
+    width: 100%;
+    height: 40px;
+    padding: 8px 12px;
+    border: 1.5px solid #dde1e6;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    background: #fff;
+  }
+
+  .tt-textarea {
+    height: 80px;
+    resize: vertical;
+  }
+
+  .invalid-feedback {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+    font-size: 12px;
+    color: #dc3545;
+    font-weight: 400;
+  }
+
+  .tt-control.is-invalid,
+  .tt-textarea.is-invalid {
+    border-color: #dc3545 !important;
+  }
+
+  :host ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-btn {
+    min-height: 40px !important;
+    border: 1.5px solid #dde1e6 !important;
+    border-radius: 6px !important;
+  }
+
+  :host ::ng-deep .tt-multiselect.is-invalid .multiselect-dropdown .dropdown-btn {
+    border-color: #dc3545 !important;
+  }
+
+  :host ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-btn .selected-item {
+    background: transparent !important;
+    border: none !important;
+    color: inherit !important;
+    padding: 0 !important;
+    margin-top: 0 !important;
+  }
+
+  .tt-btn-gradient {
+    background: var(--tt-gradient);
+    color: #ffffff !important;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 15px rgba(130, 38, 245, 0.3);
+    width: fit-content;
+    line-height: 1;
+  }
+
+  .tt-btn-gradient:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(130, 38, 245, 0.4);
+  }
+
+  .tt-btn-gradient:disabled {
+    background: #e5e7eb !important;
+    color: #9ca3af !important;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  .action-toolbar a[mat-icon-button] {
+    background: #f3f4f6 !important;
+    color: #4b5563 !important;
+    width: 40px !important;
+    height: 40px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  .action-toolbar a[mat-icon-button] i {
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+    font-size: 24px !important;
+  }
+
+  .action-toolbar a[mat-icon-button]:hover {
+    background: #e5e7eb !important;
+  }
+
+  .completed-block {
+    margin-top: 16px;
+    background: #f9fafb;
+    padding: 16px;
+    border-radius: 8px;
+  }
+
+  .completed-by {
+    font-size: 0.8rem;
+    color: #6b7280;
+    margin-top: 8px;
+  }
+
+  .conclusion-badge {
+    background: #e0e7ff;
+    color: #4338ca;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+</style>
+
+@if (loadError) {
+<div class="page-container"
+  style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:300px;gap:16px;">
+  <i class="material-icons" style="font-size:48px;color:#dc2626;">error_outline</i>
+  <p style="color:#dc2626;font-weight:600;">Failed to load event. It may not exist.</p>
+  <a routerLink="/qms/oos-oot" mat-stroked-button><i class="material-icons">arrow_back</i> Back to list</a>
+</div>
+} @else if (!item) {
+<div class="page-container" style="display:flex;align-items:center;justify-content:center;min-height:300px;">
+  <p style="color:#6b7280;">Loading...</p>
+</div>
+} @else {
+<div class="page-container">
+
+  <!-- Header -->
+  <div class="tt-page-band">
+    <div class="tt-main-container">
+      <div class="tt-page-row">
+        <div class="col">
+          <h2 class="tt-page-title">
+            <span class="type-badge" [class.oos]="isOos" [class.oot]="isOot">{{item.event_type}}</span>
+            {{item.event_id}}: {{item.title}}
+          </h2>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="sev-chip sev-{{(item.severity||'').toLowerCase()}}">{{item.severity}}</span>
+          <span class="status-chip {{item.status}}">{{statusLabel(item.status)}}</span>
+          @if (item.status === 'Draft') {
+          <a class="tt-btn tt-btn-secondary" [routerLink]="['/qms/oos-oot', item.id, 'edit']">
+            <i class="material-icons">edit</i><span>Edit</span>
+          </a>
+          }
+          <a class="tt-btn tt-btn-gradient" routerLink="/qms/oos-oot">
+            <i class="material-icons">arrow_back</i><span>Back</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Card (always visible) -->
+  <mat-card class="summary-card">
+    <mat-card-content>
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label">Test Name</span>
+          <span class="info-value">{{item.test_name}}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Test Method</span>
+          <span class="info-value">{{item.test_method || '—'}}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Batch / Lot</span>
+          <span class="info-value">{{item.batch_no || '—'}}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Date of Analysis</span>
+          <span class="info-value">{{item.date_of_analysis | date:'dd MMM yyyy'}}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Product</span>
+          <span class="info-value">{{item.product?.name || item.product_name || '—'}}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Material</span>
+          <span class="info-value">{{item.material?.name || '—'}}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Analyst</span>
+          <span class="info-value">{{item.analyst_name}}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Laboratory</span>
+          <span class="info-value">{{item.laboratory || '—'}}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Department</span>
+          <span class="info-value">{{item.department || '—'}}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Instrument ID</span>
+          <span class="info-value">{{item.instrument_id || '—'}}</span>
+        </div>
+      </div>
+
+      <!-- Result vs Spec highlight -->
+      <div class="result-banner" [class.out-of-spec]="!inSpec" [class.in-spec]="inSpec">
+        <div class="result-main">
+          <i class="material-icons">{{inSpec ? 'check_circle' : 'cancel'}}</i>
+          <span class="result-label">Observed Result:</span>
+          <span class="result-val">{{item.observed_result}} {{item.result_unit}}</span>
+        </div>
+        <div class="spec-range">
+          Specification: [{{item.specification_min ?? '—'}} – {{item.specification_max ?? '—'}}]
+          {{item.specification_unit}}
+          @if (isOot) {
+          &nbsp;|&nbsp; OOT Trend: [{{item.trend_limit_min ?? '—'}} – {{item.trend_limit_max ?? '—'}}]
+          }
+        </div>
+      </div>
+
+      @if (item.description) {
+      <p class="description-text">{{item.description}}</p>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Phase Progress Bar (always visible) -->
+  <div class="tt-card" style="margin-bottom:16px;">
+    <div class="tt-card-body" style="padding:12px 16px;">
+      <div class="phase-bar">
+        @for (phase of STEPS; track phase; let i = $index) {
+        <div class="phase-step" [class.done]="i < stepIndex()" [class.active]="i === stepIndex()"
+          [class.pending]="i > stepIndex()">
+          <div class="phase-inner">
+            @if (i < stepIndex()) { <i class="material-icons phase-icon">check_circle</i>
+              } @else if (i === stepIndex()) {
+              <i class="material-icons phase-icon">radio_button_checked</i>
+              } @else {
+              <i class="material-icons phase-icon">info</i>
+              }
+              <span class="phase-label">{{ statusLabel(phase) }}</span>
+          </div>
+        </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Phase: Draft ───────────────────────────────────────────────────── -->
+  @if (item.status === 'Draft') {
+  <mat-card class="tt-card" style="margin-bottom:24px;">
+    <div class="tt-card-body">
+      <div class="tt-form-section">1. Event Initialization</div>
+      <p style="margin: 16px 0; color: #6b7280;">
+        Event created by <strong>{{item.created_by}}</strong> on {{item.created_on | date:'dd MMM yyyy HH:mm'}}
+      </p>
+      <button class="tt-btn tt-btn-gradient" (click)="submitPhase1()">
+        <i class="material-icons">play_arrow</i> Start Phase I Investigation
+      </button>
+    </div>
+  </mat-card>
+  }
+
+  <!-- ── Phase: Phase I Investigation ──────────────────────────────────── -->
+  @if (item.status === 'Phase1Investigation') {
+  <mat-card class="tt-card" style="margin-bottom:24px;">
+    <div class="tt-card-body">
+      <div class="tt-form-section">Phase I — Laboratory Investigation</div>
+      <div class="tt-form-grid">
+        <div class="tt-field-block tt-col-12">
+          <label class="tt-label">Analyst Review Notes <span class="tt-req">*</span></label>
+          <textarea class="tt-textarea" [(ngModel)]="p1.phase1_review"
+            placeholder="Document review of original test data..."
+            [ngClass]="{ 'is-invalid': isFieldInvalid('phase1_review') }"></textarea>
+          <div *ngIf="isFieldInvalid('phase1_review')" class="invalid-feedback">Review notes are required</div>
+        </div>
+
+        <div class="tt-col-12" style="display:flex; gap:20px; margin: 10px 0;">
+          <mat-checkbox [(ngModel)]="p1.phase1_calibration_ok">Instrument Calibration Verified </mat-checkbox>
+          <mat-checkbox [(ngModel)]="p1.phase1_method_ok">Test Method Verified </mat-checkbox>
+          <mat-checkbox [(ngModel)]="p1.phase1_analyst_error">Analyst Error Identified</mat-checkbox>
+        </div>
+
+        <div class="tt-field-block tt-col-4">
+          <label class="tt-label">Phase I Conclusion <span class="tt-req">*</span></label>
+          <app-ng-multiselect-dropdown class="tt-multiselect" [(ngModel)]="p1.phase1_conclusion_boxed"
+            [placeholder]="'Select Conclusion'" [data]="p1ConclusionsMapped" [settings]="dropdownSettings"
+            (onSelect)="onP1Select($event)"
+            [ngClass]="{ 'is-invalid': isFieldInvalid('phase1_conclusion') }"></app-ng-multiselect-dropdown>
+          <div *ngIf="isFieldInvalid('phase1_conclusion')" class="invalid-feedback">Conclusion is required</div>
+        </div>
+
+        <div class="tt-col-12" style="margin-top:16px;">
+          <button class="tt-btn tt-btn-gradient" (click)="completePhase1()">
+            <i class="material-icons">done_all</i> Complete Phase I
+          </button>
+        </div>
+      </div>
+    </div>
+  </mat-card>
+  }
+
+  <!-- ── Phase: Phase II Investigation ─────────────────────────────────── -->
+  @if (item.status === 'Phase2Investigation') {
+  <mat-card class="tt-card" style="margin-bottom:24px;">
+    <div class="tt-card-body">
+      <div class="tt-form-section">Phase II — Full Investigation</div>
+
+      <!-- Phase I summary (read-only) -->
+      @if (item.phase1_completed_by) {
+      <div class="completed-block" style="margin-bottom:16px;">
+        <div class="tt-form-grid">
+          <div class="tt-col-8">
+            <p><strong>Phase I Review Notes:</strong> {{item.phase1_review || '—'}}</p>
+          </div>
+          <div class="tt-col-4">
+            <p><strong>Conclusion:</strong> <span class="conclusion-badge">{{item.phase1_conclusion}}</span></p>
+          </div>
+        </div>
+        <div style="display:flex; gap:20px; margin:12px 0;">
+          <span [style.color]="item.phase1_calibration_ok ? '#059669' : '#dc2626'"><i class="material-icons"
+              style="font-size:16px; vertical-align:middle;">{{item.phase1_calibration_ok ? 'check_circle' :
+              'cancel'}}</i> Calibration</span>
+          <span [style.color]="item.phase1_method_ok ? '#059669' : '#dc2626'"><i class="material-icons"
+              style="font-size:16px; vertical-align:middle;">{{item.phase1_method_ok ? 'check_circle' : 'cancel'}}</i>
+            Method</span>
+          <span [style.color]="item.phase1_analyst_error ? '#dc2626' : '#059669'"><i class="material-icons"
+              style="font-size:16px; vertical-align:middle;">{{item.phase1_analyst_error ? 'warning' :
+              'check_circle'}}</i> Analyst Error</span>
+        </div>
+        <p class="completed-by">Completed by {{item.phase1_completed_by}} on {{item.phase1_completed_on | date:'dd MMM
+          yyyy HH:mm'}}</p>
+      </div>
+      }
+
+      <div class="tt-form-divider"></div>
+      <div class="tt-form-grid">
+        <div class="tt-field-block tt-col-6">
+          <label class="tt-label">Manufacturing Review</label>
+          <textarea class="tt-textarea" [(ngModel)]="p2.phase2_manufacturing_review"
+            placeholder="Review manufacturing process..."></textarea>
+        </div>
+        <div class="tt-field-block tt-col-6">
+          <label class="tt-label">Batch Record Review</label>
+          <textarea class="tt-textarea" [(ngModel)]="p2.phase2_batch_record_review"
+            placeholder="Review BMR/BPR..."></textarea>
+        </div>
+
+        <div class="tt-field-block tt-col-4">
+          <label class="tt-label">Root Cause Analysis Method</label>
+          <app-ng-multiselect-dropdown class="tt-multiselect" [(ngModel)]="p2.phase2_root_cause_method_boxed"
+            [placeholder]="'Select Method'" [data]="p2MethodsMapped" [settings]="dropdownSettings"
+            (onSelect)="onP2Select($event)"></app-ng-multiselect-dropdown>
+        </div>
+
+        <div class="tt-field-block tt-col-6">
+          <label class="tt-label">&nbsp;</label>
+          <div style="height: 40px; display: flex; align-items: center;">
+            <mat-checkbox [(ngModel)]="p2.phase2_other_batches_affected">Other Batches Affected</mat-checkbox>
+          </div>
+        </div>
+
+        <div class="tt-field-block tt-col-12">
+          <label class="tt-label">Root Cause <span class="tt-req">*</span></label>
+          <textarea class="tt-textarea" [(ngModel)]="p2.phase2_root_cause" placeholder="Identified root cause..."
+            [ngClass]="{ 'is-invalid': isFieldInvalid('phase2_root_cause') }"></textarea>
+          <div *ngIf="isFieldInvalid('phase2_root_cause')" class="invalid-feedback">Root cause description is required
+          </div>
+        </div>
+
+        <div class="tt-col-12">
+          <button class="tt-btn tt-btn-gradient" (click)="completePhase2()">
+            <i class="material-icons">done_all</i> Complete Phase II
+          </button>
+        </div>
+      </div>
+    </div>
+  </mat-card>
+  }
+
+  <!-- ── Phase: Pending Approval ────────────────────────────────────────── -->
+  @if (item.status === 'PendingApproval') {
+  <mat-card class="tt-card" style="margin-bottom:24px;">
+    <div class="tt-card-body">
+      <div class="tt-form-section">QA Approval &amp; Disposition</div>
+
+      <!-- Phase I summary (read-only) -->
+      @if (item.phase1_completed_by) {
+      <div class="completed-block" style="margin-bottom:12px;">
+        <div class="tt-form-grid">
+          <div class="tt-col-8">
+            <p><strong>Phase I Review:</strong> {{item.phase1_review || '—'}}</p>
+          </div>
+          <div class="tt-col-4">
+            <p><strong>Conclusion:</strong> <span class="conclusion-badge">{{item.phase1_conclusion}}</span></p>
+          </div>
+        </div>
+        <p class="completed-by">Completed by {{item.phase1_completed_by}} on {{item.phase1_completed_on | date:'dd MMM
+          yyyy HH:mm'}}</p>
+      </div>
+      }
+
+      <!-- Phase II summary (read-only) -->
+      @if (item.phase2_completed_by) {
+      <div class="completed-block" style="margin-bottom:12px;">
+        <div class="tt-form-grid">
+          <div class="tt-col-6">
+            <p><strong>Manufacturing Review:</strong> {{item.phase2_manufacturing_review || '—'}}</p>
+          </div>
+          <div class="tt-col-6">
+            <p><strong>Batch Record Review:</strong> {{item.phase2_batch_record_review || '—'}}</p>
+          </div>
+          <div class="tt-col-4">
+            <p><strong>RC Method:</strong> {{item.phase2_root_cause_method || '—'}}</p>
+          </div>
+          <div class="tt-col-4">
+            <p><strong>Other Batches:</strong> {{item.phase2_other_batches_affected ? 'Yes' : 'No'}}</p>
+          </div>
+          <div class="tt-col-12">
+            <p><strong>Root Cause:</strong> {{item.phase2_root_cause || '—'}}</p>
+          </div>
+        </div>
+        <p class="completed-by">Completed by {{item.phase2_completed_by}} on {{item.phase2_completed_on | date:'dd MMM
+          yyyy HH:mm'}}</p>
+      </div>
+      }
+
+      <div class="tt-form-divider"></div>
+      <div class="tt-form-grid">
+        <div class="tt-field-block tt-col-4">
+          <label class="tt-label">Final Disposition <span class="tt-req">*</span></label>
+          <app-ng-multiselect-dropdown class="tt-multiselect" [(ngModel)]="appr.disposition_boxed"
+            [placeholder]="'Select Disposition'" [data]="dispositionsMapped" [settings]="dropdownSettings"
+            (onSelect)="onApprSelect($event)"
+            [ngClass]="{ 'is-invalid': isFieldInvalid('disposition') }"></app-ng-multiselect-dropdown>
+          <div *ngIf="isFieldInvalid('disposition')" class="invalid-feedback">Disposition is required</div>
+        </div>
+        <div class="tt-field-block tt-col-12">
+          <label class="tt-label">Closure Comments</label>
+          <textarea class="tt-textarea" [(ngModel)]="appr.closure_comments" placeholder="Final comments..."></textarea>
+        </div>
+        <div class="tt-col-12">
+          <button class="tt-btn tt-btn-gradient" (click)="approve()">
+            <i class="material-icons">assignment_turned_in</i>Approve &amp; Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </mat-card>
+  }
+
+  <!-- ── Phase: Closed ──────────────────────────────────────────────────── -->
+  @if (item.status === 'Closed') {
+  <mat-card class="tt-card" style="margin-bottom:24px;">
+    <div class="tt-card-body">
+      <div class="tt-form-section">Closed</div>
+
+      <div class="approval-done-banner" style="margin:16px 0;">
+        <i class="material-icons">check_circle</i>
+        <div>
+          <div style="font-weight:700;">Approved &amp; Closed by {{item.qa_approver}} on {{item.qa_approved_on |
+            date:'dd MMM yyyy HH:mm'}}</div>
+          <div style="margin-top:4px;font-size:0.9rem;">Disposition: <span class="conclusion-badge"
+              style="background:#d1fae5; color:#065f46;">{{item.disposition}}</span></div>
+        </div>
+      </div>
+
+      @if (item.closure_comments) {
+      <p style="margin-top:8px;"><strong>Closure Comments:</strong> {{item.closure_comments}}</p>
+      }
+
+      <!-- Phase summaries (read-only) -->
+      @if (item.phase1_completed_by) {
+      <div class="completed-block" style="margin-top:16px;">
+        <strong>Phase I:</strong> {{item.phase1_review}} — <span
+          class="conclusion-badge">{{item.phase1_conclusion}}</span>
+        <p class="completed-by">Completed by {{item.phase1_completed_by}} on {{item.phase1_completed_on | date:'dd MMM
+          yyyy HH:mm'}}</p>
+      </div>
+      }
+      @if (item.phase2_completed_by) {
+      <div class="completed-block" style="margin-top:12px;">
+        <strong>Phase II Root Cause:</strong> {{item.phase2_root_cause || '—'}}
+        <p class="completed-by">Completed by {{item.phase2_completed_by}} on {{item.phase2_completed_on | date:'dd MMM
+          yyyy HH:mm'}}</p>
+      </div>
+      }
+    </div>
+  </mat-card>
+  }
+
+  <!-- ── Invalidated ────────────────────────────────────────────────────── -->
+  @if (item.status === 'Invalidated') {
+  <div class="tt-card"
+    style="background:#fff5f5; border:1px solid #feb2b2; padding:20px; border-radius:8px; margin-bottom:24px;">
+    <div style="display:flex; gap:12px; align-items:center;">
+      <i class="material-icons" style="color:#c53030;">do_not_disturb</i>
+      <h4 style="margin:0; color:#c53030; font-weight:700;">Event Invalidated</h4>
+    </div>
+    <p style="margin: 12px 0 0; color: #742a2a;">This event was invalidated during Phase I investigation due to
+      confirmed laboratory error.</p>
+    @if (item.phase1_completed_by) {
+    <div class="completed-block" style="margin-top:12px;">
+      <p><strong>Phase I Review:</strong> {{item.phase1_review || '—'}}</p>
+      <p class="completed-by">By {{item.phase1_completed_by}} on {{item.phase1_completed_on | date:'dd MMM yyyy HH:mm'}}
+      </p>
+    </div>
+    }
+  </div>
+  }
+
+  <!-- Linked Records (always visible) -->
+  <mat-card class="links-card" style="margin-top:24px;">
+    <div class="tt-card-body">
+      <div class="tt-form-section" style="margin-bottom:16px;">Linked Records</div>
+      <div class="tt-form-grid">
+        <div class="tt-field-block tt-col-4">
+          <label class="tt-label">Linked Deviation</label>
+          <app-ng-multiselect-dropdown class="tt-multiselect" [(ngModel)]="links.deviation_id"
+            [placeholder]="'Select Deviation'" [data]="deviations"
+            [settings]="dropdownSettings"></app-ng-multiselect-dropdown>
+        </div>
+        <div class="tt-field-block tt-col-4">
+          <label class="tt-label">Linked CAPA</label>
+          <app-ng-multiselect-dropdown class="tt-multiselect" [(ngModel)]="links.capa_id" [placeholder]="'Select CAPA'"
+            [data]="capas" [settings]="dropdownSettings"></app-ng-multiselect-dropdown>
+        </div>
+        <div class="tt-field-block tt-col-4">
+          <label class="tt-label">Linked Risk</label>
+          <app-ng-multiselect-dropdown class="tt-multiselect" [(ngModel)]="links.risk_id" [placeholder]="'Select Risk'"
+            [data]="risks" [settings]="dropdownSettings"></app-ng-multiselect-dropdown>
+        </div>
+        <div class="tt-col-12" style="margin-top:12px;">
+          <button class="tt-btn tt-btn-gradient" (click)="saveLinks()">
+            <i class="material-icons">save</i> Save Links
+          </button>
+        </div>
+      </div>
+    </div>
+  </mat-card>
+
+</div>
+}
+
+<app-ai-panel context="oos" [open]="false" />
+
+<app-e-sign [signData]="signData" (closed)="onModalClosed($event)" *ngIf="signData" [class]="signData ? '' : 'd-none'">
+</app-e-sign>
