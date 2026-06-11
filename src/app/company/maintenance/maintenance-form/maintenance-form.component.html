@@ -1,0 +1,299 @@
+<style>
+  :host ::ng-deep .tt-control {
+    height: 38px !important;
+    padding: 0.25rem 0.75rem !important;
+    font-size: 0.9rem !important;
+    border-radius: 6px !important;
+    border: 1.5px solid #dde1e6 !important;
+    background: #fff !important;
+  }
+  :host ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-btn {
+    min-height: 38px !important;
+    padding: 0.25rem 0.75rem !important;
+    border: 1.5px solid #dde1e6 !important;
+    border-radius: 6px !important;
+    background: #fff !important;
+    color: #212529 !important;
+    font-size: 0.9rem !important;
+    display: flex !important;
+    align-items: center !important;
+    box-shadow: none !important;
+  }
+  :host ::ng-deep .tt-multiselect.is-invalid .multiselect-dropdown .dropdown-btn {
+    border-color: #dc3545 !important;
+  }
+  :host ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-btn .selected-item {
+    margin-top: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    color: inherit !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+  :host ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-btn > span:not(.dropdown-multiselect__caret) {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+  .invalid-feedback {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+    font-size: 12px;
+    color: #dc3545;
+    font-weight: 400;
+  }
+  .tt-control.is-invalid, .tt-textarea.is-invalid {
+    border-color: #dc3545 !important;
+  }
+  .tt-form-grid { gap: 14px 20px !important; }
+  .tt-field-block { margin-bottom: 4px !important; }
+  .tt-label { font-size: 0.85rem !important; font-weight: 600 !important; color: #4b5563 !important; margin-bottom: 4px !important; }
+  .tt-form-section { font-size: 1rem !important; font-weight: 700 !important; color: #374151 !important; margin-bottom: 8px !important; border-bottom: 1px solid #f3f4f6; padding-bottom: 4px; }
+  .tt-form-divider { height: 1px; background: #e9ecef; margin: 4px 0 8px; }
+  .tt-card-body { padding: 16px 20px !important; }
+  .tt-textarea { font-size: 0.9rem !important; padding: 8px 12px !important; border-radius: 6px !important; border: 1.5px solid #dde1e6 !important; background: #fff !important; min-height: 80px; width: 100%; resize: vertical; }
+  /* Safety pill toggles */
+  .req-toggle-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+  .req-toggle-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 6px 14px; border: 1.5px solid #dde1e6; border-radius: 999px;
+    background: #f9fafb; cursor: pointer; font-size: 0.85rem; font-weight: 500;
+    color: #6b7280; transition: all 0.18s ease; user-select: none;
+  }
+  .req-toggle-pill:hover { border-color: #a78bfa; background: #f5f3ff; color: #5b21b6; }
+  .req-toggle-pill.active { border-color: #7c3aed; background: #ede9fe; color: #5b21b6; font-weight: 600; }
+  .req-pill-icon { font-size: 16px; color: #d1d5db; transition: color 0.18s ease; }
+  .req-toggle-pill.active .req-pill-icon { color: #7c3aed; }
+</style>
+
+<div class="page-container">
+  <div class="tt-page-band">
+    <div class="tt-main-container">
+      <div class="tt-page-row">
+        <div class="col">
+          <h2 class="tt-page-title">{{ isEdit ? 'Edit Work Order' : 'Schedule Maintenance Work Order' }}</h2>
+        </div>
+        <button class="tt-btn ai-trigger-btn" type="button" (click)="aiOpen=true" title="AI Assist">
+          <i class="fas fa-robot"></i>
+        </button>
+        <a class="tt-btn tt-btn-gradient" routerLink="/qms/maintenance">
+          <i class="material-icons">arrow_back</i>
+          <span>Back</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="tt-card">
+    <div class="tt-card-body">
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="tt-form-grid">
+
+          <!-- ── Section 1: Work Order Planning ─────────────────────────── -->
+          <div class="tt-col-12">
+            <div class="tt-form-section">1. Work Order Planning</div>
+          </div>
+
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Title <span class="tt-req">*</span></label>
+            <input class="tt-control" formControlName="title" placeholder="Enter work order title"
+              [ngClass]="{ 'is-invalid': isFieldInvalid('title') }" />
+            <div *ngIf="isFieldInvalid('title')" class="invalid-feedback">Title is required</div>
+          </div>
+
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Type <span class="tt-req">*</span></label>
+            <app-ng-multiselect-dropdown [placeholder]="'-- Select --'" [settings]="dropdownSettings"
+              [data]="typeList" formControlName="type" class="singleselect tt-multiselect"
+              [ngClass]="{ 'is-invalid': isFieldInvalid('type') }"></app-ng-multiselect-dropdown>
+            <div *ngIf="isFieldInvalid('type')" class="invalid-feedback">Type is required</div>
+          </div>
+
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Priority <span class="tt-req">*</span></label>
+            <app-ng-multiselect-dropdown [placeholder]="'-- Select --'" [settings]="dropdownSettings"
+              [data]="priorityList" formControlName="priority" class="singleselect tt-multiselect"
+              [ngClass]="{ 'is-invalid': isFieldInvalid('priority') }"></app-ng-multiselect-dropdown>
+            <div *ngIf="isFieldInvalid('priority')" class="invalid-feedback">Priority is required</div>
+          </div>
+
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Asset <span class="tt-req">*</span></label>
+            <app-ng-multiselect-dropdown [placeholder]="'Select Asset'" [settings]="dropdownSettings"
+              [data]="assetList" formControlName="asset_id" class="singleselect tt-multiselect"
+              (onSelect)="onAssetChange()"></app-ng-multiselect-dropdown>
+            <div *ngIf="isFieldInvalid('asset_id')" class="invalid-feedback">Asset is required</div>
+          </div>
+
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Department</label>
+            <app-ng-multiselect-dropdown [placeholder]="'-- Select Department --'" [settings]="dropdownSettings"
+              [data]="departmentList" formControlName="department" class="singleselect tt-multiselect"></app-ng-multiselect-dropdown>
+          </div>
+
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Source</label>
+            <app-ng-multiselect-dropdown [placeholder]="'-- Select --'" [settings]="dropdownSettings"
+              [data]="sourceList" formControlName="work_order_source" class="singleselect tt-multiselect"></app-ng-multiselect-dropdown>
+          </div>
+
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Scheduled Date <span class="tt-req">*</span></label>
+            <input class="tt-control" type="date" formControlName="scheduled_date"
+              [ngClass]="{ 'is-invalid': isFieldInvalid('scheduled_date') }" />
+            <div *ngIf="isFieldInvalid('scheduled_date')" class="invalid-feedback">Required</div>
+          </div>
+
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Planned Start <span class="tt-req">*</span></label>
+            <input class="tt-control" type="datetime-local" formControlName="planned_start"
+              [ngClass]="{ 'is-invalid': isFieldInvalid('planned_start') }" />
+            <div *ngIf="isFieldInvalid('planned_start')" class="invalid-feedback">Required</div>
+          </div>
+
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Planned Finish <span class="tt-req">*</span></label>
+            <input class="tt-control" type="datetime-local" formControlName="planned_end"
+              [ngClass]="{ 'is-invalid': isFieldInvalid('planned_end') }" />
+            <div *ngIf="isFieldInvalid('planned_end')" class="invalid-feedback">Required</div>
+          </div>
+
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Requested By</label>
+            <app-ng-multiselect-dropdown [placeholder]="'Select Requester'" [settings]="dropdownSettings"
+              [data]="requestedByList" formControlName="requested_by" class="singleselect tt-multiselect"></app-ng-multiselect-dropdown>
+          </div>
+
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Assigned To <span class="tt-req">*</span></label>
+            <app-ng-multiselect-dropdown [placeholder]="'Select Assignee'" [settings]="dropdownSettings"
+              [data]="userList" formControlName="assigned_to" class="singleselect tt-multiselect"
+              [ngClass]="{ 'is-invalid': isFieldInvalid('assigned_to') }"></app-ng-multiselect-dropdown>
+            <div *ngIf="isFieldInvalid('assigned_to')" class="invalid-feedback">Required</div>
+          </div>
+
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Supervisor</label>
+            <app-ng-multiselect-dropdown [placeholder]="'Select Supervisor'" [settings]="dropdownSettings"
+              [data]="userList" formControlName="supervisor" class="singleselect tt-multiselect"></app-ng-multiselect-dropdown>
+          </div>
+
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">SOP / Procedure Ref <span class="tt-req">*</span></label>
+            <app-ng-multiselect-dropdown [placeholder]="'Select SOP'" [settings]="dropdownSettings"
+              [data]="sopList" formControlName="sop_reference" class="singleselect tt-multiselect"
+              (onSelect)="onSopChange()"
+              [ngClass]="{ 'is-invalid': isFieldInvalid('sop_reference') }"></app-ng-multiselect-dropdown>
+            <div *ngIf="isFieldInvalid('sop_reference')" class="invalid-feedback">Required</div>
+          </div>
+
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Procedure Version</label>
+            <input class="tt-control" formControlName="procedure_version" placeholder="v1.0" />
+          </div>
+
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">QA Review Required</label>
+            <div class="req-toggle-row" style="margin-top: 6px;">
+              <label class="req-toggle-pill" [class.active]="form.get('qa_review_required')?.value">
+                <input type="checkbox" formControlName="qa_review_required" hidden />
+                <span class="req-pill-icon material-icons">{{ form.get('qa_review_required')?.value ? 'check_circle' : 'radio_button_unchecked' }}</span>
+                <span>QA Review after Execution</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="tt-field-block tt-col-12">
+            <label class="tt-label">Work Description <span class="tt-req">*</span></label>
+            <textarea class="tt-textarea" rows="3" formControlName="description"
+              placeholder="Scope, reason, observed issue, and planned activity"
+              [ngClass]="{ 'is-invalid': isFieldInvalid('description') }"></textarea>
+            <div *ngIf="isFieldInvalid('description')" class="invalid-feedback">Description is required</div>
+          </div>
+
+          <!-- ── Section 2: Safety & Resource Planning ──────────────────── -->
+          <div class="tt-col-12">
+            <div class="tt-form-divider"></div>
+            <div class="tt-form-section">2. Safety &amp; Resource Planning</div>
+          </div>
+
+          <div class="tt-field-block tt-col-12">
+            <label class="tt-label">Safety Requirements</label>
+            <div class="req-toggle-row">
+              <label class="req-toggle-pill" [class.active]="form.get('shutdown_required')?.value">
+                <input type="checkbox" formControlName="shutdown_required" hidden />
+                <span class="req-pill-icon material-icons">{{ form.get('shutdown_required')?.value ? 'check_circle' : 'radio_button_unchecked' }}</span>
+                <span>Shutdown Required</span>
+              </label>
+              <label class="req-toggle-pill" [class.active]="form.get('loto_required')?.value">
+                <input type="checkbox" formControlName="loto_required" hidden />
+                <span class="req-pill-icon material-icons">{{ form.get('loto_required')?.value ? 'check_circle' : 'radio_button_unchecked' }}</span>
+                <span>LOTO Required</span>
+              </label>
+              <label class="req-toggle-pill" [class.active]="form.get('safety_permit_required')?.value">
+                <input type="checkbox" formControlName="safety_permit_required" hidden />
+                <span class="req-pill-icon material-icons">{{ form.get('safety_permit_required')?.value ? 'check_circle' : 'radio_button_unchecked' }}</span>
+                <span>Safety Permit Required</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Estimated Downtime (min)</label>
+            <input class="tt-control" type="number" formControlName="estimated_downtime_minutes" placeholder="0" />
+          </div>
+
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Estimated Cost</label>
+            <input class="tt-control" type="number" formControlName="estimated_cost" placeholder="0.00" />
+          </div>
+
+          <div class="tt-field-block tt-col-6">
+            <label class="tt-label">PPE Required</label>
+            <app-ng-multiselect-dropdown [placeholder]="'Select required PPE'"
+              [settings]="ppeDropdownSettings" [data]="ppeOptions"
+              formControlName="ppe_required" class="tt-multiselect"></app-ng-multiselect-dropdown>
+          </div>
+
+          <div class="tt-field-block tt-col-6">
+            <label class="tt-label">Tools Required</label>
+            <textarea class="tt-textarea" rows="2" formControlName="tools_required"
+              placeholder="List tools needed for the work"></textarea>
+          </div>
+
+          <div class="tt-field-block tt-col-6">
+            <label class="tt-label">Spare Parts Required</label>
+            <textarea class="tt-textarea" rows="2" formControlName="spare_parts_required"
+              placeholder="List spare parts needed"></textarea>
+          </div>
+
+          <!-- ── Info note ───────────────────────────────────────────────── -->
+          <div class="tt-col-12">
+            <div style="padding:10px 14px;border:1px solid #d9d3ea;border-radius:8px;background:#f8f6fc;color:#5b5470;font-size:13px;">
+              Impact &amp; Safety assessment, GMP controls, execution actuals, and QA review are recorded from the work order detail page after this record is created.
+            </div>
+          </div>
+
+          <!-- ── Actions ────────────────────────────────────────────────── -->
+          <div class="tt-col-12">
+            <div class="tt-actions">
+              <a class="tt-btn tt-btn-secondary" routerLink="/qms/maintenance">Cancel</a>
+              <button class="tt-btn tt-btn-gradient" type="submit" [disabled]="loading">
+                <i class="material-icons">{{ isEdit ? 'save' : 'assignment_turned_in' }}</i>
+                <span>{{ loading ? 'Saving…' : (isEdit ? 'Save Changes' : 'Schedule Work Order') }}</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<app-ai-panel context="maintenance" [open]="aiOpen" (apply)="applyAi($event)" (closePanel)="aiOpen=false" />
+
+<app-e-sign [signData]="signData" (closed)="onModalClosed($event)" *ngIf="signData" [class]="signData ? '' : 'd-none'">
+</app-e-sign>

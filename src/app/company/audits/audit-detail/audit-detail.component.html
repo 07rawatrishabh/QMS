@@ -1,0 +1,526 @@
+@if (item) {
+<div class="page-container">
+  <div class="tt-page-band">
+    <div class="tt-main-container">
+      <div class="tt-page-row">
+        <div class="col">
+          <h2 class="tt-page-title">{{ item.audit_id }}: {{ item.title }}</h2>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="status-chip">{{ item.status }}</span>
+          @if (item.status === 'Planned') {
+            <a class="tt-btn tt-btn-secondary" [routerLink]="['/qms/audits', item.id, 'edit']">
+              <i class="material-icons">edit</i><span>Edit</span>
+            </a>
+          }
+          <a class="tt-btn tt-btn-gradient" routerLink="/qms/audits">
+            <i class="material-icons">arrow_back</i><span>Back</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase Progress Bar (always visible) -->
+  <div class="tt-card" style="margin-bottom:16px;">
+    <div class="tt-card-body" style="padding:12px 16px;">
+      <div class="phase-bar">
+        @for (phase of PHASE_ORDER; track phase; let i = $index) {
+          <div class="phase-step"
+               [class.done]="isDone(i)"
+               [class.active]="isActive(i)"
+               [class.pending]="isPending(i)">
+            <div class="phase-inner">
+              @if (isDone(i)) {
+                <i class="material-icons phase-icon">check_circle</i>
+              } @else if (isActive(i)) {
+                <i class="material-icons phase-icon">radio_button_checked</i>
+              } @else {
+                <i class="material-icons phase-icon">info</i>
+              }
+              <span class="phase-label">{{ phase }}</span>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Phase 1: Planned ──────────────────────────────────────────────── -->
+  @if (item.status === 'Planned') {
+    <div class="tt-card" style="margin-bottom:16px;">
+      <div class="tt-card-body">
+        <div class="tt-form-grid">
+          <div class="tt-col-12"><div class="tt-form-section">1. Audit Information</div></div>
+
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Audit Title</label>
+            <div class="tt-detail-value">{{ item.title }}</div>
+          </div>
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Audit Type</label>
+            <div class="tt-detail-value">{{ item.type || '—' }}</div>
+          </div>
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Department</label>
+            <div class="tt-detail-value">{{ item.department || '—' }}</div>
+          </div>
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Lead Auditor</label>
+            <div class="tt-detail-value">{{ item.lead_auditor }}</div>
+          </div>
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Planned Date</label>
+            <div class="tt-detail-value">{{ item.planned_date | date:'dd MMM yyyy' }}</div>
+          </div>
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Standard / Reference</label>
+            <div class="tt-detail-value">{{ item.standard_reference || '—' }}</div>
+          </div>
+          <div class="tt-field-block tt-col-6">
+            <label class="tt-label">Audit Team</label>
+            <div class="tt-detail-value">{{ item.audit_team || '—' }}</div>
+          </div>
+          <div class="tt-field-block tt-col-6">
+            <label class="tt-label">Scope</label>
+            <div class="tt-detail-value">{{ item.scope || '—' }}</div>
+          </div>
+          <div class="tt-field-block tt-col-6">
+            <label class="tt-label">Objective</label>
+            <div class="tt-detail-value">{{ item.objective || '—' }}</div>
+          </div>
+
+          <!-- Workflow Action -->
+          <div class="tt-col-12"><div class="tt-form-divider"></div></div>
+          @if (approvalPending) {
+            <div class="tt-col-12">
+              <div class="approval-pending-banner">
+                <i class="material-icons">hourglass_empty</i><span>{{ pendingMessage }}</span>
+              </div>
+            </div>
+          }
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Actual Start Date</label>
+            <input class="tt-control" type="date" [(ngModel)]="startData.actual_date" />
+          </div>
+          <div class="tt-col-9 tt-action-row">
+            <button class="tt-btn tt-btn-gradient" type="button" (click)="action('start', startData)">
+              <i class="material-icons">play_arrow</i><span>Start Audit</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ── Phase 2: In Progress ──────────────────────────────────────────── -->
+  @if (item.status === 'In Progress') {
+    <div class="tt-card" style="margin-bottom:16px;">
+      <div class="tt-card-body">
+        <div class="tt-form-grid">
+          <div class="tt-col-12"><div class="tt-form-section">2. Findings</div></div>
+
+          @if (item.actual_date) {
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Actual Date</label>
+              <div class="tt-detail-value">{{ item.actual_date | date:'dd MMM yyyy' }}</div>
+            </div>
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Started By</label>
+              <div class="tt-detail-value">{{ item.started_by || '—' }}</div>
+            </div>
+          }
+
+          <!-- NC Summary pills -->
+          @if (findings.length > 0) {
+            <div class="tt-col-12">
+              <div class="nc-summary">
+                <div class="nc-pill">
+                  <span class="count" style="color:#c62828;">{{ majorCount }}</span>
+                  <span class="finding-badge danger">Major NC</span>
+                </div>
+                <div class="nc-pill">
+                  <span class="count" style="color:#f57f17;">{{ minorCount }}</span>
+                  <span class="finding-badge warning">Minor NC</span>
+                </div>
+                <div class="nc-pill">
+                  <span class="count" style="color:#1565c0;">{{ obsCount }}</span>
+                  <span class="finding-badge info">Observation</span>
+                </div>
+                <div class="nc-pill">
+                  <span class="count" style="color:#2e7d32;">{{ ofiCount }}</span>
+                  <span class="finding-badge success">OFI</span>
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- Finding list -->
+          <div class="tt-col-12">
+            @for (f of findings; track f.id; let fi = $index) {
+              <div class="finding-form-box">
+                <div class="finding-card-row">
+                  <span [class]="'finding-badge ' + findingBadgeClass(f.finding_type)">{{ f.finding_type }}</span>
+                  <div class="finding-card-body">
+                    <div class="finding-desc">{{ f.description }}</div>
+                    <div class="finding-meta">
+                      {{ f.clause ? 'Clause: ' + f.clause + ' · ' : '' }}{{ f.department ? 'Dept: ' + f.department + ' · ' : '' }}Status: {{ f.status }}{{ f.target_date ? ' · Due: ' + (f.target_date | date:'dd MMM yyyy') : '' }}
+                    </div>
+                    @if (f.evidence) {
+                      <div class="finding-meta" style="margin-top:4px;">Evidence: {{ f.evidence }}</div>
+                    }
+                    @if (f.response) {
+                      <div class="finding-meta" style="margin-top:4px;">Response: {{ f.response }}</div>
+                    }
+                    @if (f.capa_id) {
+                      <div class="finding-meta" style="margin-top:6px;display:flex;align-items:center;gap:6px;">
+                        <i class="material-icons" style="font-size:16px;color:#2e7d32;">link</i>
+                        <span style="color:#2e7d32;font-weight:500;">Linked to CAPA:</span>
+                        <a [routerLink]="['/qms/capas', f.capa_id]" style="color:#1565c0;text-decoration:underline;cursor:pointer;">{{ f.capa_title || 'CAPA #' + f.capa_id }}</a>
+                      </div>
+                    }
+                  </div>
+                  <div class="finding-actions">
+                    <button class="tt-btn tt-btn-secondary finding-icon-btn" type="button" (click)="editFinding(fi)" title="Edit finding">
+                      <i class="material-icons">edit</i>
+                    </button>
+                    <button class="tt-btn tt-btn-warn finding-icon-btn" type="button" (click)="deleteFinding(fi)" title="Delete finding">
+                      <i class="material-icons">delete</i>
+                    </button>
+                    @if (!f.capa_id && (f.finding_type === 'Major NC' || f.finding_type === 'Minor NC')) {
+                      <button class="tt-btn tt-btn-gradient finding-capa-btn" type="button" (click)="createCapaFromFinding(f)" title="Create CAPA from this finding">
+                        <i class="material-icons">add_circle</i><span>CAPA</span>
+                      </button>
+                    }
+                    @if (f.capa_id) {
+                      <button class="tt-btn tt-btn-secondary finding-icon-btn" type="button" (click)="viewCapa(f.capa_id)" title="View linked CAPA">
+                        <i class="material-icons">open_in_new</i>
+                      </button>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+
+            @if (!showFindingForm) {
+              <button class="tt-btn tt-btn-secondary" type="button" (click)="openFindingForm()" style="margin-top:4px;">
+                <i class="material-icons">add</i><span>Add Finding</span>
+              </button>
+            }
+          </div>
+
+          <!-- Inline finding form -->
+          @if (showFindingForm) {
+            <div class="tt-col-12">
+              <div class="finding-form-box">
+                <div style="font-weight:600;margin-bottom:12px;">{{ editingFindingIdx !== null ? 'Edit Finding' : 'New Finding' }}</div>
+                <div class="tt-form-grid">
+                  <div class="tt-field-block tt-col-3">
+                    <label class="tt-label">Type</label>
+                    <app-ng-multiselect-dropdown
+                      [placeholder]="'Select Type'"
+                      [settings]="findingTypeDropdownSettings"
+                      [data]="findingTypeOptions"
+                      [(ngModel)]="findingDraft.finding_type"
+                      class="singleselect tt-multiselect"
+                    ></app-ng-multiselect-dropdown>
+                  </div>
+                  <div class="tt-field-block tt-col-3">
+                    <label class="tt-label">Clause / Reference</label>
+                    <input class="tt-control" [(ngModel)]="findingDraft.clause" placeholder="e.g. 8.4.1" />
+                  </div>
+                  <div class="tt-field-block tt-col-3">
+                    <label class="tt-label">Department</label>
+                    <app-ng-multiselect-dropdown
+                      [placeholder]="'Select Department'"
+                      [settings]="deptDropdownSettings"
+                      [data]="departmentList"
+                      [(ngModel)]="findingDraft.department"
+                      class="singleselect tt-multiselect"
+                    ></app-ng-multiselect-dropdown>
+                  </div>
+                  <div class="tt-field-block tt-col-3">
+                    <label class="tt-label">Status</label>
+                    <app-ng-multiselect-dropdown
+                      [placeholder]="'Select Status'"
+                      [settings]="findingStatusDropdownSettings"
+                      [data]="findingStatusOptions"
+                      [(ngModel)]="findingDraft.status"
+                      class="singleselect tt-multiselect"
+                    ></app-ng-multiselect-dropdown>
+                  </div>
+                  <div class="tt-field-block tt-col-12">
+                    <label class="tt-label">Description <span class="tt-req">*</span></label>
+                    <textarea class="tt-textarea" rows="3" [(ngModel)]="findingDraft.description" placeholder="Describe the nonconformity or observation"></textarea>
+                  </div>
+                  <div class="tt-field-block tt-col-6">
+                    <label class="tt-label" style="visibility:hidden;display:block;margin-bottom:4px;">Evidence</label>
+                    <div class="evidence-upload-card">
+                      <div class="evidence-upload-copy">
+                        <label class="tt-label">Evidence</label>
+                        <span>Attach audit photos, PDFs, records, or objective proof files.</span>
+                      </div>
+                      <button type="button" class="tt-btn tt-btn-secondary evidence-upload-btn" (click)="evidenceFileInput.click()">
+                        <i class="material-icons">attach_file</i><span>Attach Files</span>
+                      </button>
+                      <input type="file" #evidenceFileInput multiple style="display:none" (change)="onEvidenceFilesSelected($event)" />
+                    </div>
+                    @if (findingDraft.evidence) {
+                      <div class="evidence-file-preview">
+                        <i class="material-icons">description</i>
+                        <span>{{ findingDraft.evidence }}</span>
+                      </div>
+                    }
+                  </div>
+                  <div class="tt-field-block tt-col-6">
+                    <label class="tt-label">Auditee Response</label>
+                    <textarea class="tt-textarea" rows="2" [(ngModel)]="findingDraft.response" placeholder="Auditee's response or immediate action"></textarea>
+                  </div>
+                  <div class="tt-field-block tt-col-3">
+                    <label class="tt-label">Target Close Date</label>
+                    <input class="tt-control" type="date" [(ngModel)]="findingDraft.target_date" />
+                  </div>
+                  <div class="tt-col-9 tt-action-row">
+                    <button class="tt-btn tt-btn-secondary" type="button" (click)="cancelFinding()">Cancel</button>
+                    <button class="tt-btn tt-btn-gradient" type="button" (click)="saveFinding()" [disabled]="savingFinding">
+                      <i class="material-icons">save</i><span>{{ savingFinding ? 'Saving…' : 'Save Finding' }}</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- Workflow Action -->
+          <div class="tt-col-12"><div class="tt-form-divider"></div></div>
+          @if (approvalPending) {
+            <div class="tt-col-12">
+              <div class="approval-pending-banner">
+                <i class="material-icons">hourglass_empty</i><span>{{ pendingMessage }}</span>
+              </div>
+            </div>
+          }
+          <div class="tt-field-block tt-col-12">
+            <label class="tt-label">Findings Summary</label>
+            <textarea class="tt-textarea" rows="3" [(ngModel)]="findingsData.findings_summary" placeholder="Overall summary of audit findings"></textarea>
+          </div>
+          <div class="tt-field-block tt-col-6">
+            <label class="tt-label">General Observations</label>
+            <textarea class="tt-textarea" rows="2" [(ngModel)]="findingsData.observations" placeholder="Positive findings, good practices, etc."></textarea>
+          </div>
+          <div class="tt-field-block tt-col-6">
+            <label class="tt-label">Recommendations</label>
+            <textarea class="tt-textarea" rows="2" [(ngModel)]="findingsData.recommendations" placeholder="Recommended improvements"></textarea>
+          </div>
+          <div class="tt-col-12 tt-action-row">
+            <button class="tt-btn tt-btn-gradient" type="button" (click)="action('record-findings', findingsData)">
+              <i class="material-icons">assignment_turned_in</i><span>Record Findings &amp; Submit for Review</span>
+            </button>
+            <button class="tt-btn tt-btn-warn" type="button" (click)="promptReject()">
+              <i class="material-icons">undo</i><span>Send Back for Re-work</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ── Phase 3: Findings Recorded ───────────────────────────────────── -->
+  @if (item.status === 'Findings Recorded') {
+    <div class="tt-card" style="margin-bottom:16px;">
+      <div class="tt-card-body">
+        <div class="tt-form-grid">
+          <div class="tt-col-12"><div class="tt-form-section">3. Findings Summary</div></div>
+
+          @if (item.findings_summary) {
+            <div class="tt-field-block tt-col-12">
+              <label class="tt-label">Summary</label>
+              <div class="tt-detail-value">{{ item.findings_summary }}</div>
+            </div>
+          }
+          <div class="tt-field-block tt-col-6">
+            <label class="tt-label">General Observations</label>
+            <div class="tt-detail-value">{{ item.observations || '—' }}</div>
+          </div>
+          <div class="tt-field-block tt-col-6">
+            <label class="tt-label">Recommendations</label>
+            <div class="tt-detail-value">{{ item.recommendations || '—' }}</div>
+          </div>
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Completed By</label>
+            <div class="tt-detail-value">{{ item.completed_by || '—' }}</div>
+          </div>
+
+          <!-- NC Summary -->
+          @if (findings.length > 0) {
+            <div class="tt-col-12">
+              <div class="nc-summary">
+                <div class="nc-pill">
+                  <span class="count" style="color:#c62828;">{{ majorCount }}</span>
+                  <span class="finding-badge danger">Major NC</span>
+                </div>
+                <div class="nc-pill">
+                  <span class="count" style="color:#f57f17;">{{ minorCount }}</span>
+                  <span class="finding-badge warning">Minor NC</span>
+                </div>
+                <div class="nc-pill">
+                  <span class="count" style="color:#1565c0;">{{ obsCount }}</span>
+                  <span class="finding-badge info">Observation</span>
+                </div>
+                <div class="nc-pill">
+                  <span class="count" style="color:#2e7d32;">{{ ofiCount }}</span>
+                  <span class="finding-badge success">OFI</span>
+                </div>
+              </div>
+            </div>
+            <div class="tt-col-12">
+              @for (f of findings; track f.id) {
+                <div class="finding-form-box">
+                  <div class="finding-card-row">
+                    <span [class]="'finding-badge ' + findingBadgeClass(f.finding_type)">{{ f.finding_type }}</span>
+                    <div class="finding-card-body">
+                      <div class="finding-desc">{{ f.description }}</div>
+                      <div class="finding-meta">
+                        {{ f.clause ? 'Clause: ' + f.clause + ' · ' : '' }}{{ f.department ? 'Dept: ' + f.department + ' · ' : '' }}Status: {{ f.status }}{{ f.target_date ? ' · Due: ' + (f.target_date | date:'dd MMM yyyy') : '' }}
+                      </div>
+                      @if (f.capa_id) {
+                        <div class="finding-meta" style="margin-top:6px;display:flex;align-items:center;gap:6px;">
+                          <i class="material-icons" style="font-size:16px;color:#2e7d32;">link</i>
+                          <span style="color:#2e7d32;font-weight:500;">Linked to CAPA:</span>
+                          <a [routerLink]="['/qms/capas', f.capa_id]" style="color:#1565c0;text-decoration:underline;cursor:pointer;">{{ f.capa_title || 'CAPA #' + f.capa_id }}</a>
+                        </div>
+                      }
+                    </div>
+                    @if (f.capa_id) {
+                      <div class="finding-actions">
+                        <button class="tt-btn tt-btn-secondary finding-icon-btn" type="button" (click)="viewCapa(f.capa_id)" title="View linked CAPA">
+                          <i class="material-icons">open_in_new</i>
+                        </button>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+
+          <!-- Workflow Action -->
+          <div class="tt-col-12"><div class="tt-form-divider"></div></div>
+          @if (approvalPending) {
+            <div class="tt-col-12">
+              <div class="approval-pending-banner">
+                <i class="material-icons">hourglass_empty</i><span>{{ pendingMessage }}</span>
+              </div>
+            </div>
+          }
+          <div class="tt-field-block tt-col-8">
+            <label class="tt-label">Review Comments</label>
+            <textarea class="tt-textarea" rows="3" [(ngModel)]="reviewData.review_comments" placeholder="Notes from the review of audit findings"></textarea>
+          </div>
+          <div class="tt-col-4 tt-action-row">
+            <button class="tt-btn tt-btn-gradient" type="button" (click)="action('review', reviewData)">
+              <i class="material-icons">rate_review</i><span>Submit for Approval</span>
+            </button>
+            <button class="tt-btn tt-btn-warn" type="button" (click)="promptReject()">
+              <i class="material-icons">undo</i><span>Send Back</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ── Phase 4: Under Review ─────────────────────────────────────────── -->
+  @if (item.status === 'Under Review') {
+    <div class="tt-card" style="margin-bottom:16px;">
+      <div class="tt-card-body">
+        <div class="tt-form-grid">
+          <div class="tt-col-12"><div class="tt-form-section">4. Review</div></div>
+
+          <div class="tt-field-block tt-col-8">
+            <label class="tt-label">Review Comments</label>
+            <div class="tt-detail-value">{{ item.review_comments || '—' }}</div>
+          </div>
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Reviewed By</label>
+            <div class="tt-detail-value">{{ item.reviewed_by || '—' }} {{ item.reviewed_on ? ('on ' + (item.reviewed_on | date:'dd MMM yyyy')) : '' }}</div>
+          </div>
+
+          <!-- NC Summary (read-only) -->
+          @if (findings.length > 0) {
+            <div class="tt-col-12">
+              <div class="nc-summary">
+                <div class="nc-pill">
+                  <span class="count" style="color:#c62828;">{{ majorCount }}</span>
+                  <span class="finding-badge danger">Major NC</span>
+                </div>
+                <div class="nc-pill">
+                  <span class="count" style="color:#f57f17;">{{ minorCount }}</span>
+                  <span class="finding-badge warning">Minor NC</span>
+                </div>
+                <div class="nc-pill">
+                  <span class="count" style="color:#1565c0;">{{ obsCount }}</span>
+                  <span class="finding-badge info">Observation</span>
+                </div>
+                <div class="nc-pill">
+                  <span class="count" style="color:#2e7d32;">{{ ofiCount }}</span>
+                  <span class="finding-badge success">OFI</span>
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- Workflow Action -->
+          @if (auth.canApproveWorkflow()) {
+            <div class="tt-col-12"><div class="tt-form-divider"></div></div>
+            @if (approvalPending) {
+              <div class="tt-col-12">
+                <div class="approval-pending-banner">
+                  <i class="material-icons">hourglass_empty</i><span>{{ pendingMessage }}</span>
+                </div>
+              </div>
+            }
+            <div class="tt-field-block tt-col-6">
+              <label class="tt-label">Closure Comments</label>
+              <textarea class="tt-textarea" rows="3" [(ngModel)]="approvalComments" placeholder="Final approval / closure notes"></textarea>
+            </div>
+            <div class="tt-col-6 tt-action-row">
+              <button class="tt-btn tt-btn-gradient" type="button" (click)="action('approve', { comments: approvalComments })">
+                <i class="material-icons">verified</i><span>Approve &amp; Close Audit</span>
+              </button>
+              <button class="tt-btn tt-btn-warn" type="button" (click)="promptReject()">
+                <i class="material-icons">undo</i><span>Send Back</span>
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ── Phase 5: Approved ──────────────────────────────────────────────── -->
+  @if (item.status === 'Approved') {
+    <div class="tt-card" style="margin-bottom:16px;">
+      <div class="tt-card-body">
+        <div class="tt-form-grid">
+          <div class="tt-col-12"><div class="tt-form-section">5. Closure</div></div>
+          <div class="tt-col-12">
+            <div class="approval-done-banner">
+              <i class="material-icons">check_circle</i>
+              <span>Approved &amp; Closed by <strong>{{ item.approved_by }}</strong> on {{ item.approved_on | date:'dd MMM yyyy' }}</span>
+            </div>
+          </div>
+          <div class="tt-field-block tt-col-12">
+            <label class="tt-label">Closure Comments</label>
+            <div class="tt-detail-value">{{ item.closure_comments || '—' }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Audit Trail -->
+  <app-audit-trail-widget [entityType]="'audit'" [entityId]="item.id" />
+
+</div>
+}

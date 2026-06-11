@@ -1,0 +1,337 @@
+.phase-bar {
+  display: flex;
+  width: 100%;
+  overflow: hidden;
+}
+
+.phase-step {
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  position: relative;
+  min-width: 0;
+}
+
+.phase-inner {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 10px 10px 20px;
+  background: #e0e0e0;
+  color: #888;
+  font-size: 0.78rem;
+  font-weight: 500;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%, 14px 50%);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.2s;
+}
+
+.phase-step:first-child .phase-inner {
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%);
+  padding-left: 14px;
+}
+
+.phase-step:last-child .phase-inner {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 14px 50%);
+}
+
+.phase-step.done .phase-inner {
+  background: #4db6ac;
+  color: #fff;
+}
+
+.phase-step.active .phase-inner {
+  background: #00897b;
+  color: #fff;
+  font-weight: 700;
+}
+
+.phase-step.pending .phase-inner {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.phase-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.phase-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Detail Table Styles */
+:host ::ng-deep .tt-detail-value {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: #334155;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  transition: all 0.2s ease;
+  line-height: 1.5;
+
+  &:hover {
+    border-color: #cbd5e1;
+    background: #f1f5f9;
+  }
+}
+
+.nc-summary {
+  display: flex;
+  gap: 20px;
+  padding: 12px 20px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+
+.nc-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  
+  .count {
+    font-weight: 800;
+    font-size: 20px;
+    font-family: 'Inter', sans-serif;
+  }
+}
+
+.finding-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+
+  &.danger   { background: #fee2e2; color: #991b1b; }
+  &.warning  { background: #fef3c7; color: #92400e; }
+  &.info     { background: #e0f2fe; color: #075985; }
+  &.success  { background: #dcfce7; color: #166534; }
+  &.secondary{ background: #f1f5f9; color: #475569; }
+}
+
+.finding-form-box {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.finding-card-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+}
+
+.finding-card-body {
+  min-width: 0;
+}
+
+.finding-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-width: 250px;
+}
+
+.finding-icon-btn,
+.finding-capa-btn {
+  min-height: 34px;
+  height: 34px;
+  border-radius: 999px;
+  padding: 0 12px;
+
+  .material-icons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    line-height: 16px;
+  }
+}
+
+.finding-icon-btn {
+  width: 44px;
+  min-width: 44px;
+  justify-content: center;
+  padding: 0;
+}
+
+.finding-capa-btn {
+  gap: 5px;
+  font-size: 12px;
+  white-space: nowrap;
+
+  span {
+    font-size: 12px;
+    font-weight: 700;
+  }
+}
+
+.finding-desc {
+  font-size: 14px;
+  color: #1e293b;
+  line-height: 1.6;
+  font-weight: 400;
+}
+
+.finding-meta {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 6px;
+}
+
+.evidence-upload-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 74px;
+  padding: 14px 16px;
+  border: 1px dashed #c4b5fd;
+  border-radius: 10px;
+  background: #faf7ff;
+}
+
+.evidence-upload-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+
+  .tt-label {
+    margin: 0;
+    color: #2f2946;
+    font-weight: 600;
+  }
+
+  span {
+    color: #766f8f;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+}
+
+.evidence-upload-btn {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+
+  .material-icons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    line-height: 16px;
+  }
+}
+
+.evidence-file-preview {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 9px 12px;
+  border: 1px solid #e7e3f4;
+  border-radius: 8px;
+  background: #fff;
+  color: #5d2cb4;
+  font-size: 12px;
+  line-height: 1.4;
+
+  .material-icons {
+    flex-shrink: 0;
+    color: #8226f5;
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    line-height: 16px;
+  }
+}
+
+.approval-done-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  background: #f0fdf4;
+  border: 1px solid #bbfcbd;
+  border-radius: 10px;
+  color: #166534;
+  font-size: 14px;
+  font-weight: 600;
+
+  i { color: #22c55e; font-size: 24px; }
+}
+
+.approval-pending-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 10px;
+  color: #92400e;
+  font-size: 14px;
+  font-weight: 500;
+
+  i { color: #f59e0b; }
+}
+
+.tt-control,
+.tt-select {
+  height: 38px !important;
+  min-height: 38px !important;
+}
+
+textarea.tt-textarea {
+  height: auto !important;
+  min-height: 80px !important;
+}
+
+.tt-textarea {
+  height: auto !important;
+  min-height: 80px !important;
+}
+
+/* Action row: align buttons to the bottom of the grid cell so they sit
+   flush with the adjacent input / textarea field. */
+.tt-action-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding-bottom: 0;
+  min-height: 68px;        /* match tt-field-block label + input height */
+}
+
+@media (max-width: 768px) {
+  .finding-card-row {
+    grid-template-columns: 1fr;
+  }
+
+  .finding-actions {
+    justify-content: flex-start;
+    max-width: none;
+  }
+}

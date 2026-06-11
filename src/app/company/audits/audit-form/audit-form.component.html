@@ -1,0 +1,132 @@
+<div class="page-container">
+  <div class="tt-page-band">
+    <div class="tt-main-container">
+      <div class="tt-page-row">
+        <div class="col">
+          <h2 class="tt-page-title">{{ isEdit ? 'Edit Audit' : 'Plan New Audit' }}</h2>
+        </div>
+        <button class="tt-btn ai-trigger-btn" (click)="aiOpen=true" title="AI Assist">
+          <i class="fas fa-robot"></i>
+        </button>
+        <a class="tt-btn tt-btn-gradient" routerLink="/qms/audits">
+          <i class="material-icons">arrow_back</i><span>Back</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="tt-card">
+    <div class="tt-card-body">
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="tt-form-grid">
+
+          <div class="tt-col-12">
+            <div class="tt-form-section">1. Audit Information</div>
+          </div>
+
+          <div class="tt-field-block tt-col-6" [ngClass]="{'tt-field-invalid': isFieldInvalid('title')}">
+            <label class="tt-label">Audit Title <span class="tt-req">*</span></label>
+            <input class="tt-control" formControlName="title" placeholder="e.g. Q2 Internal Quality Audit" />
+            @if (isFieldInvalid('title')) { <div class="tt-error-message">Title is required</div> }
+          </div>
+
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Audit Type <span class="tt-req">*</span></label>
+            <app-ng-multiselect-dropdown
+              [placeholder]="'Select Type'"
+              [settings]="typeDropdownSettings"
+              [data]="typeOptions"
+              formControlName="type"
+              class="singleselect tt-multiselect"
+            ></app-ng-multiselect-dropdown>
+          </div>
+
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Department</label>
+            <app-ng-multiselect-dropdown
+              [placeholder]="'Select Department'"
+              [settings]="deptDropdownSettings"
+              [data]="departments"
+              formControlName="department"
+              class="singleselect tt-multiselect"
+            ></app-ng-multiselect-dropdown>
+          </div>
+
+          <div class="tt-field-block tt-col-3" [ngClass]="{'tt-field-invalid': isFieldInvalid('planned_date')}">
+            <label class="tt-label">Planned Date <span class="tt-req">*</span></label>
+            <input class="tt-control" type="date" formControlName="planned_date" />
+            @if (isFieldInvalid('planned_date')) { <div class="tt-error-message">Required</div> }
+          </div>
+
+          <div class="tt-field-block tt-col-3" [ngClass]="{'tt-field-invalid': isFieldInvalid('lead_auditor')}">
+            <label class="tt-label">Lead Auditor <span class="tt-req">*</span></label>
+            <app-ng-multiselect-dropdown
+              [placeholder]="'Select Lead Auditor'"
+              [settings]="leadAuditorDropdownSettings"
+              [data]="userOptions"
+              formControlName="lead_auditor"
+              class="singleselect tt-multiselect"
+            ></app-ng-multiselect-dropdown>
+            @if (isFieldInvalid('lead_auditor')) { <div class="tt-error-message">Required</div> }
+          </div>
+
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Standard / Reference</label>
+            <app-ng-multiselect-dropdown
+              [placeholder]="'Select Standard'"
+              [settings]="standardDropdownSettings"
+              [data]="standardsList"
+              formControlName="standard_reference"
+              class="singleselect tt-multiselect"
+            ></app-ng-multiselect-dropdown>
+          </div>
+
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Audit Team</label>
+            <app-ng-multiselect-dropdown
+              [placeholder]="'Select Audit Team'"
+              [settings]="auditTeamDropdownSettings"
+              [data]="userOptions"
+              formControlName="audit_team"
+              class="tt-multiselect"
+            ></app-ng-multiselect-dropdown>
+          </div>
+
+          <div class="tt-col-12 mt-2">
+            <div class="tt-form-section">2. Scope & Objective</div>
+          </div>
+
+          <div class="tt-field-block tt-col-6">
+            <label class="tt-label">Scope</label>
+            <textarea class="tt-textarea" rows="3" formControlName="scope" placeholder="Areas / processes to be audited"></textarea>
+          </div>
+
+          <div class="tt-field-block tt-col-6">
+            <label class="tt-label">Objective</label>
+            <textarea class="tt-textarea" rows="3" formControlName="objective" placeholder="Purpose and goal of this audit"></textarea>
+          </div>
+
+          <div class="tt-col-12">
+            <div style="padding:10px 14px;border:1px solid #d9d3ea;border-radius:8px;background:#f8f6fc;color:#5b5470;font-size:13px;">
+              Findings, observations, review and approval are recorded from the audit detail page after this record is created.
+            </div>
+          </div>
+
+          <div class="tt-col-12">
+            <div class="tt-actions">
+              <a class="tt-btn tt-btn-secondary" routerLink="/qms/audits">Cancel</a>
+              <button class="tt-btn tt-btn-gradient" type="submit" [disabled]="loading">
+                <mat-icon>{{ isEdit ? 'save' : 'event_available' }}</mat-icon>
+                <span>{{ isEdit ? 'Save Changes' : 'Plan Audit' }}</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<app-ai-panel context="audit" [open]="aiOpen" (apply)="applyAi($event)" (closePanel)="aiOpen=false" />
+<app-e-sign [signData]="signData" (closed)="onModalClosed($event)" *ngIf="signData" [class]="signData ? '' : 'd-none'">
+</app-e-sign>

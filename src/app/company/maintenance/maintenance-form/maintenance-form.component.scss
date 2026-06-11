@@ -1,0 +1,491 @@
+.maintenance-form {
+  background: #f5f7fb;
+
+  .tt-page-band {
+    margin-bottom: 18px;
+  }
+
+  .tt-card {
+    max-width: 1320px;
+    margin: 0 auto 28px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  }
+
+  .tt-card-body {
+    padding: 26px 30px 30px;
+  }
+
+  .maintenance-steps {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+    margin-bottom: 22px;
+    padding: 14px 18px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    background: #fff;
+    overflow: hidden;
+  }
+
+  .maintenance-step {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 44px;
+    padding: 0 28px 0 18px;
+    border: 0;
+    background: #fff3cf;
+    color: #7a5a00;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+    clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 0 100%, 18px 50%);
+    margin-left: -16px;
+  }
+
+  .maintenance-step:first-child {
+    margin-left: 0;
+    clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 0 100%);
+  }
+
+  .maintenance-step:last-child {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 18px 50%);
+  }
+
+  .maintenance-step:hover {
+    background: #ffedb0;
+  }
+
+  .maintenance-step.active {
+    background: #008777;
+    color: #fff;
+    box-shadow: none;
+  }
+
+  .maintenance-step.done {
+    background: #e3f5f1;
+    color: #006b5f;
+  }
+
+  .maintenance-step.done:hover {
+    background: #cdece5;
+  }
+
+  .maintenance-step.done .step-index {
+    background: #008777;
+    border-color: #008777;
+    color: #fff;
+  }
+
+  .maintenance-step.error:not(.active) {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+
+  .step-index {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(122, 90, 0, 0.18);
+    color: #7a5a00;
+    font-size: 13px;
+    font-weight: 700;
+    flex: 0 0 auto;
+  }
+
+  .maintenance-step.active .step-index {
+    background: transparent;
+    border: 2px solid #fff;
+    color: #fff;
+  }
+
+  .step-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .step-text strong {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 16px;
+  }
+
+  .step-text small {
+    display: none;
+    color: inherit;
+    font-size: 11px;
+    line-height: 14px;
+  }
+
+  .phase-panel {
+    min-height: 480px;
+    padding: 20px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #fff;
+  }
+
+  .phase-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .phase-heading h3 {
+    margin: 0;
+    color: #111827;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 24px;
+  }
+
+  .phase-heading p {
+    margin: 4px 0 0;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .tt-form-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 16px 24px;
+    align-items: start;
+  }
+
+  .tt-field-block {
+    grid-column: span 4;
+    margin-bottom: 0;
+  }
+
+  .tt-col-2,
+  .tt-col-3,
+  .tt-col-4,
+  .tt-col-5,
+  .tt-col-6 {
+    grid-column: span 4;
+  }
+
+  .tt-field-block:has(.tt-check) {
+    grid-column: span 3;
+  }
+
+  .tt-col-12 {
+    grid-column: 1 / -1;
+  }
+
+  .tt-form-section {
+    display: flex;
+    align-items: center;
+    min-height: 42px;
+    margin: 8px 0 0;
+    padding: 0 14px;
+    border: 1px solid #e5e7eb;
+    border-left: 4px solid #2563eb;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #111827;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .tt-label {
+    min-height: 18px;
+    margin-bottom: 7px;
+    color: #374151;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 18px;
+  }
+
+  .tt-control,
+  .tt-select,
+  .tt-textarea {
+    width: 100%;
+    border: 1px solid #d7dce3;
+    border-radius: 6px;
+    background-color: #fff;
+    color: #111827;
+    font-size: 13px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .tt-control,
+  .tt-select {
+    height: 42px;
+    padding: 0 12px;
+  }
+
+  .tt-select-multiple {
+    height: 72px;
+    padding: 7px 10px;
+  }
+
+  ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-btn {
+    min-height: 42px !important;
+    padding: 0 12px !important;
+    border: 1px solid #d7dce3 !important;
+    border-radius: 6px !important;
+    background: #fff !important;
+    color: #111827 !important;
+    font-size: 13px !important;
+    line-height: 40px !important;
+    display: flex !important;
+    align-items: center !important;
+    box-shadow: none !important;
+  }
+
+  ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-btn > span:not(.dropdown-multiselect__caret) {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-btn .selected-item {
+    max-width: 100% !important;
+    margin: 0 4px 0 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    color: inherit !important;
+    box-shadow: none !important;
+  }
+
+  ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-btn .selected-item a {
+    color: #64748b !important;
+    padding-left: 4px !important;
+  }
+
+  ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-list {
+    border: 1px solid #d7dce3 !important;
+    border-radius: 6px !important;
+    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.12) !important;
+  }
+
+  ::ng-deep .tt-multiselect .multiselect-item-checkbox input[type='checkbox'] + div {
+    color: #111827 !important;
+    font-size: 13px !important;
+  }
+
+  .tt-textarea {
+    min-height: 72px;
+    padding: 10px 12px;
+    resize: vertical;
+  }
+
+  .tt-control:focus,
+  .tt-select:focus,
+  .tt-textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    outline: none;
+  }
+
+  .tt-control::placeholder,
+  .tt-textarea::placeholder {
+    color: #6b7280;
+  }
+
+  .tt-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 42px;
+    margin-top: 25px;
+    padding: 0 12px;
+    border: 1px solid #d7dce3;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #1f2937;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 18px;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .tt-check:hover {
+    border-color: #9ca3af;
+    background: #fff;
+  }
+
+  .tt-check input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: #2563eb;
+    flex: 0 0 auto;
+    cursor: pointer;
+  }
+
+  /* ── Safety checkbox row ─────────────────────────── */
+  .tt-check-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .tt-check-row .tt-check {
+    margin-top: 0;      /* remove the label-offset margin; these are inline */
+    flex: 0 0 auto;
+  }
+
+  .tt-check:has(input:checked) {
+    border-color: #2563eb;
+    background: #eff6ff;
+    box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.12);
+  }
+
+  .tt-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    padding-top: 18px;
+    border-top: 1px solid #e5e7eb;
+  }
+
+  /* Compact submit button — matches Cancel button size */
+  .tt-actions .tt-btn-gradient {
+    padding: 0 18px;
+    height: 38px;
+    font-size: 13px;
+    border-radius: 6px;
+    min-width: 0;
+  }
+
+  .phase-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid #e5e7eb;
+  }
+}
+
+@media (max-width: 991px) {
+  .maintenance-form {
+    .tt-card-body {
+      padding: 18px;
+    }
+
+    .tt-field-block,
+    .tt-col-2,
+    .tt-col-3,
+    .tt-col-4,
+    .tt-col-5,
+    .tt-col-6,
+    .tt-field-block:has(.tt-check) {
+      grid-column: 1 / -1;
+    }
+
+    .maintenance-steps {
+      grid-template-columns: 1fr;
+      gap: 8px;
+      overflow: visible;
+    }
+
+    .maintenance-step,
+    .maintenance-step:first-child,
+    .maintenance-step:last-child {
+      margin-left: 0;
+      clip-path: none;
+      border-radius: 6px;
+    }
+
+    .phase-panel {
+      min-height: 0;
+      padding: 16px;
+    }
+
+    .tt-check {
+      min-height: 44px;
+      margin-top: 0;
+    }
+  }
+}
+
+/* ── Pill-style checkboxes (same as Changes form) ─────────────── */
+.maintenance-form {
+  .req-toggle-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+
+  .req-toggle-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 16px;
+    border: 1.5px solid #dde1e6;
+    border-radius: 999px;
+    background: #f9fafb;
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #6b7280;
+    transition: all 0.18s ease;
+    user-select: none;
+    font-family: inherit;
+
+    &:hover {
+      border-color: #a78bfa;
+      background: #f5f3ff;
+      color: #5b21b6;
+    }
+
+    &.active {
+      border-color: #7c3aed;
+      background: #ede9fe;
+      color: #5b21b6;
+      font-weight: 600;
+    }
+  }
+
+  .req-pill-icon {
+    font-size: 18px;
+    color: #d1d5db;
+    transition: color 0.18s ease;
+  }
+
+  .req-toggle-pill.active .req-pill-icon {
+    color: #7c3aed;
+  }
+
+  /* Validation error — plain red text, no icon */
+  .invalid-feedback {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+    font-size: 12px;
+    color: #dc3545;
+    font-weight: 400;
+  }
+
+  .tt-control.is-invalid,
+  .tt-textarea.is-invalid {
+    border-color: #dc3545 !important;
+  }
+}

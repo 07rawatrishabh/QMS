@@ -1,0 +1,757 @@
+@if (item) {
+  <div class="page-container maintenance-detail">
+    <div class="tt-page-band">
+      <div class="tt-main-container">
+        <div class="tt-page-row">
+          <div class="col">
+            <h2 class="tt-page-title">{{ item.maintenance_id }}: {{ item.title }}</h2>
+          </div>
+          <div class="page-actions">
+            <span class="status-chip {{ item.status }}">{{ label(item.status) }}</span>
+            @if (item.status === 'Scheduled' || item.status === 'Overdue') {
+              <a class="tt-btn tt-btn-secondary" [routerLink]="['/qms/maintenance', item.id, 'edit']">
+                <i class="material-icons">edit</i><span>Edit</span>
+              </a>
+            }
+            <a class="tt-btn tt-btn-gradient" routerLink="/qms/maintenance">
+              <i class="material-icons">arrow_back</i><span>Back</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 5-Phase Progress Bar ─────────────────────────────────── -->
+    <div class="tt-card progress-card">
+      <div class="tt-card-body">
+        <div class="phase-bar">
+          @for (ph of PHASE_ORDER; track ph; let i = $index) {
+            <div class="phase-step"
+                 [class.done]="isStepDone(i)"
+                 [class.active]="isStepActive(i)"
+                 [class.pending]="isStepPending(i)">
+              <div class="phase-inner">
+                <span class="phase-num">{{ i + 1 }}</span>
+                @if (isStepDone(i)) {
+                  <i class="material-icons phase-icon">check_circle</i>
+                } @else if (isStepActive(i)) {
+                  <i class="material-icons phase-icon">radio_button_checked</i>
+                } @else {
+                  <i class="material-icons phase-icon">{{ phaseIcon(i) }}</i>
+                }
+                <span class="phase-label">{{ ph }}</span>
+              </div>
+            </div>
+          }
+        </div>
+        @if (item.status === 'OnHold' || item.status === 'Cancelled' || item.status === 'Overdue') {
+          <div class="state-note state-note-{{ item.status?.toLowerCase() }}">
+            <i class="material-icons">{{ item.status === 'OnHold' ? 'pause_circle' : item.status === 'Cancelled' ? 'cancel' : 'schedule' }}</i>
+            <span>Status: <strong>{{ label(item.status) }}</strong></span>
+            @if (item.rejection_reason) {
+              <span style="margin-left:6px;color:#6b7280;">— {{ item.rejection_reason }}</span>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- ── Detail + Workflow Card ──────────────────────────────── -->
+    <div class="tt-card detail-card">
+      <div class="tt-card-body">
+        <div class="tt-form-grid" style="gap:14px;">
+
+          <!-- Work Order Hero -->
+          <div class="tt-col-12">
+            <div class="work-order-hero">
+              <div class="hero-left">
+                <div class="hero-id-pill"><i class="material-icons">confirmation_number</i>{{ item.maintenance_id }}</div>
+                <div class="hero-divider"></div>
+                <div class="hero-title">{{ item.title }}</div>
+              </div>
+              <div style="display:flex;gap:8px;flex-shrink:0;align-items:center;">
+                <span class="priority-badge {{ item.priority }}">
+                  <i class="material-icons">{{ item.priority === 'Critical' || item.priority === 'High' ? 'priority_high' : 'low_priority' }}</i>
+                  {{ item.priority || 'No Priority' }}
+                </span>
+                <span class="type-badge">{{ item.type || '—' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── Phase 1: Planning ─ always visible ──────────── -->
+          <div class="tt-col-12">
+            <div class="tt-form-divider"></div>
+            <div class="phase-section-header phase-1">
+              <div class="phase-num-badge">1</div>
+              <span>Planning</span>
+            </div>
+          </div>
+
+          <div class="tt-col-3">
+            <div class="info-card">
+              <div class="info-icon" style="background:#eef2ff;color:#4f46e5;"><i class="material-icons">precision_manufacturing</i></div>
+              <div><div class="info-label">Asset</div><div class="info-value">{{ item.asset_name || '—' }}</div></div>
+            </div>
+          </div>
+          <div class="tt-col-3">
+            <div class="info-card">
+              <div class="info-icon" style="background:#fff7ed;color:#ea580c;"><i class="material-icons">business</i></div>
+              <div><div class="info-label">Department</div><div class="info-value">{{ item.department || '—' }}</div></div>
+            </div>
+          </div>
+          <div class="tt-col-3">
+            <div class="info-card">
+              <div class="info-icon" style="background:#f0fdf4;color:#16a34a;"><i class="material-icons">person</i></div>
+              <div><div class="info-label">Assigned To</div><div class="info-value">{{ item.assigned_to || '—' }}</div></div>
+            </div>
+          </div>
+          <div class="tt-col-3">
+            <div class="info-card">
+              <div class="info-icon" style="background:#fdf4ff;color:#9333ea;"><i class="material-icons">manage_accounts</i></div>
+              <div><div class="info-label">Supervisor</div><div class="info-value">{{ item.supervisor || '—' }}</div></div>
+            </div>
+          </div>
+
+          <div class="tt-col-3">
+            <div class="info-card">
+              <div class="info-icon" style="background:#f0f9ff;color:#0ea5e9;"><i class="material-icons">event</i></div>
+              <div><div class="info-label">Scheduled Date</div><div class="info-value">{{ item.scheduled_date | date:'dd MMM yyyy' }}</div></div>
+            </div>
+          </div>
+          <div class="tt-col-3">
+            <div class="info-card">
+              <div class="info-icon" style="background:#f0fdf4;color:#16a34a;"><i class="material-icons">play_circle</i></div>
+              <div><div class="info-label">Planned Start</div><div class="info-value">{{ item.planned_start ? (item.planned_start | date:'dd MMM yyyy') : '—' }}</div></div>
+            </div>
+          </div>
+          <div class="tt-col-3">
+            <div class="info-card">
+              <div class="info-icon" style="background:#fff7ed;color:#ea580c;"><i class="material-icons">stop_circle</i></div>
+              <div><div class="info-label">Planned Finish</div><div class="info-value">{{ item.planned_end ? (item.planned_end | date:'dd MMM yyyy') : '—' }}</div></div>
+            </div>
+          </div>
+          <div class="tt-col-3">
+            <div class="info-card">
+              <div class="info-icon" style="background:#eef2ff;color:#4f46e5;"><i class="material-icons">menu_book</i></div>
+              <div><div class="info-label">SOP Reference</div><div class="info-value">{{ item.sop_reference || '—' }}</div>
+              @if (item.procedure_version) { <div class="info-sub">v{{ item.procedure_version }}</div> }
+              </div>
+            </div>
+          </div>
+
+          <div class="tt-col-12">
+            <div class="narrative-card">
+              <div class="narrative-header"><i class="material-icons">description</i><span>Work Description</span></div>
+              <div class="narrative-body">{{ item.description || '—' }}</div>
+            </div>
+          </div>
+
+          @if (item.planned_by) {
+            <div class="tt-col-12">
+              <div class="phase-done-stamp">
+                <i class="material-icons">check_circle</i>
+                Planning confirmed by <strong>{{ item.planned_by }}</strong>
+                @if (item.planned_on) { on {{ item.planned_on | date:'dd MMM yyyy' }} }
+              </div>
+            </div>
+          }
+
+          <!-- ── Phase 2: Impact & Safety ─ shown once reached ── -->
+          @if (phaseReached('ImpactSafety')) {
+            <div class="tt-col-12">
+              <div class="tt-form-divider"></div>
+              <div class="phase-section-header phase-2">
+                <div class="phase-num-badge">2</div>
+                <span>Impact &amp; Safety</span>
+              </div>
+            </div>
+
+            <div class="tt-col-3">
+              <div class="info-card">
+                <div class="info-icon" style="background:#fff7ed;color:#ea580c;"><i class="material-icons">electrical_services</i></div>
+                <div><div class="info-label">Equipment Status Before</div><div class="info-value">{{ item.equipment_status_before || '—' }}</div></div>
+              </div>
+            </div>
+            <div class="tt-col-3">
+              <div class="info-card">
+                <div class="info-icon" style="background:#f0fdf4;color:#16a34a;"><i class="material-icons">check_circle</i></div>
+                <div><div class="info-label">Equipment Status After</div><div class="info-value">{{ item.equipment_status_after || '—' }}</div></div>
+              </div>
+            </div>
+            <div class="tt-col-3">
+              <div class="info-card">
+                <div class="info-icon" style="background:#fef2f2;color:#dc2626;"><i class="material-icons">factory</i></div>
+                <div><div class="info-label">Production Impact</div><div class="info-value">{{ item.production_impact || '—' }}</div></div>
+              </div>
+            </div>
+            <div class="tt-col-3">
+              <div class="info-card">
+                <div class="info-icon" style="background:#fefce8;color:#ca8a04;"><i class="material-icons">timer</i></div>
+                <div>
+                  <div class="info-label">Estimated Downtime</div>
+                  <div class="info-value">{{ item.estimated_downtime_minutes ? (item.estimated_downtime_minutes + ' min') : '—' }}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tt-col-12">
+              <div class="flags-row">
+                <div class="safety-flag" [class.active]="item.shutdown_required">
+                  <i class="material-icons">power_off</i><span>Shutdown Required</span>
+                  <span class="flag-val">{{ item.shutdown_required ? 'Yes' : 'No' }}</span>
+                </div>
+                <div class="safety-flag" [class.active]="item.loto_required">
+                  <i class="material-icons">lock</i><span>LOTO Required</span>
+                  <span class="flag-val">{{ item.loto_required ? 'Yes' : 'No' }}</span>
+                </div>
+                <div class="safety-flag" [class.active]="item.safety_permit_required">
+                  <i class="material-icons">security</i><span>Safety Permit</span>
+                  <span class="flag-val">{{ item.safety_permit_required ? 'Required' : 'Not Required' }}</span>
+                </div>
+                @if (item.estimated_cost) {
+                  <div class="safety-flag">
+                    <i class="material-icons">attach_money</i><span>Est. Cost</span>
+                    <span class="flag-val">{{ item.estimated_cost }}</span>
+                  </div>
+                }
+              </div>
+            </div>
+
+            @if (item.ppe_required || item.tools_required || item.spare_parts_required) {
+              @if (item.ppe_required) {
+                <div class="tt-col-4">
+                  <div class="narrative-card">
+                    <div class="narrative-header"><i class="material-icons">health_and_safety</i><span>PPE Required</span></div>
+                    <div class="narrative-body">{{ item.ppe_required }}</div>
+                  </div>
+                </div>
+              }
+              @if (item.tools_required) {
+                <div class="tt-col-4">
+                  <div class="narrative-card">
+                    <div class="narrative-header"><i class="material-icons">build</i><span>Tools Required</span></div>
+                    <div class="narrative-body">{{ item.tools_required }}</div>
+                  </div>
+                </div>
+              }
+              @if (item.spare_parts_required) {
+                <div class="tt-col-4">
+                  <div class="narrative-card">
+                    <div class="narrative-header"><i class="material-icons">settings</i><span>Spare Parts</span></div>
+                    <div class="narrative-body">{{ item.spare_parts_required }}</div>
+                  </div>
+                </div>
+              }
+            }
+
+            @if (item.safety_assessed_by) {
+              <div class="tt-col-12">
+                <div class="phase-done-stamp">
+                  <i class="material-icons">check_circle</i>
+                  Impact &amp; Safety assessed by <strong>{{ item.safety_assessed_by }}</strong>
+                  @if (item.safety_assessed_on) { on {{ item.safety_assessed_on | date:'dd MMM yyyy' }} }
+                </div>
+              </div>
+            }
+          }
+
+          <!-- ── Phase 3: GMP Controls ─ shown once reached ──── -->
+          @if (phaseReached('GmpControls')) {
+            <div class="tt-col-12">
+              <div class="tt-form-divider"></div>
+              <div class="phase-section-header phase-3">
+                <div class="phase-num-badge">3</div>
+                <span>GMP Controls</span>
+              </div>
+            </div>
+
+            <div class="tt-col-12">
+              <div class="flags-row">
+                <div class="safety-flag" [class.active]="item.cleaning_required">
+                  <i class="material-icons">cleaning_services</i><span>Cleaning Required</span>
+                  <span class="flag-val">{{ item.cleaning_required ? 'Yes' : 'No' }}</span>
+                </div>
+                @if (item.cleaning_required && item.cleaning_verified_by) {
+                  <div class="safety-flag active">
+                    <i class="material-icons">verified_user</i><span>Cleaning Verified By</span>
+                    <span class="flag-val">{{ item.cleaning_verified_by }}</span>
+                  </div>
+                }
+                <div class="safety-flag" [class.active]="item.calibration_required">
+                  <i class="material-icons">straighten</i><span>Calibration Required</span>
+                  <span class="flag-val">{{ item.calibration_required ? 'Yes' : 'No' }}</span>
+                </div>
+                @if (item.calibration_reference) {
+                  <div class="safety-flag">
+                    <i class="material-icons">receipt_long</i><span>Calibration Ref.</span>
+                    <span class="flag-val">{{ item.calibration_reference }}</span>
+                  </div>
+                }
+                @if (item.calibration_due_date) {
+                  <div class="safety-flag">
+                    <i class="material-icons">event_busy</i><span>Calibration Due</span>
+                    <span class="flag-val">{{ item.calibration_due_date | date:'dd MMM yyyy' }}</span>
+                  </div>
+                }
+              </div>
+            </div>
+
+            @if (item.checklist || item.acceptance_criteria) {
+              @if (item.checklist) {
+                <div class="tt-col-6">
+                  <div class="narrative-card">
+                    <div class="narrative-header"><i class="material-icons">fact_check</i><span>GMP Checklist</span></div>
+                    <div class="narrative-body">{{ item.checklist }}</div>
+                  </div>
+                </div>
+              }
+              @if (item.acceptance_criteria) {
+                <div class="tt-col-6">
+                  <div class="narrative-card">
+                    <div class="narrative-header"><i class="material-icons">verified</i><span>Acceptance Criteria</span></div>
+                    <div class="narrative-body">{{ item.acceptance_criteria }}</div>
+                  </div>
+                </div>
+              }
+            }
+
+            @if (item.gmp_approved_by) {
+              <div class="tt-col-12">
+                <div class="phase-done-stamp">
+                  <i class="material-icons">check_circle</i>
+                  GMP Controls approved by <strong>{{ item.gmp_approved_by }}</strong>
+                  @if (item.gmp_approved_on) { on {{ item.gmp_approved_on | date:'dd MMM yyyy' }} }
+                </div>
+              </div>
+            }
+          }
+
+          <!-- ── Phase 4: Execution ─ shown once reached ────── -->
+          @if (phaseReached('Execution')) {
+            <div class="tt-col-12">
+              <div class="tt-form-divider"></div>
+              <div class="phase-section-header phase-4">
+                <div class="phase-num-badge">4</div>
+                <span>Execution</span>
+              </div>
+            </div>
+
+            <div class="tt-col-3">
+              <div class="info-card">
+                <div class="info-icon" style="background:#f0fdf4;color:#16a34a;"><i class="material-icons">play_arrow</i></div>
+                <div><div class="info-label">Actual Start</div><div class="info-value">{{ item.actual_start ? (item.actual_start | date:'dd MMM yyyy, h:mm a') : '—' }}</div></div>
+              </div>
+            </div>
+            <div class="tt-col-3">
+              <div class="info-card">
+                <div class="info-icon" style="background:#fff7ed;color:#ea580c;"><i class="material-icons">stop</i></div>
+                <div><div class="info-label">Actual Finish</div><div class="info-value">{{ item.actual_end ? (item.actual_end | date:'dd MMM yyyy, h:mm a') : '—' }}</div></div>
+              </div>
+            </div>
+            <div class="tt-col-3">
+              <div class="info-card">
+                <div class="info-icon" style="background:#eef2ff;color:#4f46e5;"><i class="material-icons">engineering</i></div>
+                <div><div class="info-label">Performed By</div><div class="info-value">{{ item.performed_by || '—' }}</div>
+                @if (item.performed_on) { <div class="info-sub">{{ item.performed_on | date:'dd MMM yyyy' }}</div> }
+                </div>
+              </div>
+            </div>
+            <div class="tt-col-3">
+              <div class="info-card">
+                <div class="info-icon" style="background:#fefce8;color:#ca8a04;"><i class="material-icons">schedule</i></div>
+                <div>
+                  <div class="info-label">Actual Downtime</div>
+                  <div class="info-value">{{ item.actual_downtime_minutes ? (item.actual_downtime_minutes + ' min') : '—' }}</div>
+                </div>
+              </div>
+            </div>
+
+            @if (item.completion_result) {
+              <div class="tt-col-3">
+                <div class="info-card">
+                  <div class="info-icon" style="background:#f0fdf4;color:#16a34a;"><i class="material-icons">task_alt</i></div>
+                  <div><div class="info-label">Completion Result</div><div class="info-value">{{ item.completion_result }}</div></div>
+                </div>
+              </div>
+            }
+            <div class="tt-col-3">
+              <div class="info-card">
+                <div class="info-icon" style="background:#f0f9ff;color:#0ea5e9;"><i class="material-icons">event_repeat</i></div>
+                <div><div class="info-label">Next Due Date</div><div class="info-value">{{ item.next_due_date ? (item.next_due_date | date:'dd MMM yyyy') : '—' }}</div></div>
+              </div>
+            </div>
+            @if (item.labor_hours) {
+              <div class="tt-col-3">
+                <div class="info-card">
+                  <div class="info-icon" style="background:#fdf4ff;color:#9333ea;"><i class="material-icons">hourglass_bottom</i></div>
+                  <div><div class="info-label">Labor Hours</div><div class="info-value">{{ item.labor_hours }} hrs</div></div>
+                </div>
+              </div>
+            }
+            @if (item.actual_cost) {
+              <div class="tt-col-3">
+                <div class="info-card">
+                  <div class="info-icon" style="background:#fef2f2;color:#dc2626;"><i class="material-icons">payments</i></div>
+                  <div><div class="info-label">Actual Cost</div><div class="info-value">{{ item.actual_cost }}</div></div>
+                </div>
+              </div>
+            }
+
+            @if (item.root_cause || item.corrective_action || item.preventive_action) {
+              @if (item.root_cause) {
+                <div class="tt-col-4">
+                  <div class="narrative-card">
+                    <div class="narrative-header"><i class="material-icons">search</i><span>Root Cause</span></div>
+                    <div class="narrative-body">{{ item.root_cause }}</div>
+                  </div>
+                </div>
+              }
+              @if (item.corrective_action) {
+                <div class="tt-col-4">
+                  <div class="narrative-card">
+                    <div class="narrative-header"><i class="material-icons">build_circle</i><span>Corrective Action</span></div>
+                    <div class="narrative-body">{{ item.corrective_action }}</div>
+                  </div>
+                </div>
+              }
+              @if (item.preventive_action) {
+                <div class="tt-col-4">
+                  <div class="narrative-card">
+                    <div class="narrative-header"><i class="material-icons">shield</i><span>Preventive Action</span></div>
+                    <div class="narrative-body">{{ item.preventive_action }}</div>
+                  </div>
+                </div>
+              }
+            }
+
+            @if (item.notes) {
+              <div class="tt-col-12">
+                <div class="narrative-card">
+                  <div class="narrative-header"><i class="material-icons">sticky_note_2</i><span>Technician Notes</span></div>
+                  <div class="narrative-body">{{ item.notes }}</div>
+                </div>
+              </div>
+            }
+          }
+
+          <!-- ── Phase 5: QA Review ─ shown once reached ──── -->
+          @if (phaseReached('QAReview')) {
+            <div class="tt-col-12">
+              <div class="tt-form-divider"></div>
+              <div class="phase-section-header phase-5">
+                <div class="phase-num-badge">5</div>
+                <span>QA Review</span>
+              </div>
+            </div>
+
+            <div class="tt-col-3">
+              <div class="info-card">
+                <div class="info-icon" style="background:#f0fdf4;color:#16a34a;"><i class="material-icons">rate_review</i></div>
+                <div><div class="info-label">QA Reviewer</div><div class="info-value">{{ item.qa_reviewer || '—' }}</div>
+                @if (item.qa_reviewed_on) { <div class="info-sub">{{ item.qa_reviewed_on | date:'dd MMM yyyy' }}</div> }
+                </div>
+              </div>
+            </div>
+            <div class="tt-col-3">
+              <div class="info-card">
+                <div class="info-icon" style="background:#eef2ff;color:#4f46e5;"><i class="material-icons">gavel</i></div>
+                <div><div class="info-label">QA Disposition</div><div class="info-value">{{ item.qa_disposition || '—' }}</div></div>
+              </div>
+            </div>
+            @if (item.attachment_reference) {
+              <div class="tt-col-6">
+                <div class="info-card">
+                  <div class="info-icon" style="background:#fdf4ff;color:#9333ea;"><i class="material-icons">attach_file</i></div>
+                  <div><div class="info-label">Attachment Reference</div><div class="info-value">{{ item.attachment_reference }}</div></div>
+                </div>
+              </div>
+            }
+          }
+
+          <!-- ── Completed Banner ──────────────────────────── -->
+          @if (item.status === 'Completed') {
+            <div class="tt-col-12">
+              <div class="done-banner">
+                <i class="material-icons">check_circle</i>
+                <div>
+                  <div style="font-weight:700;">Work Order Completed</div>
+                  <div style="font-size:0.85rem;margin-top:2px;">
+                    @if (item.qa_closed_by) {
+                      QA closed by <strong>{{ item.qa_closed_by }}</strong>
+                      @if (item.qa_closed_on) { on {{ item.qa_closed_on | date:'dd MMM yyyy' }} }
+                    } @else {
+                      Completed by {{ item.performed_by || 'maintenance team' }}
+                      @if (item.performed_on) { on {{ item.performed_on | date:'dd MMM yyyy' }} }
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- ── Workflow Actions ──────────────────────────── -->
+          @if (!['Completed','Cancelled'].includes(item.status)) {
+            <div class="tt-col-12"><div class="tt-form-divider"></div></div>
+            <div class="tt-col-12">
+              <div class="tt-form-section">Workflow Actions</div>
+            </div>
+
+            <!-- Phase 1 Action: Start Work → ImpactSafety (mirrors Audit's Start Audit) -->
+            @if (item.status === 'Scheduled' || item.status === 'Overdue') {
+              <div class="tt-field-block tt-col-3">
+                <label class="tt-label">Actual Start</label>
+                <input class="tt-control" type="datetime-local" [(ngModel)]="planData.actual_start" />
+              </div>
+              <div class="tt-col-9 tt-action-row">
+                <button class="tt-btn tt-btn-gradient" type="button" [disabled]="saving" (click)="submitPlan()">
+                  <i class="material-icons">play_arrow</i><span>Start Work &amp; Begin Safety Assessment</span>
+                </button>
+              </div>
+              <div class="tt-col-12">
+                <div class="tt-help-text" style="padding:10px 14px;border:1px solid #d9d3ea;border-radius:8px;background:#f8f6fc;color:#5b5470;font-size:13px;">
+                  Planning details (SOP, technician, dates, PPE, costs) are already captured. If any of these need to change, click Edit at the top to revise them before starting.
+                </div>
+              </div>
+            }
+
+            <!-- Phase 2 Action: Assess Impact & Safety → GmpControls -->
+            @if (item.status === 'ImpactSafety') {
+              <div class="tt-field-block tt-col-4">
+                <label class="tt-label">Equipment Status Before</label>
+                <app-ng-multiselect-dropdown
+                  [placeholder]="'-- Select --'"
+                  [settings]="singleDropdownSettings"
+                  [data]="equipmentStatusOptions"
+                  [(ngModel)]="safetyData.equipment_status_before"
+                  class="singleselect tt-multiselect"
+                ></app-ng-multiselect-dropdown>
+              </div>
+              <div class="tt-field-block tt-col-4">
+                <label class="tt-label">Expected Status After</label>
+                <app-ng-multiselect-dropdown
+                  [placeholder]="'-- Select --'"
+                  [settings]="singleDropdownSettings"
+                  [data]="equipmentStatusOptions"
+                  [(ngModel)]="safetyData.equipment_status_after"
+                  class="singleselect tt-multiselect"
+                ></app-ng-multiselect-dropdown>
+              </div>
+              <div class="tt-field-block tt-col-4">
+                <label class="tt-label">Production Impact</label>
+                <app-ng-multiselect-dropdown
+                  [placeholder]="'-- Select --'"
+                  [settings]="singleDropdownSettings"
+                  [data]="productionImpactOptions"
+                  [(ngModel)]="safetyData.production_impact"
+                  class="singleselect tt-multiselect"
+                ></app-ng-multiselect-dropdown>
+              </div>
+              <div class="tt-field-block tt-col-4">
+                <label class="tt-label">Product Name</label>
+                <input class="tt-control" [(ngModel)]="safetyData.product_name" placeholder="Product name" />
+              </div>
+              <div class="tt-field-block tt-col-4">
+                <label class="tt-label">Batch No.</label>
+                <input class="tt-control" [(ngModel)]="safetyData.batch_no" placeholder="Batch number" />
+              </div>
+              <div class="tt-field-block tt-col-4">
+                <label class="tt-label">Lot Number</label>
+                <input class="tt-control" [(ngModel)]="safetyData.lot_number" placeholder="Lot number" />
+              </div>
+
+              <div class="tt-col-12 tt-action-row">
+                <button class="tt-btn tt-btn-secondary" type="button" [disabled]="saving" (click)="saveDraft()">
+                  <i class="material-icons">save</i><span>Save Draft</span>
+                </button>
+                <button class="tt-btn tt-btn-gradient" type="button" [disabled]="saving" (click)="submitSafety()">
+                  <i class="material-icons">arrow_forward</i><span>Submit Impact &amp; Safety Assessment</span>
+                </button>
+              </div>
+            }
+
+            <!-- Phase 3 Action: Approve GMP Controls → Execution -->
+            @if (item.status === 'GmpControls') {
+              <div class="tt-col-12">
+                <div class="flags-row" style="gap:18px;">
+                  <label class="safety-flag-toggle">
+                    <input type="checkbox" [(ngModel)]="gmpData.cleaning_required" />
+                    <i class="material-icons">cleaning_services</i> Cleaning Required
+                  </label>
+                  <label class="safety-flag-toggle">
+                    <input type="checkbox" [(ngModel)]="gmpData.calibration_required" />
+                    <i class="material-icons">straighten</i> Calibration Required
+                  </label>
+                </div>
+              </div>
+
+              @if (gmpData.cleaning_required) {
+                <div class="tt-field-block tt-col-4">
+                  <label class="tt-label">Cleaning Verified By</label>
+                  <input class="tt-control" [(ngModel)]="gmpData.cleaning_verified_by" placeholder="Name of verifier" />
+                </div>
+              }
+              @if (gmpData.calibration_required) {
+                <div class="tt-field-block tt-col-4">
+                  <label class="tt-label">Calibration Reference</label>
+                  <input class="tt-control" [(ngModel)]="gmpData.calibration_reference" placeholder="CAL-XXX" />
+                </div>
+                <div class="tt-field-block tt-col-4">
+                  <label class="tt-label">Calibration Due Date</label>
+                  <input class="tt-control" type="date" [(ngModel)]="gmpData.calibration_due_date" />
+                </div>
+              }
+
+              <div class="tt-field-block tt-col-6">
+                <label class="tt-label">GMP Checklist</label>
+                <textarea class="tt-textarea" rows="3" [(ngModel)]="gmpData.checklist" placeholder="List GMP checks to be performed"></textarea>
+              </div>
+              <div class="tt-field-block tt-col-6">
+                <label class="tt-label">Acceptance Criteria</label>
+                <textarea class="tt-textarea" rows="3" [(ngModel)]="gmpData.acceptance_criteria" placeholder="Define pass/fail criteria for completion"></textarea>
+              </div>
+
+              <div class="tt-col-12 tt-action-row">
+                <button class="tt-btn tt-btn-secondary" type="button" [disabled]="saving" (click)="saveDraft()">
+                  <i class="material-icons">save</i><span>Save Draft</span>
+                </button>
+                <button class="tt-btn tt-btn-gradient" type="button" [disabled]="saving" (click)="submitGmp()">
+                  <i class="material-icons">arrow_forward</i><span>Approve GMP Controls &amp; Start Execution</span>
+                </button>
+              </div>
+            }
+
+            <!-- Phase 4 Action: Complete Execution → QAReview / Completed -->
+            @if (item.status === 'Execution') {
+              <div class="tt-field-block tt-col-4">
+                <label class="tt-label">Completion Result <span class="tt-req">*</span></label>
+                <app-ng-multiselect-dropdown
+                  [placeholder]="'-- Select --'"
+                  [settings]="singleDropdownSettings"
+                  [data]="completionResultOptions"
+                  [(ngModel)]="execData.completion_result"
+                  class="singleselect tt-multiselect"
+                ></app-ng-multiselect-dropdown>
+              </div>
+              <div class="tt-field-block tt-col-4">
+                <label class="tt-label">Actual Finish</label>
+                <input class="tt-control" type="datetime-local" [(ngModel)]="execData.actual_end" />
+              </div>
+              <div class="tt-field-block tt-col-2">
+                <label class="tt-label">Actual Downtime (min)</label>
+                <input class="tt-control" type="number" [(ngModel)]="execData.actual_downtime_minutes" />
+              </div>
+              <div class="tt-field-block tt-col-2">
+                <label class="tt-label">Labor Hours</label>
+                <input class="tt-control" type="number" [(ngModel)]="execData.labor_hours" />
+              </div>
+              <div class="tt-field-block tt-col-3">
+                <label class="tt-label">Actual Cost</label>
+                <input class="tt-control" type="number" [(ngModel)]="execData.actual_cost" />
+              </div>
+              <div class="tt-field-block tt-col-3">
+                <label class="tt-label">Spare Parts Used</label>
+                <input class="tt-control" [(ngModel)]="execData.spare_parts_used" placeholder="List parts used" />
+              </div>
+              <div class="tt-field-block tt-col-3">
+                <label class="tt-label">Next Due Date</label>
+                <input class="tt-control" type="date" [(ngModel)]="execData.next_due_date" />
+              </div>
+              <div class="tt-field-block tt-col-3">
+                <label class="tt-label">Failure Code</label>
+                <input class="tt-control" [(ngModel)]="execData.failure_code" placeholder="e.g. EL-001" />
+              </div>
+              <div class="tt-field-block tt-col-4">
+                <label class="tt-label">Root Cause</label>
+                <textarea class="tt-textarea" rows="2" [(ngModel)]="execData.root_cause" placeholder="What caused the failure?"></textarea>
+              </div>
+              <div class="tt-field-block tt-col-4">
+                <label class="tt-label">Corrective Action</label>
+                <textarea class="tt-textarea" rows="2" [(ngModel)]="execData.corrective_action" placeholder="Immediate fix taken"></textarea>
+              </div>
+              <div class="tt-field-block tt-col-4">
+                <label class="tt-label">Preventive Action</label>
+                <textarea class="tt-textarea" rows="2" [(ngModel)]="execData.preventive_action" placeholder="Steps to prevent recurrence"></textarea>
+              </div>
+              <div class="tt-field-block tt-col-12">
+                <label class="tt-label">Technician Notes</label>
+                <textarea class="tt-textarea" rows="2" [(ngModel)]="execData.notes" placeholder="Any additional observations or notes"></textarea>
+              </div>
+
+              <div class="tt-col-12 tt-action-row">
+                <button class="tt-btn tt-btn-secondary" type="button" [disabled]="saving" (click)="saveDraft()">
+                  <i class="material-icons">save</i><span>Save Draft</span>
+                </button>
+                <button class="tt-btn tt-btn-gradient" type="button" [disabled]="saving" (click)="submitExecution()">
+                  <i class="material-icons">check_circle</i>
+                  <span>{{ item.qa_review_required ? 'Complete Execution &amp; Send to QA Review' : 'Mark Work Order Complete' }}</span>
+                </button>
+              </div>
+            }
+
+            <!-- Phase 5 Action: QA Close → Completed -->
+            @if (item.status === 'QAReview') {
+              <div class="tt-field-block tt-col-4">
+                <label class="tt-label">QA Reviewer</label>
+                <input class="tt-control" [(ngModel)]="qaData.qa_reviewer" placeholder="QA officer name" />
+              </div>
+              <div class="tt-field-block tt-col-4">
+                <label class="tt-label">QA Disposition <span class="tt-req">*</span></label>
+                <app-ng-multiselect-dropdown
+                  [placeholder]="'-- Select --'"
+                  [settings]="singleDropdownSettings"
+                  [data]="qaDispositionOptions"
+                  [(ngModel)]="qaData.qa_disposition"
+                  class="singleselect tt-multiselect"
+                ></app-ng-multiselect-dropdown>
+              </div>
+              <div class="tt-field-block tt-col-4">
+                <label class="tt-label">Attachment Reference</label>
+                <input class="tt-control" [(ngModel)]="qaData.attachment_reference" placeholder="DOC-XXX or file reference" />
+              </div>
+              <div class="tt-field-block tt-col-12">
+                <label class="tt-label">QA Review Comments</label>
+                <textarea class="tt-textarea" rows="3" [(ngModel)]="qaData.qa_review_comments" placeholder="QA sign-off remarks, observations, any deviations noted"></textarea>
+              </div>
+              <div class="tt-col-12 tt-action-row">
+                <button class="tt-btn tt-btn-secondary" type="button" [disabled]="saving" (click)="saveDraft()">
+                  <i class="material-icons">save</i><span>Save Draft</span>
+                </button>
+                <button class="tt-btn tt-btn-gradient" type="button" [disabled]="saving" (click)="submitQaClose()">
+                  <i class="material-icons">verified</i><span>QA Sign-off &amp; Close Work Order</span>
+                </button>
+              </div>
+            }
+
+            <!-- Hold / Resume / Send Back / Cancel buttons -->
+            <div class="tt-col-12" style="margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;">
+              @if (canResume()) {
+                <button class="tt-btn tt-btn-gradient" type="button" [disabled]="saving" (click)="action('resume', {})">
+                  <i class="material-icons">restart_alt</i><span>Resume Work</span>
+                </button>
+              }
+              @if (canHold()) {
+                <button class="tt-btn tt-btn-secondary" type="button" [disabled]="saving" (click)="promptHold()">
+                  <i class="material-icons">pause</i><span>Put On Hold</span>
+                </button>
+              }
+              @if (canSendBack()) {
+                <button class="tt-btn tt-btn-warn" type="button" [disabled]="saving" (click)="promptReject()">
+                  <i class="material-icons">undo</i><span>Send Back for Re-planning</span>
+                </button>
+              }
+              @if (canCancel()) {
+                <button class="tt-btn tt-btn-warn" type="button" [disabled]="saving" (click)="promptCancel()">
+                  <i class="material-icons">cancel</i><span>Cancel</span>
+                </button>
+              }
+            </div>
+          }
+
+        </div>
+      </div>
+    </div>
+
+    <app-audit-trail-widget [entityType]="'maintenance'" [entityId]="item.id" />
+  </div>
+}
