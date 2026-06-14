@@ -1,0 +1,13 @@
+/* Inherits global styles from styles.css */
+
+.successBadge {
+  background-color: #c2ffcc;
+  color: #0a8a2a;
+  font-weight: 600;
+  border-radius: 20px;
+  padding: 6px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+}

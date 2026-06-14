@@ -1,0 +1,121 @@
+<div class="container-fluid bg-light-opac">
+  <div class="row">
+    <div class="container-fluid my-3 main-container">
+      <div class="row align-items-center">
+        <div class="col">
+          <h2 class="content-color-primary page-title">Risk Assessment</h2>
+        </div>
+        <div class="col-auto">
+          <a routerLink="/qms/risk-assessments/new" class="btn btn-rounded pink-gradient text-uppercase pr-3">
+            <i class="material-icons mr-2">add</i>
+            <span class="text-hide-xs">Add Risk Assessment</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid mt-4 main-container">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card mb-4 fullscreen">
+        <div class="card-header pb-0">
+          <div class="col-md-12">
+            <div class="pull-left">
+              <input type="text" class="form-control" placeholder="Search Risk Assessments" [(ngModel)]="search" (input)="load()" />
+            </div>
+            <div class="form-group pull-right">
+              <div class="row">
+                <span class="col-auto" style="line-height: 36px">Show</span>
+                <select class="form-control col-auto" style="width: auto;" [(ngModel)]="pageSize" (change)="page = 1; load()">
+                  <option [value]="10">10</option>
+                  <option [value]="50">50</option>
+                  <option [value]="100">100</option>
+                </select>
+                <span class="col-auto" style="line-height: 36px">Entries</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body pt-2">
+          <div class="table-responsive">
+            <table class="table table-striped align-middle table-hover">
+              <thead class="pink-gradient">
+                <tr>
+                  <th class="text-center" style="width: 70px;">Sr No.</th>
+                  <th>Risk Assessment ID</th>
+                  <th>Title</th>
+                  <th>Risk Type</th>
+                  <th class="text-center">Risk Level</th>
+                  <th>Action Due Date</th>
+                  <th class="text-center">Status</th>
+                  <th class="text-center" style="width: 120px;">Actions</th>
+                  <th class="text-center" *ngIf="hasEsignModule(GLOBAL_CONSTANT.FEATURES.RISK_ASSESSMENT)">E-Sign Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of items; track item.id; let i = $index) {
+                  <tr>
+                    <td class="text-center">{{ ((page - 1) * pageSize) + i + 1 }}</td>
+                    <td>{{ item.risk_assessment_id }}</td>
+                    <td>{{ item.title }}</td>
+                    <td>{{ item.risk_type }}</td>
+                    <td class="text-center">
+                      <span class="status-chip {{ getRiskLevelClass(item.risk_level) }}">
+                        {{ item.risk_level }}
+                      </span>
+                    </td>
+                    <td>{{ formatDate(item.action_due_date) }}</td>
+                    <td class="text-center">
+                      <span class="status-chip {{ getStatusClass(item.status) }}">
+                        {{ item.status }}
+                      </span>
+                    </td>
+                    <td class="text-center">
+                      <a class="text-primary mr-2" [routerLink]="['/qms/risk-assessments', item.id]" title="View">
+                        <i class="fa fa-eye"></i>
+                      </a>
+                      <a class="text-primary mr-2" [routerLink]="['/qms/risk-assessments', item.id, 'edit']" title="Edit">
+                        <i class="fa fa-edit"></i>
+                      </a>
+                      <a class="text-danger" href="javascript:void(0);" (click)="del(item.id)" title="Delete">
+                        <i class="fa fa-trash"></i>
+                      </a>
+                    </td>
+                    <td class="text-center" *ngIf="hasEsignModule(GLOBAL_CONSTANT.FEATURES.RISK_ASSESSMENT)">
+                      <span class="badge badge-pill p-2 successBadge"
+                        *ngIf="item.esign_status == 2 && !item.pending_esign">
+                        <i class="fa fa-check" aria-hidden="true"></i> Approved
+                      </span>
+                      <button *ngIf="item.pending_esign" class="btn btn-sm btn-success"
+                        (click)="getPendingSignatureDetails(item.pendingesignId || item.id, item.id)">
+                        <i class="fas fa-file-signature" style='font-size:12px'></i>
+                        E-Sign
+                      </button>
+                    </td>
+                  </tr>
+                }
+                @if (!items.length) {
+                  <tr class="nodata_found">
+                    <td colspan="9" class="text-center">No Record Found</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <div class="col-sm-12">
+            <div class="text-right margin-common">
+              <app-pagination [length]="total" [pageSize]="pageSize" [page]="page" (pageChange)="onPage($event)"></app-pagination>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-e-sign [signData]="signData" (closed)="onModalClosed($event)" *ngIf="signData" [class]="signData ? '' : 'd-none'">
+</app-e-sign>

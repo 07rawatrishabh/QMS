@@ -1,0 +1,59 @@
+/* Custom Pill Color Variants for Risk Assessment Form */
+/* These extend the global .tt-radio-label pill styles in qms-styles.scss */
+
+/* Yes/No Colors */
+.tt-radio-option:checked + .tt-radio-label.opt-yes {
+  border-color: #1d7a45;
+  background: #e7fbef;
+  color: #1d7a45;
+}
+
+.tt-radio-option:checked + .tt-radio-label.opt-no {
+  border-color: #6b7280;
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+/* Risk Level Colors */
+.tt-radio-option:checked + .tt-radio-label.opt-low {
+  border-color: #1d7a45;
+  background: #e7fbef;
+  color: #1d7a45;
+}
+
+.tt-radio-option:checked + .tt-radio-label.opt-medium {
+  border-color: #bd6e00;
+  background: #fff4df;
+  color: #bd6e00;
+}
+
+.tt-radio-option:checked + .tt-radio-label.opt-high {
+  border-color: #d32f2f;
+  background: #ffeaea;
+  color: #d32f2f;
+}
+
+/* Status Colors */
+.tt-radio-option:checked + .tt-radio-label.opt-draft {
+  border-color: #6b7280;
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+.tt-radio-option:checked + .tt-radio-label.opt-under-review {
+  border-color: #bd6e00;
+  background: #fff4df;
+  color: #bd6e00;
+}
+
+.tt-radio-option:checked + .tt-radio-label.opt-approved {
+  border-color: #1a73e8;
+  background: #e8f0fe;
+  color: #1a73e8;
+}
+
+.tt-radio-option:checked + .tt-radio-label.opt-closed {
+  border-color: #1d7a45;
+  background: #e7fbef;
+  color: #1d7a45;
+}

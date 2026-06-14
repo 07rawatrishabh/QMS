@@ -1,0 +1,261 @@
+:host {
+  display: block;
+}
+
+.page-container {
+  padding: 0;
+  background-color: #f4f7fa;
+  min-height: calc(100vh - 60px);
+}
+
+.progress-card {
+  overflow: hidden;
+  background: linear-gradient(180deg, #ffffff, #f7fbfd);
+  border-radius: 0;
+  box-shadow: none;
+  border-bottom: 1px solid #e4edf4;
+  margin-bottom: 16px;
+}
+
+.progress-card .tt-card-body {
+  padding: 14px 18px;
+}
+
+/* ── Phase Progress Bar (Chevron/Arrow style) ─────────────── */
+.phase-bar {
+  display: flex;
+  width: 100%;
+  overflow: hidden;
+}
+
+.phase-step {
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  position: relative;
+  min-width: 0;
+}
+
+.phase-inner {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 10px 10px 20px;
+  background: #e0e0e0;
+  color: #888;
+  font-size: 0.78rem;
+  font-weight: 500;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%, 14px 50%);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.2s;
+}
+
+/* First step: flat left edge */
+.phase-step:first-child .phase-inner {
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%);
+  padding-left: 14px;
+}
+
+/* Last step: flat right edge */
+.phase-step:last-child .phase-inner {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 14px 50%);
+}
+
+/* Completed step */
+.phase-step.done .phase-inner {
+  background: #4db6ac;
+  color: #fff;
+}
+
+/* Active / current step */
+.phase-step.active .phase-inner {
+  background: #00897b;
+  color: #fff;
+  font-weight: 700;
+}
+
+/* Pending steps */
+.phase-step.pending .phase-inner {
+  background: #e0e0e0;
+  color: #9e9e9e;
+}
+
+.phase-icon { font-size: 16px; width: 16px; height: 16px; flex-shrink: 0; }
+.phase-label { overflow: hidden; text-overflow: ellipsis; }
+
+/* ── Detail Card ──────────────────────────────────────────── */
+.incident-detail-card {
+  overflow: hidden;
+  background:
+    radial-gradient(circle at top right, rgba(45, 212, 191, 0.08), transparent 24%),
+    linear-gradient(180deg, #ffffff 0%, #f9fbfc 100%);
+}
+
+.incident-detail-card .tt-card-body {
+  padding: 22px;
+}
+
+.incident-detail-card .tt-form-grid {
+  gap: 14px;
+}
+
+.incident-detail-card .tt-form-section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 2px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: -0.01em;
+}
+
+.incident-detail-card .tt-form-section::before {
+  content: '';
+  width: 6px;
+  height: 22px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #0f766e 0%, #2dd4bf 100%);
+  box-shadow: 0 0 0 4px rgba(45, 212, 191, 0.12);
+}
+
+.incident-detail-card .tt-form-divider {
+  margin: 18px 0 4px;
+  border-top: 1px solid #e4edf4;
+}
+
+/* ── Detail Cells ─────────────────────────────────────────── */
+.detail-cell {
+  gap: 10px;
+  min-height: 106px;
+  padding: 16px 18px;
+  border: 1px solid #e4edf4;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbfd 100%);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.04);
+  justify-content: space-between;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.detail-cell:hover {
+  transform: translateY(-1px);
+  border-color: #cfe2ea;
+  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.07);
+}
+
+.detail-cell .tt-label {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6b7280;
+}
+
+.tt-detail-value {
+  padding: 0;
+  color: #0f172a;
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.5;
+  min-height: 0;
+}
+
+.detail-cell-story {
+  min-height: 0;
+  padding: 18px 20px;
+  background: linear-gradient(180deg, #fcfefe 0%, #f4f8fb 100%);
+}
+
+.detail-cell-story .tt-detail-value {
+  font-weight: 500;
+  color: #1f2937;
+  white-space: pre-wrap;
+}
+
+.detail-cell-compact {
+  min-height: 0;
+  padding: 10px 12px;
+}
+
+.detail-cell-compact .tt-label {
+  font-size: 9px;
+  margin-bottom: 4px;
+}
+
+.detail-cell-compact .tt-detail-value {
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+
+/* ── Banners ──────────────────────────────────────────────── */
+.approval-pending-banner {
+  display: flex; align-items: center; gap: 8px;
+  background: #fff8e1; border: 1px solid #ffe082; border-radius: 8px;
+  padding: 12px 16px; color: #795548; font-size: 0.92rem;
+}
+
+.approval-done-banner {
+  display: flex; align-items: center; gap: 8px;
+  background: #e8f5e9; border: 1px solid #a5d6a7; border-radius: 8px;
+  padding: 12px 16px; color: #2e7d32; font-size: 0.92rem;
+}
+
+/* ── Status Chip ─────────────────────────────────────────── */
+.status-chip {
+  display: inline-flex; align-items: center;
+  padding: 4px 12px; border-radius: 999px;
+  font-size: 0.82rem; font-weight: 700;
+  background: #e0f2f1; color: #00695c;
+}
+
+.status-chip.opt-critical { background: #fde8e8; color: #b71c1c; }
+.status-chip.opt-major    { background: #fff3e0; color: #e65100; }
+.status-chip.opt-minor    { background: #e8f5e9; color: #2e7d32; }
+
+/* ── Read-only field overrides ───────────────────────────── */
+.tt-readonly {
+  background: #f9fafb !important;
+  color: #374151 !important;
+  cursor: default !important;
+  pointer-events: none;
+}
+
+.tt-readonly-chip-row {
+  display: flex;
+  align-items: center;
+  height: 40px;
+}
+
+/* ── Action Row ──────────────────────────────────────────── */
+.tt-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+/* ── Responsive ──────────────────────────────────────────── */
+@media (max-width: 960px) {
+  .phase-bar {
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .phase-step {
+    min-width: 140px;
+  }
+}
+
+@media (max-width: 640px) {
+  .incident-detail-card .tt-form-grid {
+    gap: 12px;
+  }
+  .detail-cell {
+    min-height: 0;
+    padding: 14px 15px;
+    border-radius: 14px;
+  }
+}

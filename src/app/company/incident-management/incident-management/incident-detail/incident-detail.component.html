@@ -1,0 +1,285 @@
+<style>
+  :host ::ng-deep .tt-control {
+    height: 40px !important;
+    padding: 0.375rem 0.75rem !important;
+  }
+  :host ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-btn {
+    height: 40px !important;
+    padding: 0.375rem 0.75rem !important;
+    border: 1px solid #dde1e6 !important;
+    border-radius: 6px !important;
+    background: #f9fafb !important;
+    color: #212529 !important;
+    font-size: 1rem !important;
+    line-height: 1.5 !important;
+    display: flex !important;
+    align-items: center !important;
+    box-shadow: none !important;
+  }
+  :host ::ng-deep .tt-multiselect.is-invalid .multiselect-dropdown .dropdown-btn {
+    border-color: #dc3545 !important;
+  }
+  :host ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-btn .selected-item {
+    margin-top: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    color: inherit !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+  :host ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-btn > span:not(.dropdown-multiselect__caret) {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+  .invalid-feedback {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+    font-size: 12px;
+    color: #dc3545;
+  }
+  .tt-control.is-invalid, .tt-textarea.is-invalid {
+    border-color: #dc3545 !important;
+  }
+</style>
+
+@if (item) {
+<div class="page-container">
+  <div class="tt-page-band">
+    <div class="tt-main-container">
+      <div class="tt-page-row">
+        <div class="col">
+          <h2 class="tt-page-title">{{ item.incident_id }}: {{ item.incident_title }}</h2>
+        </div>
+        <div class="tt-icon-actions">
+          <span class="status-chip {{ item.status === 'Approved' ? 'opt-closed' : 'opt-open' }}">{{ item.status }}</span>
+          <a class="tt-btn tt-btn-secondary" [routerLink]="['/qms/incidents', id, 'edit']" style="margin-left: 8px;">
+            <i class="material-icons" style="font-size: 18px; margin-right: 4px;">edit</i>
+            <span>Edit</span>
+          </a>
+          <a class="tt-btn tt-btn-gradient" routerLink="/qms/incidents" style="margin-left: 8px;">
+            <i class="material-icons" style="font-size: 18px; margin-right: 4px;">arrow_back</i>
+            <span>Back</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="tt-card progress-card" style="margin-bottom:16px;">
+    <div class="tt-card-body" style="padding:12px 16px;">
+      <div class="phase-bar">
+        @for (phase of PHASE_ORDER; track phase; let i = $index) {
+          <div class="phase-step"
+               [class.done]="isStepDone(i)"
+               [class.active]="isStepActive(i)"
+               [class.pending]="isStepPending(i)">
+            <div class="phase-inner">
+              @if (isStepDone(i)) {
+                <i class="material-icons phase-icon">check_circle</i>
+              } @else if (isStepActive(i)) {
+                <i class="material-icons phase-icon">radio_button_checked</i>
+              } @else {
+                <i class="material-icons phase-icon">info</i>
+              }
+              <span class="phase-label">{{ phase }}</span>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail Content -->
+  <div class="tt-card incident-detail-card">
+    <div class="tt-card-body">
+      <div class="tt-form-grid">
+
+        <!-- Section 1: Initial Identification -->
+        <div class="tt-col-12">
+          <div class="tt-form-section">1. Initial Identification</div>
+        </div>
+
+        <div class="tt-field-block tt-col-3">
+          <label class="tt-label">Incident ID</label>
+          <input class="tt-control tt-readonly" [value]="item.incident_id" readonly />
+        </div>
+        <div class="tt-field-block tt-col-6">
+          <label class="tt-label">Incident Title</label>
+          <input class="tt-control tt-readonly" [value]="item.incident_title" readonly />
+        </div>
+        <div class="tt-field-block tt-col-3">
+          <label class="tt-label">Severity</label>
+          <div class="tt-readonly-chip-row">
+            <span class="status-chip {{ item.severity === 'Critical' ? 'opt-critical' : (item.severity === 'Major' ? 'opt-major' : 'opt-minor') }}">
+              {{ item.severity }}
+            </span>
+          </div>
+        </div>
+
+        <div class="tt-field-block tt-col-3">
+          <label class="tt-label">Date &amp; Time</label>
+          <input class="tt-control tt-readonly" [value]="item.incident_datetime | date:'dd MMM yyyy, HH:mm'" readonly />
+        </div>
+        <div class="tt-field-block tt-col-3">
+          <label class="tt-label">Reported By</label>
+          <input class="tt-control tt-readonly" [value]="item.reported_by" readonly />
+        </div>
+        <div class="tt-field-block tt-col-3">
+          <label class="tt-label">Department</label>
+          <input class="tt-control tt-readonly" [value]="item.department" readonly />
+        </div>
+        <div class="tt-field-block tt-col-3">
+          <label class="tt-label">Type</label>
+          <input class="tt-control tt-readonly" [value]="item.incident_type" readonly />
+        </div>
+
+        <div class="tt-field-block tt-col-3">
+          <label class="tt-label">Product</label>
+          <input class="tt-control tt-readonly" [value]="item.product_id || '—'" readonly />
+        </div>
+        <div class="tt-field-block tt-col-3">
+          <label class="tt-label">Batch No.</label>
+          <input class="tt-control tt-readonly" [value]="item.batch_no || '—'" readonly />
+        </div>
+
+        <div class="tt-field-block tt-col-12">
+          <label class="tt-label">What Happened</label>
+          <textarea class="tt-textarea tt-readonly" [value]="item.what_happened" readonly rows="3"></textarea>
+        </div>
+        <div class="tt-field-block tt-col-12">
+          <label class="tt-label">Immediate Action Taken</label>
+          <textarea class="tt-textarea tt-readonly" [value]="item.immediate_action" readonly rows="3"></textarea>
+        </div>
+        <div class="tt-field-block tt-col-12">
+          <label class="tt-label">Root Cause (Initial)</label>
+          <textarea class="tt-textarea tt-readonly" [value]="item.root_cause" readonly rows="3"></textarea>
+        </div>
+
+        <!-- Section 2: Investigation & Closure (read-only when past Identification) -->
+        @if (item.status !== 'Identification') {
+          <div class="tt-col-12">
+            <div class="tt-form-divider"></div>
+            <div class="tt-form-section">2. Investigation &amp; Closure</div>
+          </div>
+
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Assigned To</label>
+            <input class="tt-control tt-readonly" [value]="item.assigned_to || '—'" readonly />
+          </div>
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Due Date</label>
+            <input class="tt-control tt-readonly" [value]="item.due_date | date:'dd MMM yyyy'" readonly />
+          </div>
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Root Cause Category</label>
+            <input class="tt-control tt-readonly" [value]="item.root_cause_category || '—'" readonly />
+          </div>
+
+          <div class="tt-field-block tt-col-6">
+            <label class="tt-label">Corrective Action</label>
+            <textarea class="tt-textarea tt-readonly" [value]="item.corrective_action || '—'" readonly rows="3"></textarea>
+          </div>
+          <div class="tt-field-block tt-col-6">
+            <label class="tt-label">Preventive Action</label>
+            <textarea class="tt-textarea tt-readonly" [value]="item.preventive_action || '—'" readonly rows="3"></textarea>
+          </div>
+
+          @if (item.status === 'Approved') {
+            <div class="tt-col-12">
+              <div class="tt-form-divider"></div>
+              <div class="approval-done-banner">
+                <i class="material-icons">check_circle</i>
+                <span>Approved &amp; Closed by <strong>{{ item.approved_by }}</strong> on {{ item.approved_on | date:'dd MMM yyyy' }}</span>
+              </div>
+            </div>
+          }
+        }
+
+        <!-- Workflow Actions -->
+        <div class="tt-col-12"><div class="tt-form-divider"></div><div class="tt-form-section">Investigation &amp; Closure</div></div>
+
+        <!-- Phase 1: Investigation Form -->
+        @if (item.status === 'Identification') {
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Assign To <span class="tt-req">*</span></label>
+            <app-ng-multiselect-dropdown [placeholder]="'-- Select User --'"
+              [settings]="dropdownSettings" [data]="userList"
+              [(ngModel)]="investigate.assigned_to" class="singleselect tt-multiselect"
+              [ngClass]="{ 'is-invalid': isFieldInvalid('assigned_to') }"></app-ng-multiselect-dropdown>
+            <div *ngIf="isFieldInvalid('assigned_to')" class="invalid-feedback">Assignee is required</div>
+          </div>
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Due Date <span class="tt-req">*</span></label>
+            <input class="tt-control" type="date" [(ngModel)]="investigate.due_date"
+              [ngClass]="{ 'is-invalid': isFieldInvalid('due_date') }" />
+            <div *ngIf="isFieldInvalid('due_date')" class="invalid-feedback">Due date is required</div>
+          </div>
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Root Cause Category <span class="tt-req">*</span></label>
+            <app-ng-multiselect-dropdown [placeholder]="'-- Select Category --'"
+              [settings]="dropdownSettings" [data]="rootCauseCategoryList"
+              [(ngModel)]="investigate.root_cause_category" class="singleselect tt-multiselect"
+              [ngClass]="{ 'is-invalid': isFieldInvalid('root_cause_category') }"></app-ng-multiselect-dropdown>
+            <div *ngIf="isFieldInvalid('root_cause_category')" class="invalid-feedback">Category is required</div>
+          </div>
+          <div class="tt-field-block tt-col-6">
+            <label class="tt-label">Corrective Action <span class="tt-req">*</span></label>
+            <textarea class="tt-textarea" [(ngModel)]="investigate.corrective_action" placeholder="Enter Corrective Action"
+              [ngClass]="{ 'is-invalid': isFieldInvalid('corrective_action') }"></textarea>
+            <div *ngIf="isFieldInvalid('corrective_action')" class="invalid-feedback">Corrective action is required</div>
+          </div>
+          <div class="tt-field-block tt-col-6">
+            <label class="tt-label">Preventive Action <span class="tt-req">*</span></label>
+            <textarea class="tt-textarea" [(ngModel)]="investigate.preventive_action" placeholder="Enter Preventive Action"
+              [ngClass]="{ 'is-invalid': isFieldInvalid('preventive_action') }"></textarea>
+            <div *ngIf="isFieldInvalid('preventive_action')" class="invalid-feedback">Preventive action is required</div>
+          </div>
+
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Linked Deviation</label>
+            <app-ng-multiselect-dropdown [placeholder]="'-- Select Deviation --'"
+              [settings]="dropdownSettings" [data]="deviationList"
+              [(ngModel)]="investigate.linked_deviation" class="singleselect tt-multiselect"></app-ng-multiselect-dropdown>
+          </div>
+
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Create CAPA?</label>
+            <div class="tt-radio-group">
+              <input type="radio" id="capa-yes" class="tt-radio-option" [(ngModel)]="investigate.create_capa" [value]="true" />
+              <label for="capa-yes" class="tt-radio-label opt-yes">Yes</label>
+              <input type="radio" id="capa-no" class="tt-radio-option" [(ngModel)]="investigate.create_capa" [value]="false" />
+              <label for="capa-no" class="tt-radio-label opt-no">No</label>
+            </div>
+          </div>
+
+          <div class="tt-col-12 tt-action-row">
+            <button class="tt-btn tt-btn-gradient" type="button" (click)="submitInvestigation()" [disabled]="loading">
+              <i class="material-icons">assignment_turned_in</i><span>Submit Investigation</span>
+            </button>
+          </div>
+        }
+
+        <!-- Phase 2: Approval -->
+        @if (item.status === 'Under Investigation') {
+          <div class="tt-col-12">
+            <div class="approval-pending-banner">
+              <i class="material-icons">info</i>
+              <span>Investigation submitted. Waiting for Final QA Approval.</span>
+            </div>
+          </div>
+          <div class="tt-col-12 tt-action-row">
+            <button class="tt-btn tt-btn-gradient" type="button" (click)="approve()" [disabled]="loading">
+              <i class="material-icons">verified</i><span>Approve &amp; Close Incident</span>
+            </button>
+          </div>
+        }
+
+      </div>
+    </div>
+  </div>
+</div>
+}
