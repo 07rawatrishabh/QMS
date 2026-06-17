@@ -1,0 +1,188 @@
+<div class="container-fluid bg-light-opac">
+  <div class="row">
+    <div class="container-fluid my-3 main-container">
+      <div class="row align-items-center">
+        <div class="col">
+          <h2 class="content-color-primary page-title">Specifications</h2>
+        </div>
+        <div class="col-auto">
+          <a routerLink="/qms/specifications/new" class="btn btn-rounded pink-gradient text-uppercase pr-3">
+            <i class="material-icons mr-2">add</i>
+            <span class="text-hide-xs">Create Specification</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid mt-4 main-container">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card mb-4 fullscreen">
+        <div class="card-header pb-0">
+          <div class="col-md-12">
+            <div class="pull-left">
+              <input type="text" class="form-control" placeholder="Search by Spec ID, Name, or Material..."
+                [(ngModel)]="search" (input)="onSearch()" />
+            </div>
+            <div class="pull-left ml-2" style="width: 200px;">
+              <select class="form-control" [(ngModel)]="filterType" (change)="onSearch()">
+                <option value="">All Types</option>
+                <option value="RM">Raw Material</option>
+                <option value="PM">Packaging Material</option>
+                <option value="IP">In-Process</option>
+                <option value="FG">Finished Goods</option>
+              </select>
+            </div>
+            <div class="pull-left ml-2" style="width: 200px;">
+              <select class="form-control" [(ngModel)]="filterStatus" (change)="onSearch()">
+                <option value="">All Statuses</option>
+                <option value="Draft">Draft</option>
+                <option value="Under Review">Under Review</option>
+                <option value="Approved">Approved</option>
+                <option value="Obsolete">Obsolete</option>
+              </select>
+            </div>
+            <div class="form-group pull-right">
+              <div class="row">
+                <span class="col-auto" style="line-height: 36px">Show</span>
+                <select class="form-control col-auto" style="width: auto;" [(ngModel)]="pageSize" (change)="onSearch()">
+                  <option [value]="10">10</option>
+                  <option [value]="50">50</option>
+                  <option [value]="100">100</option>
+                </select>
+                <span class="col-auto" style="line-height: 36px">Entries</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body pt-2">
+          <div class="table-responsive">
+            <table class="table table-striped align-middle table-hover">
+              <thead class="pink-gradient">
+                <tr>
+                  <th class="text-center" style="width: 70px;">Sr No.</th>
+                  <th>Spec ID</th>
+                  <th>Specification Name</th>
+                  <th class="text-center">Type</th>
+                  <th>Material / Product</th>
+                  <th>Department</th>
+                  <th>Version</th>
+                  <th>Prepared By</th>
+                  <th class="text-center">Status</th>
+                  <th class="text-center" style="width: 120px;">Actions</th>
+                  <th class="text-center" *ngIf="hasEsignModule(610)">E-Sign Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (spec of items; track spec.id; let i = $index) {
+                <tr>
+                  <td class="text-center">{{ ((page - 1) * pageSize) + i + 1 }}</td>
+                  <td>{{ spec.header?.specificationId }}</td>
+                  <td>{{ spec.header?.specificationName }}</td>
+                  <td class="text-center">
+                    <span class="status-chip spec-type-badge type-{{ spec.header?.specType?.toLowerCase() }}">
+                      {{ getSpecTypeLabel(spec.header?.specType) }}
+                    </span>
+                  </td>
+                  <td>{{ spec.header?.materialProduct || '-' }}</td>
+                  <td>{{ spec.header?.department || '-' }}</td>
+                  <td>v{{ spec.versionControl?.versionNumber }}</td>
+                  <td>{{ spec.approvalWorkflow?.preparedByName || '-' }}</td>
+                  <td class="text-center">
+                    <span class="status-chip {{ getStatusClass(spec.versionControl?.status) }}">
+                      {{ spec.versionControl?.status }}
+                    </span>
+                  </td>
+                  <td class="text-center">
+                    <a class="text-primary mr-2" [routerLink]="['/qms/specifications', spec.id, 'view']" title="View">
+                      <i class="fa fa-eye"></i>
+                    </a>
+                    
+                    @if (spec.versionControl?.status === 'Draft' || spec.versionControl?.status === 'Under Review') {
+                    <a class="text-primary mr-2" [routerLink]="['/qms/specifications', spec.id, 'edit']" title="Edit">
+                      <i class="fa fa-edit"></i>
+                    </a>
+                    }
+                    @if (spec.versionControl?.status === 'Approved') {
+                    <a class="text-primary mr-2" href="javascript:void(0);" (click)="createVersion(spec.id)"
+                      title="Create New Version">
+                      <i class="fa fa-plus-circle"></i>
+                    </a>
+                    }
+                    @if (spec.versionControl?.status !== 'Obsolete') {
+                    <a class="text-danger" href="javascript:void(0);" (click)="obsoleteSpec(spec.id)"
+                      title="Mark Obsolete">
+                      <i class="fa fa-ban"></i>
+                    </a>
+                    }
+                  </td>
+                  <td class="text-center" *ngIf="hasEsignModule(610)">
+                    <span class="successBadge badge badge-pill p-2"
+                      *ngIf="spec.esign_status == 2 && spec.pending_esign == false">
+                      <i class="fa fa-check" aria-hidden="true"></i> Approved
+                    </span>
+                    <button *ngIf="spec.pending_esign == true" class="btn btn-sm btn-success"
+                      (click)="getPendingSignatureDetails(spec.pendingesignId)">
+                      <i class="fas fa-file-signature" style="font-size:12px"></i> E-Sign
+                    </button>
+                  </td>
+                </tr>
+                }
+                @if (!items.length) {
+                <tr class="nodata_found">
+                  <td colspan="10" class="text-center">No specifications found</td>
+                </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <div class="col-sm-12">
+            <div class="text-right margin-common">
+              <app-pagination [length]="total" [pageSize]="pageSize" [page]="page"
+                (pageChange)="onPage($event)"></app-pagination>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- E-Sign Popup -->
+ <app-e-sign [signData]="signData" (closed)="onModalClosed($event)" *ngIf="signData"></app-e-sign>
+<div class="obsolete-overlay" *ngIf="obsoleteModalOpen" (click)="obsoleteModalOpen = false"></div>
+<div class="obsolete-modal" [class.obsolete-modal-open]="obsoleteModalOpen">
+  <div class="obsolete-modal-header">
+    <div class="obsolete-modal-icon">
+      <i class="material-icons">block</i>
+    </div>
+    <div>
+      <div class="obsolete-modal-title">Mark as Obsolete</div>
+      <div class="obsolete-modal-sub">This specification will no longer be active</div>
+    </div>
+    <button class="obsolete-close-btn" (click)="obsoleteModalOpen = false">
+      <i class="material-icons">close</i>
+    </button>
+  </div>
+
+  <div class="obsolete-modal-body">
+    <p class="obsolete-message">
+      Are you sure you want to mark this specification as <strong>Obsolete</strong>?
+    </p>
+    <div class="obsolete-info">
+      <i class="material-icons">info</i>
+      <span>This action will change the status to Obsolete. The specification will remain viewable but cannot be edited.</span>
+    </div>
+  </div>
+
+  <div class="obsolete-modal-footer">
+    <button class="obsolete-btn-cancel" (click)="obsoleteModalOpen = false">Cancel</button>
+    <button class="obsolete-btn-confirm" (click)="confirmObsolete()">
+      <i class="material-icons">block</i> Mark as Obsolete
+    </button>
+  </div>
+</div>

@@ -1,0 +1,402 @@
+@if (copy) {
+<div class="page-container">
+  <div class="tt-page-band">
+    <div class="tt-main-container">
+      <div class="tt-page-row">
+        <div class="col">
+          <h2 class="tt-page-title">Controlled Copy: {{ copy.copyDetails.controlledCopyNumber }}</h2>
+          <p class="tt-page-subtitle">{{ copy.documentInfo.documentTitle }}</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="status-chip" [ngClass]="'status-' + (copy.statusControl.currentStatus | lowercase)">
+            {{ copy.statusControl.currentStatus }}
+          </span>
+          @if (copy.statusControl.currentStatus === 'Active') {
+            <button class="tt-btn tt-btn-secondary" type="button" (click)="editCopy()" style="width: fit-content;">
+              <i class="material-icons">edit</i><span>Edit</span>
+            </button>
+          }
+          <button class="tt-btn tt-btn-gradient" type="button" (click)="exportCopy()" style="width: fit-content;">
+            <i class="material-icons">file_download</i><span>Export</span>
+          </button>
+          <a class="tt-btn tt-btn-gradient" routerLink="/qms/controlled-copies" style="width: fit-content;">
+            <i class="material-icons">arrow_back</i><span>Back</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Acknowledgment Status Banner -->
+  @if (!isAcknowledged && copy.statusControl.currentStatus === 'Active') {
+    <div class="tt-card" style="margin-bottom:16px;background:#fff3e0;border-left:4px solid #f57f17;">
+      <div class="tt-card-body" style="padding:12px 16px;display:flex;align-items:center;gap:12px;">
+        <i class="material-icons" style="color:#f57f17;">warning</i>
+        <div style="flex:1;">
+          <strong>Acknowledgment Pending</strong>
+          <p style="margin:4px 0 0 0;font-size:13px;color:#666;">
+            This controlled copy has not been acknowledged by the recipient yet.
+          </p>
+        </div>
+        @if (canAcknowledge) {
+          <button class="tt-btn tt-btn-gradient" type="button" (click)="openAcknowledgmentForm()">
+            <i class="material-icons">check_circle</i><span>Acknowledge Receipt</span>
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  @if (isAcknowledged) {
+    <div class="tt-card" style="margin-bottom:16px;background:#e8f5e9;border-left:4px solid #2e7d32;">
+      <div class="tt-card-body" style="padding:12px 16px;display:flex;align-items:center;gap:12px;">
+        <i class="material-icons" style="color:#2e7d32;">check_circle</i>
+        <div style="flex:1;">
+          <strong>Acknowledged</strong>
+          <p style="margin:4px 0 0 0;font-size:13px;color:#666;">
+            Acknowledged by {{ copy.acknowledgementTracking?.acknowledgedBy }} on {{ copy.acknowledgementTracking?.acknowledgedOn | date:'dd MMM yyyy' }}
+          </p>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Main Details Card -->
+  <div class="tt-card">
+    <div class="tt-card-body">
+      <div class="tt-form-grid">
+        
+        <!-- Document Information -->
+        <div class="tt-col-12"><div class="tt-form-section">Document Information</div></div>
+        
+        <div class="tt-field-block tt-col-3">
+          <label class="tt-label">Document Number</label>
+          <div class="tt-detail-value">{{ copy.documentInfo.documentNumber }}</div>
+        </div>
+        <div class="tt-field-block tt-col-6">
+          <label class="tt-label">Document Title</label>
+          <div class="tt-detail-value">{{ copy.documentInfo.documentTitle }}</div>
+        </div>
+        <div class="tt-field-block tt-col-3">
+          <label class="tt-label">Document Type</label>
+          <div class="tt-detail-value">{{ copy.documentInfo.documentType || '—' }}</div>
+        </div>
+
+        <div class="tt-field-block tt-col-3">
+          <label class="tt-label">Version / Revision</label>
+          <div class="tt-detail-value">{{ copy.documentInfo.versionRevisionNumber || '—' }}</div>
+        </div>
+        <div class="tt-field-block tt-col-3">
+          <label class="tt-label">Effective Date</label>
+          <div class="tt-detail-value">{{ copy.documentInfo.effectiveDate | date:'dd MMM yyyy' }}</div>
+        </div>
+        <div class="tt-field-block tt-col-3">
+          <label class="tt-label">Review Due Date</label>
+          <div class="tt-detail-value">{{ copy.documentInfo.reviewDueDate | date:'dd MMM yyyy' }}</div>
+        </div>
+
+        <!-- Copy Details -->
+        <div class="tt-col-12"><div class="tt-form-divider"></div><div class="tt-form-section">Copy Details</div></div>
+
+        <div class="tt-field-block tt-col-3">
+          <label class="tt-label">Controlled Copy Number</label>
+          <div class="tt-detail-value" style="font-weight:600;color:#1565c0;">{{ copy.copyDetails.controlledCopyNumber }}</div>
+        </div>
+        <div class="tt-field-block tt-col-3">
+          <label class="tt-label">Total Copies Issued</label>
+          <div class="tt-detail-value">{{ copy.copyDetails.totalNoOfCopiesIssued || '—' }}</div>
+        </div>
+        <div class="tt-field-block tt-col-3">
+          <label class="tt-label">Issue Date</label>
+          <div class="tt-detail-value">{{ copy.copyDetails.issueDate | date:'dd MMM yyyy' }}</div>
+        </div>
+        <div class="tt-field-block tt-col-3">
+          <label class="tt-label">Expiry Date</label>
+          <div class="tt-detail-value">{{ copy.copyDetails.expiryDate ? (copy.copyDetails.expiryDate | date:'dd MMM yyyy') : '—' }}</div>
+        </div>
+
+        <div class="tt-field-block tt-col-4">
+          <label class="tt-label">Copy Issued To</label>
+          <div class="tt-detail-value">{{ copy.copyDetails.copyIssuedTo }}</div>
+        </div>
+        <div class="tt-field-block tt-col-4">
+          <label class="tt-label">Designation</label>
+          <div class="tt-detail-value">{{ copy.copyDetails.designationOfReceiver || '—' }}</div>
+        </div>
+        <div class="tt-field-block tt-col-4">
+          <label class="tt-label">Department / Location</label>
+          <div class="tt-detail-value">{{ copy.copyDetails.departmentLocation || copy.copyDetails.department || '—' }}</div>
+        </div>
+
+        <!-- Acknowledgment Tracking -->
+        <div class="tt-col-12"><div class="tt-form-divider"></div><div class="tt-form-section">Acknowledgment & Distribution</div></div>
+
+        <div class="tt-field-block tt-col-3">
+          <label class="tt-label">Acknowledgment Status</label>
+          <div class="tt-detail-value">
+            <span class="status-chip" [ngClass]="acknowledgmentStatus === 'Acknowledged' ? 'status-active' : 'status-pending'">
+              {{ acknowledgmentStatus }}
+            </span>
+          </div>
+        </div>
+        <div class="tt-field-block tt-col-3">
+          <label class="tt-label">Mode of Distribution</label>
+          <div class="tt-detail-value">{{ copy.acknowledgementTracking?.modeOfDistribution || '—' }}</div>
+        </div>
+        <div class="tt-field-block tt-col-3">
+          <label class="tt-label">Issued By</label>
+          <div class="tt-detail-value">{{ copy.acknowledgementTracking?.issuedBy || '—' }}</div>
+        </div>
+        <div class="tt-field-block tt-col-3">
+          <label class="tt-label">Date of Acknowledgment</label>
+          <div class="tt-detail-value">{{ copy.acknowledgementTracking?.dateOfAcknowledgement ? (copy.acknowledgementTracking.dateOfAcknowledgement | date:'dd MMM yyyy') : '—' }}</div>
+        </div>
+
+        <!-- Return / Retrieval -->
+        @if (copy.returnRetrieval?.returnDate) {
+          <div class="tt-col-12"><div class="tt-form-divider"></div><div class="tt-form-section">Return / Retrieval</div></div>
+
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Return Date</label>
+            <div class="tt-detail-value">{{ copy.returnRetrieval.returnDate | date:'dd MMM yyyy' }}</div>
+          </div>
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Returned By</label>
+            <div class="tt-detail-value">{{ copy.returnRetrieval.returnedBy || '—' }}</div>
+          </div>
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Reason for Return</label>
+            <div class="tt-detail-value">{{ copy.returnRetrieval.reasonForReturn || '—' }}</div>
+          </div>
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Condition</label>
+            <div class="tt-detail-value">{{ copy.returnRetrieval.conditionOfReturnedCopy || '—' }}</div>
+          </div>
+
+          @if (copy.returnRetrieval.destroyedArchivedStatus) {
+            <div class="tt-field-block tt-col-12">
+              <label class="tt-label">Destroyed / Archived Status</label>
+              <div class="tt-detail-value">{{ copy.returnRetrieval.destroyedArchivedStatus }}</div>
+            </div>
+          }
+        }
+
+        <!-- Status & Remarks -->
+        <div class="tt-col-12"><div class="tt-form-divider"></div><div class="tt-form-section">Status & Control</div></div>
+
+        <div class="tt-field-block tt-col-3">
+          <label class="tt-label">Current Status</label>
+          <div class="tt-detail-value">
+            <span class="status-chip" [ngClass]="'status-' + (copy.statusControl.currentStatus | lowercase)">
+              {{ copy.statusControl.currentStatus }}
+            </span>
+          </div>
+        </div>
+        @if (copy.statusControl.supersededBy) {
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Superseded By</label>
+            <div class="tt-detail-value">{{ copy.statusControl.supersededBy }}</div>
+          </div>
+        }
+        @if (copy.statusControl.remarksNotes) {
+          <div class="tt-field-block tt-col-12">
+            <label class="tt-label">Remarks / Notes</label>
+            <div class="tt-detail-value">{{ copy.statusControl.remarksNotes }}</div>
+          </div>
+        }
+
+        <!-- Actions -->
+        <div class="tt-col-12"><div class="tt-form-divider"></div><div class="tt-form-section">Actions</div></div>
+
+        <div class="tt-col-12 tt-action-row">
+          @if (canAcknowledge) {
+            <button class="tt-btn tt-btn-gradient" type="button" (click)="openAcknowledgmentForm()">
+              <i class="material-icons">check_circle</i><span>Acknowledge Receipt</span>
+            </button>
+          }
+          @if (canRecall) {
+            <button class="tt-btn tt-btn-warn" type="button" (click)="openRecallForm()">
+              <i class="material-icons">undo</i><span>Recall Copy</span>
+            </button>
+          }
+          @if (canReturn) {
+            <button class="tt-btn tt-btn-secondary" type="button" (click)="openReturnForm()">
+              <i class="material-icons">keyboard_return</i><span>Record Return</span>
+            </button>
+          }
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Distribution History -->
+  @if (distributionHistory.length > 0) {
+    <div class="tt-card" style="margin-top:16px;">
+      <div class="tt-card-header">
+        <h3 class="tt-card-title">Distribution History</h3>
+      </div>
+      <div class="tt-card-body">
+        <div class="distribution-timeline">
+          @for (event of distributionHistory; track event.id) {
+            <div class="timeline-event">
+              <div class="timeline-marker" [style.background-color]="getEventColor(event.eventType)">
+                <i class="material-icons">{{ getEventIcon(event.eventType) }}</i>
+              </div>
+              <div class="timeline-content">
+                <div class="timeline-header">
+                  <strong>{{ event.eventType }}</strong>
+                  <span class="timeline-date">{{ event.eventDate | date:'dd MMM yyyy, HH:mm' }}</span>
+                </div>
+                <div class="timeline-details">
+                  <div>Performed by: {{ event.performedBy }}</div>
+                  @if (event.recipientName) {
+                    <div>Recipient: {{ event.recipientName }}</div>
+                  }
+                  @if (event.location) {
+                    <div>Location: {{ event.location }}</div>
+                  }
+                  @if (event.notes) {
+                    <div class="timeline-notes">{{ event.notes }}</div>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Acknowledgment Form Modal -->
+  @if (showAcknowledgmentForm) {
+    <div class="tt-modal-overlay" (click)="cancelForm()">
+      <div class="tt-modal" (click)="$event.stopPropagation()">
+        <div class="tt-modal-header">
+          <h3>Acknowledge Receipt</h3>
+          <button class="tt-modal-close" (click)="cancelForm()">
+            <i class="material-icons">close</i>
+          </button>
+        </div>
+        <div class="tt-modal-body">
+          <div class="tt-form-grid">
+            <div class="tt-field-block tt-col-12">
+              <label class="tt-label">Acknowledged By <span class="tt-req">*</span></label>
+              <input class="tt-control" [(ngModel)]="acknowledgmentData.acknowledgedBy" placeholder="Your name" />
+            </div>
+            <div class="tt-field-block tt-col-12">
+              <label class="tt-label">Signature / Initials</label>
+              <input class="tt-control" [(ngModel)]="acknowledgmentData.signature" placeholder="Your signature or initials" />
+            </div>
+            <div class="tt-field-block tt-col-12">
+              <label class="tt-label">Notes</label>
+              <textarea class="tt-textarea" rows="3" [(ngModel)]="acknowledgmentData.notes" placeholder="Any additional notes"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="tt-modal-footer">
+          <button class="tt-btn tt-btn-secondary" type="button" (click)="cancelForm()">Cancel</button>
+          <button class="tt-btn tt-btn-gradient" type="button" (click)="submitAcknowledgment()">
+            <i class="material-icons">check</i><span>Submit Acknowledgment</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Recall Form Modal -->
+  @if (showRecallForm) {
+    <div class="tt-modal-overlay" (click)="cancelForm()">
+      <div class="tt-modal" (click)="$event.stopPropagation()">
+        <div class="tt-modal-header">
+          <h3>Recall Controlled Copy</h3>
+          <button class="tt-modal-close" (click)="cancelForm()">
+            <i class="material-icons">close</i>
+          </button>
+        </div>
+        <div class="tt-modal-body">
+          <div class="tt-form-grid">
+            <div class="tt-field-block tt-col-12">
+              <label class="tt-label">Reason for Recall <span class="tt-req">*</span></label>
+              <select class="tt-select" [(ngModel)]="recallData.reason">
+                <option value="">Select reason</option>
+                <option value="New Version">New Version Available</option>
+                <option value="Obsolete">Document Obsolete</option>
+                <option value="Error">Error in Document</option>
+                <option value="Superseded">Superseded by Another Document</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="tt-field-block tt-col-12">
+              <label class="tt-label">Notes</label>
+              <textarea class="tt-textarea" rows="3" [(ngModel)]="recallData.notes" placeholder="Additional details about the recall"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="tt-modal-footer">
+          <button class="tt-btn tt-btn-secondary" type="button" (click)="cancelForm()">Cancel</button>
+          <button class="tt-btn tt-btn-warn" type="button" (click)="submitRecall()">
+            <i class="material-icons">undo</i><span>Recall Copy</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Return Form Modal -->
+  @if (showReturnForm) {
+    <div class="tt-modal-overlay" (click)="cancelForm()">
+      <div class="tt-modal" (click)="$event.stopPropagation()">
+        <div class="tt-modal-header">
+          <h3>Record Copy Return</h3>
+          <button class="tt-modal-close" (click)="cancelForm()">
+            <i class="material-icons">close</i>
+          </button>
+        </div>
+        <div class="tt-modal-body">
+          <div class="tt-form-grid">
+            <div class="tt-field-block tt-col-6">
+              <label class="tt-label">Returned By <span class="tt-req">*</span></label>
+              <input class="tt-control" [(ngModel)]="returnData.returnedBy" placeholder="Name of person returning" />
+            </div>
+            <div class="tt-field-block tt-col-6">
+              <label class="tt-label">Reason for Return</label>
+              <select class="tt-select" [(ngModel)]="returnData.reasonForReturn">
+                <option value="">Select reason</option>
+                <option value="New Version">New Version</option>
+                <option value="Obsolete">Obsolete</option>
+                <option value="Transfer">Transfer</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="tt-field-block tt-col-6">
+              <label class="tt-label">Condition of Copy</label>
+              <input class="tt-control" [(ngModel)]="returnData.conditionOfReturnedCopy" placeholder="Good, Damaged, etc." />
+            </div>
+            <div class="tt-field-block tt-col-6">
+              <label class="tt-label">Destroyed / Archived Status</label>
+              <select class="tt-select" [(ngModel)]="returnData.destroyedArchivedStatus">
+                <option value="">Select status</option>
+                <option value="Destroyed">Destroyed</option>
+                <option value="Archived">Archived</option>
+                <option value="Active">Active</option>
+              </select>
+            </div>
+            <div class="tt-field-block tt-col-12">
+              <label class="tt-label">Notes</label>
+              <textarea class="tt-textarea" rows="3" [(ngModel)]="returnData.notes" placeholder="Additional notes"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="tt-modal-footer">
+          <button class="tt-btn tt-btn-secondary" type="button" (click)="cancelForm()">Cancel</button>
+          <button class="tt-btn tt-btn-gradient" type="button" (click)="submitReturn()">
+            <i class="material-icons">save</i><span>Record Return</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+</div>
+}

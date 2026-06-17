@@ -1,0 +1,126 @@
+<div class="container-fluid bg-light-opac">
+  <div class="row">
+    <div class="container-fluid my-3 main-container">
+      <div class="row align-items-center">
+        <div class="col">
+          <h2 class="content-color-primary page-title">Controlled Copies</h2>
+        </div>
+        <div class="col-auto">
+          <a routerLink="/qms/controlled-copies/new" class="btn btn-rounded pink-gradient text-uppercase pr-3">
+            <i class="material-icons mr-2">add</i>
+            <span class="text-hide-xs">Create Copy</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid mt-4 main-container">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card mb-4 fullscreen">
+        <div class="card-header pb-0">
+          <div class="col-md-12">
+            <div class="pull-left">
+              <input type="text" class="form-control" placeholder="Search by Document No., Copy No., or Issued To..." [(ngModel)]="searchText" (input)="onSearch(searchText)" />
+            </div>
+            <div class="pull-left ml-2" style="width: 200px;">
+              <select class="form-control" [(ngModel)]="filterStatus" (change)="onStatusFilter(filterStatus)">
+                <option value="">All Statuses</option>
+                <option value="Active">Active</option>
+                <option value="Recalled">Recalled</option>
+                <option value="Obsolete">Obsolete</option>
+              </select>
+            </div>
+            <div class="form-group pull-right">
+              <div class="row">
+                <span class="col-auto" style="line-height: 36px">Show</span>
+                <select class="form-control col-auto" style="width: auto;" [(ngModel)]="pageSize" (change)="currentPage = 1; applyFilters()">
+                  <option [value]="10">10</option>
+                  <option [value]="50">50</option>
+                  <option [value]="100">100</option>
+                </select>
+                <span class="col-auto" style="line-height: 36px">Entries</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body pt-2">
+          <div class="table-responsive">
+            <table class="table table-striped align-middle table-hover">
+              <thead class="pink-gradient">
+                <tr>
+                  <th class="text-center" style="width: 70px;">Sr No.</th>
+                  <th>Document Number</th>
+                  <th>Controlled Copy No.</th>
+                  <th>Issued To</th>
+                  <th>Issue Date</th>
+                  <th class="text-center">Status</th>
+                  <th class="text-center" style="width: 150px;">Actions</th>
+                  <th class="text-center" style="width: 120px;">E-Sign Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (copy of paginatedCopies; track copy.id; let i = $index) {
+                  <tr>
+                    <td class="text-center">{{ ((currentPage - 1) * pageSize) + i + 1 }}</td>
+                    <td>{{ copy.documentInfo.documentNumber }}</td>
+                    <td>{{ copy.copyDetails.controlledCopyNumber }}</td>
+                    <td>{{ copy.copyDetails.copyIssuedTo }}</td>
+                    <td>{{ copy.copyDetails.issueDate | date: 'dd/MM/yyyy' }}</td>
+                    <td class="text-center">
+                      <span class="status-chip {{ getStatusClass(copy.statusControl.currentStatus) }}">{{ copy.statusControl.currentStatus }}</span>
+                    </td>
+                    <td class="text-center">
+                      <a class="text-primary mr-2" href="javascript:void(0);" (click)="viewCopy(copy.id)" title="View">
+                        <i class="fa fa-eye"></i>
+                      </a>
+                      <a class="text-primary mr-2" href="javascript:void(0);" (click)="editCopy(copy.id)" title="Edit">
+                        <i class="fa fa-edit"></i>
+                      </a>
+                      @if (copy.statusControl.currentStatus === 'Active') {
+                        <a class="text-primary mr-2" href="javascript:void(0);" (click)="recallCopy(copy.id)" title="Recall">
+                          <i class="fa fa-undo"></i>
+                        </a>
+                      }
+                      <!-- <a class="text-danger" href="javascript:void(0);" (click)="deleteCopy(copy.id)" title="Delete">
+                        <i class="fa fa-trash"></i>
+                      </a> -->
+                    </td>
+                    <td class="text-center">
+                      @if (copy.esign_status === 2 && copy.pending_esign === false) {
+                        <span class="badge badge-pill p-2 successBadge">
+                          <i class="fa fa-check" aria-hidden="true"></i> Approved
+                        </span>
+                      } @else if (copy.pending_esign === true) {
+                        <button class="btn btn-sm btn-success" (click)="openEsignModal(copy)">
+                          <i class="fas fa-file-signature" style="font-size:12px"></i> E-Sign
+                        </button>
+                      }
+                    </td>
+                  </tr>
+                }
+                @if (!paginatedCopies.length) {
+                  <tr class="nodata_found">
+                    <td colspan="7" class="text-center">No Record Found</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <div class="col-sm-12">
+            <div class="text-right margin-common">
+              <app-pagination [length]="filteredCopies.length" [pageSize]="pageSize" [page]="currentPage" (pageChange)="currentPage = $event; applyFilters()"></app-pagination>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- E-Sign Popup -->
+<app-e-sign [signData]="signData" (closed)="onModalClosed($event)" *ngIf="signData"></app-e-sign>

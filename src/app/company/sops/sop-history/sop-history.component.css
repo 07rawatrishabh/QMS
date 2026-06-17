@@ -1,0 +1,30 @@
+/* Status badges */
+.badge-success {
+  background-color: #c2ffcc;
+  color: #0a8a2a;
+  font-weight: 600;
+}
+
+.badge-warning {
+  background-color: #fff3cd;
+  color: #856404;
+  font-weight: 600;
+}
+
+.badge-danger {
+  background-color: #f8d7da;
+  color: #721c24;
+  font-weight: 600;
+}
+
+.badge-secondary {
+  background-color: #e2e3e5;
+  color: #383d41;
+  font-weight: 600;
+}
+
+.badge-pill {
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 13px;
+}

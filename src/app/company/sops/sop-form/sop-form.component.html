@@ -1,0 +1,476 @@
+<div class="page-container">
+  <div class="tt-page-band">
+    <div class="tt-main-container">
+      <div class="tt-page-row">
+        <div class="col">
+          <h2 class="tt-page-title">{{ isEdit ? 'Update SOP' : 'Add SOP' }}</h2>
+        </div>
+        <button class="tt-btn ai-trigger-btn" (click)="aiOpen=true" title="AI Assist">
+          <i class="fas fa-robot"></i>
+        </button>
+        <a class="tt-btn tt-btn-gradient" routerLink="/qms/sops">
+          <i class="fa fa-arrow-left"></i>
+          <span>Back</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="tt-main-container mt-4">
+    <form [formGroup]="form" (ngSubmit)="submit()">
+
+      @if (!isEdit) {
+        <div class="tt-intent-toggle mb-4">
+          <button type="button" class="tt-intent-btn" [class.active]="!isRevision" (click)="setRevisionMode(false)">
+            <i class="fa fa-file-alt"></i>
+            <span>New SOP</span>
+            <small>Creating a brand new procedure</small>
+          </button>
+          <button type="button" class="tt-intent-btn" [class.active]="isRevision" (click)="setRevisionMode(true)">
+            <i class="fa fa-code-branch"></i>
+            <span>Revision of Existing SOP</span>
+            <small>This replaces or updates a previous SOP</small>
+          </button>
+        </div>
+      }
+
+      <div class="tt-card">
+        <div class="tt-card-body">
+          <!-- A. Document Control -->
+          <div class="tt-form-section mb-3">A. Document Control</div>
+          <div class="tt-form-grid mb-5">
+            <div class="tt-field-block tt-col-3" [class.tt-field-invalid]="isFieldInvalid('document_id')">
+              <label class="tt-label">SOP Number <span class="tt-req">*</span></label>
+              <input class="tt-control" formControlName="document_id"
+                [placeholder]="isEdit ? '' : 'Auto Generated'"
+                [readonly]="!isEdit"
+                [class.tt-control--readonly]="!isEdit"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('document_id') }" />
+              <div class="invalid-feedback" *ngIf="isFieldInvalid('document_id')">SOP number is required</div>
+            </div>
+
+            <div class="tt-field-block tt-col-3" [class.tt-field-invalid]="isFieldInvalid('title')">
+              <label class="tt-label">SOP Title <span class="tt-req">*</span></label>
+              <input class="tt-control" formControlName="title" placeholder="Enter SOP Title"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('title') }" />
+              <div class="invalid-feedback" *ngIf="isFieldInvalid('title')">Title is required</div>
+            </div>
+
+            <div class="tt-field-block tt-col-3" [class.tt-field-invalid]="isFieldInvalid('version')">
+              <label class="tt-label">Version Number <span class="tt-req">*</span></label>
+              <input class="tt-control" type="number" min="1" formControlName="version" placeholder="1"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('version') }" />
+              <div class="invalid-feedback" *ngIf="isFieldInvalid('version')">Version is required</div>
+            </div>
+
+            <div class="tt-field-block tt-col-3" [class.tt-field-invalid]="isFieldInvalid('status')">
+              <label class="tt-label">Status <span class="tt-req">*</span></label>
+              <app-ng-multiselect-dropdown
+                [placeholder]="'Select Status'"
+                [settings]="dropdownSettings"
+                [data]="statusOptions"
+                formControlName="status"
+                class="singleselect tt-multiselect"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('status') }"
+              ></app-ng-multiselect-dropdown>
+              <div class="invalid-feedback" *ngIf="isFieldInvalid('status')">Status is required</div>
+            </div>
+
+            <div class="tt-field-block tt-col-3" [class.tt-field-invalid]="isFieldInvalid('department_id')">
+              <label class="tt-label">Department <span class="tt-req">*</span></label>
+              <app-ng-multiselect-dropdown
+                [placeholder]="'Select Department'"
+                [settings]="deptDropdownSettings"
+                [data]="departments"
+                formControlName="department_id"
+                class="singleselect tt-multiselect"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('department_id') }"
+              ></app-ng-multiselect-dropdown>
+              <div class="invalid-feedback" *ngIf="isFieldInvalid('department_id')">Department is required</div>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Effective Date</label>
+              <input class="tt-control" type="date" formControlName="effective_from" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Review Date</label>
+              <input class="tt-control" type="date" formControlName="review_due_on" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Page Number</label>
+              <input class="tt-control" type="number" min="1" formControlName="page_number" placeholder="1" />
+            </div>
+
+            @if (isRevision || isEdit) {
+              <div class="tt-field-block tt-col-3" style="max-width: 320px;">
+                <label class="tt-label">Replaces / Supersedes SOP</label>
+                @if (selectedParentSop) {
+                  <div class="tt-parent-sop-card">
+                    <div class="tt-parent-sop-card__info">
+                      <span class="tt-history-badge">{{ selectedParentSop.document_id }}</span>
+                      <span class="tt-parent-sop-card__title">{{ selectedParentSop.title }}</span>
+                      <span class="tt-history-meta">v{{ selectedParentSop.version }}</span>
+                      <span class="tt-status-chip tt-status-chip--{{ selectedParentSop.status | lowercase }}">{{ selectedParentSop.status }}</span>
+                    </div>
+                    @if (!isLockedRecord) {
+                      <button class="tt-icon-btn warn" type="button" (click)="clearParentSop()" title="Remove reference">
+                        <i class="fa fa-times"></i>
+                      </button>
+                    }
+                  </div>
+                } @else {
+                  <div class="tt-sop-search-wrap tt-sop-search-wrap--inline">
+                    <input
+                      class="tt-control"
+                      [(ngModel)]="sopSearchTerm"
+                      [ngModelOptions]="{standalone: true}"
+                      placeholder="Search by SOP number or title..."
+                      (focus)="showSopDropdown = true"
+                      (blur)="$event.relatedTarget || (showSopDropdown = false)"
+                      [disabled]="isLockedRecord"
+                    />
+                    @if (showSopDropdown && filteredSops.length) {
+                      <div class="tt-sop-dropdown">
+                        @for (sop of filteredSops; track sop.id) {
+                          <button class="tt-sop-dropdown__item" type="button" (mousedown)="selectParentSop(sop)">
+                            <span class="tt-history-badge">{{ sop.document_id }}</span>
+                            <span class="tt-sop-dropdown__title">{{ sop.title }}</span>
+                            <span class="tt-history-meta">v{{ sop.version }} · {{ sop.status }}</span>
+                          </button>
+                        }
+                      </div>
+                    }
+                    @if (showSopDropdown && sopSearchTerm && !filteredSops.length) {
+                      <div class="tt-sop-dropdown tt-sop-dropdown--empty">No SOPs found</div>
+                    }
+                  </div>
+                }
+              </div>
+            }
+
+            <div class="tt-field-block tt-col-6" [class.tt-field-invalid]="isFieldInvalid('description')">
+              <label class="tt-label">Purpose <span class="tt-req">*</span></label>
+              <textarea class="tt-textarea" formControlName="description" placeholder="Why this SOP exists"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('description') }"></textarea>
+              <div class="invalid-feedback" *ngIf="isFieldInvalid('description')">Purpose is required</div>
+            </div>
+
+            <div class="tt-field-block tt-col-6">
+              <label class="tt-label">Scope</label>
+              <textarea class="tt-textarea" formControlName="applicable_to" placeholder="Where the SOP applies"></textarea>
+            </div>
+          </div>
+
+          <!-- B. Responsibility -->
+          <div class="tt-form-section mb-3">B. Responsibility</div>
+          <div class="tt-form-grid mb-5">
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Prepared By</label>
+              <app-ng-multiselect-dropdown
+                [placeholder]="'Select Prepared By'"
+                [settings]="roleDropdownSettings"
+                [data]="businessUsers"
+                formControlName="prepared_by"
+                class="singleselect tt-multiselect"
+              ></app-ng-multiselect-dropdown>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Reviewed By</label>
+              <app-ng-multiselect-dropdown
+                [placeholder]="'Select Reviewed By'"
+                [settings]="roleDropdownSettings"
+                [data]="businessUsers"
+                formControlName="reviewed_by"
+                class="singleselect tt-multiselect"
+              ></app-ng-multiselect-dropdown>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Approved By</label>
+              <app-ng-multiselect-dropdown
+                [placeholder]="'Select Approved By'"
+                [settings]="roleDropdownSettings"
+                [data]="businessUsers"
+                formControlName="approved_by"
+                class="singleselect tt-multiselect"
+              ></app-ng-multiselect-dropdown>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Department Head</label>
+              <app-ng-multiselect-dropdown
+                [placeholder]="'Select Department Head'"
+                [settings]="roleDropdownSettings"
+                [data]="businessUsers"
+                formControlName="department_head"
+                class="singleselect tt-multiselect"
+              ></app-ng-multiselect-dropdown>
+            </div>
+          </div>
+
+          <!-- C. Definitions -->
+          <div class="tt-form-section mb-3">C. Definitions</div>
+          <div class="tt-form-grid mb-5">
+            <div class="tt-field-block tt-col-12">
+              <label class="tt-label">Technical Terms and Abbreviations</label>
+              <textarea class="tt-textarea" formControlName="definitions" placeholder="UID = Unique Identification; FEFO = First Expiry First Out"></textarea>
+            </div>
+          </div>
+
+          <!-- D. Procedure -->
+          <div class="tt-form-section mb-3">D. Procedure</div>
+          <div class="tt-form-grid mb-5">
+            <div class="tt-col-12" formArrayName="procedure_steps">
+              @for (step of procedureSteps.controls; track step; let i = $index) {
+                <div class="tt-array-card" [formGroupName]="i" [class.tt-field-invalid]="isStepFieldInvalid(i, 'step_description')">
+                  <div class="tt-array-card__header">
+                    <strong>Step {{ i + 1 }}</strong>
+                    @if (!isLockedRecord) {
+                      <button class="tt-icon-btn warn" type="button" (click)="removeProcedureStep(i)" title="Remove Step">
+                        <i class="fa fa-trash"></i>
+                      </button>
+                    }
+                  </div>
+                  <div class="tt-step-grid">
+                    <div class="tt-field-block tt-step-col" [class.tt-field-invalid]="isStepFieldInvalid(i, 'step_number')">
+                      <label class="tt-label">Step Number <span class="tt-req">*</span></label>
+                      <input class="tt-control" formControlName="step_number" placeholder="1"
+                        [ngClass]="{ 'is-invalid': isStepFieldInvalid(i, 'step_number') }" />
+                      <div class="invalid-feedback" *ngIf="isStepFieldInvalid(i, 'step_number')">Step # is required</div>
+                    </div>
+                    <div class="tt-field-block tt-step-col" [class.tt-field-invalid]="isStepFieldInvalid(i, 'responsible_role')">
+                      <label class="tt-label">Responsible Role <span class="tt-req">*</span></label>
+                      <input class="tt-control" formControlName="responsible_role" placeholder="Operator / QA / Warehouse"
+                        [ngClass]="{ 'is-invalid': isStepFieldInvalid(i, 'responsible_role') }" />
+                      <div class="invalid-feedback" *ngIf="isStepFieldInvalid(i, 'responsible_role')">Role is required</div>
+                    </div>
+                    <div class="tt-field-block tt-step-col" [class.tt-field-invalid]="isStepFieldInvalid(i, 'expected_output')">
+                      <label class="tt-label">Expected Output <span class="tt-req">*</span></label>
+                      <input class="tt-control" formControlName="expected_output" placeholder="Expected result"
+                        [ngClass]="{ 'is-invalid': isStepFieldInvalid(i, 'expected_output') }" />
+                      <div class="invalid-feedback" *ngIf="isStepFieldInvalid(i, 'expected_output')">Output is required</div>
+                    </div>
+                    <div class="tt-field-block tt-step-desc" [class.tt-field-invalid]="isStepFieldInvalid(i, 'step_description')">
+                      <label class="tt-label">Step Description <span class="tt-req">*</span></label>
+                      <textarea class="tt-textarea" formControlName="step_description" placeholder="Describe the step"
+                        [ngClass]="{ 'is-invalid': isStepFieldInvalid(i, 'step_description') }"></textarea>
+                      <div class="invalid-feedback" *ngIf="isStepFieldInvalid(i, 'step_description')">Description is required</div>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+
+            <div class="tt-col-12 tt-array-actions">
+              @if (!isLockedRecord) {
+                <button class="tt-btn tt-btn-secondary" type="button" (click)="addProcedureStep()">
+                  <i class="fa fa-plus-circle"></i>
+                  <span>Add Step</span>
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- E & F. Safety & Deviations -->
+          <div class="tt-form-section mb-3">E & F. Safety & Deviations</div>
+          <div class="tt-form-grid mb-5">
+            <div class="tt-field-block tt-col-6">
+              <label class="tt-label">Precautions / PPE / Safety Measures</label>
+              <textarea class="tt-textarea" formControlName="precautions" placeholder="List required precautions and PPE"></textarea>
+            </div>
+
+            <div class="tt-field-block tt-col-6">
+              <label class="tt-label">Deviation Handling</label>
+              <textarea class="tt-textarea" formControlName="deviations_exceptions" placeholder="What to do when the process fails or deviates"></textarea>
+            </div>
+          </div>
+
+          <!-- G & H. Records & References -->
+          <div class="tt-form-section mb-3">G & H. Records & References</div>
+          <div class="tt-form-grid mb-5">
+            <div class="tt-field-block tt-col-6">
+              <label class="tt-label">Records to Be Generated</label>
+              <textarea class="tt-textarea" formControlName="records_logs" placeholder="Batch record, logbook, system entry, and other required records"></textarea>
+            </div>
+
+            <div class="tt-field-block tt-col-6">
+              <label class="tt-label">Attachments and Related References</label>
+              <textarea class="tt-textarea" formControlName="attachments_references" placeholder="Related SOPs, annexures, forms, or reference documents"></textarea>
+            </div>
+          </div>
+
+          <!-- I. Change Control / Version History -->
+          <div class="tt-form-section mb-3">I. Change Control / Version History</div>
+          <div class="tt-form-grid mb-5">
+            <div class="tt-col-12" formArrayName="change_history">
+              @if (versionHistory.controls.length > 1) {
+                <div class="tt-history-past mb-4">
+                  <div class="tt-history-past__header">Previous Versions</div>
+                  @for (history of versionHistory.controls.slice(0, -1); track history; let j = $index) {
+                    <div class="tt-history-past__row">
+                      <span class="tt-history-badge">v{{ history.get('version')?.value }}</span>
+                      <span class="tt-history-change">{{ history.get('change')?.value }}</span>
+                      <span class="tt-history-meta">{{ history.get('date')?.value | date:'mediumDate' }}</span>
+                      <span class="tt-history-meta">{{ formatUser(history.get('approved_by')?.value) }}</span>
+                    </div>
+                  }
+                </div>
+              }
+
+              <div class="tt-history-row" [formGroupName]="versionHistory.controls.length - 1">
+                <div class="tt-field-block tt-history-ver" [class.tt-field-invalid]="isHistoryFieldInvalid(versionHistory.controls.length - 1, 'version')">
+                  <label class="tt-label">Version <span class="tt-req">*</span></label>
+                  <input class="tt-control" formControlName="version" placeholder="1.0"
+                    [ngClass]="{ 'is-invalid': isHistoryFieldInvalid(versionHistory.controls.length - 1, 'version') }" />
+                  <div class="invalid-feedback" *ngIf="isHistoryFieldInvalid(versionHistory.controls.length - 1, 'version')">Required</div>
+                </div>
+                <div class="tt-field-block tt-history-summary" [class.tt-field-invalid]="isHistoryFieldInvalid(versionHistory.controls.length - 1, 'change')">
+                  <label class="tt-label">Change Summary <span class="tt-req">*</span></label>
+                  <input class="tt-control" formControlName="change" placeholder="Summarize the version change"
+                    [ngClass]="{ 'is-invalid': isHistoryFieldInvalid(versionHistory.controls.length - 1, 'change') }" />
+                  <div class="invalid-feedback" *ngIf="isHistoryFieldInvalid(versionHistory.controls.length - 1, 'change')">Required</div>
+                </div>
+                <div class="tt-field-block tt-history-date" [class.tt-field-invalid]="isHistoryFieldInvalid(versionHistory.controls.length - 1, 'date')">
+                  <label class="tt-label">Date <span class="tt-req">*</span></label>
+                  <input class="tt-control" type="date" formControlName="date"
+                    [ngClass]="{ 'is-invalid': isHistoryFieldInvalid(versionHistory.controls.length - 1, 'date') }" />
+                  <div class="invalid-feedback" *ngIf="isHistoryFieldInvalid(versionHistory.controls.length - 1, 'date')">Required</div>
+                </div>
+                <div class="tt-field-block tt-history-approved" [class.tt-field-invalid]="isHistoryFieldInvalid(versionHistory.controls.length - 1, 'approved_by')">
+                  <label class="tt-label">Approved By <span class="tt-req">*</span></label>
+                  <app-ng-multiselect-dropdown
+                    [placeholder]="'Select Approver'"
+                    [settings]="roleDropdownSettings"
+                    [data]="businessUsers"
+                    formControlName="approved_by"
+                    class="singleselect tt-multiselect"
+                    [ngClass]="{ 'is-invalid': isHistoryFieldInvalid(versionHistory.controls.length - 1, 'approved_by') }"
+                  ></app-ng-multiselect-dropdown>
+                  <div class="invalid-feedback" *ngIf="isHistoryFieldInvalid(versionHistory.controls.length - 1, 'approved_by')">Required</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- J. Department-Specific Data -->
+          <div class="tt-form-section mb-3">J. Department-Specific Data - {{ selectedDepartmentLabel }}</div>
+          <div class="tt-form-grid mb-5">
+            @for (section of departmentSections; track section.title) {
+              <div class="tt-col-12">
+                <div class="tt-form-section tt-form-section--sub">{{ section.title }}</div>
+              </div>
+              @for (field of section.fields; track field.control) {
+                <div class="tt-field-block tt-col-3">
+                  <label class="tt-label">{{ field.label }}</label>
+                  @if (field.type === 'date') {
+                    <input class="tt-control" type="date" [formControlName]="field.control" />
+                  } @else if (field.type === 'number') {
+                    <input class="tt-control" type="number" [formControlName]="field.control" [placeholder]="field.placeholder" />
+                  } @else if (field.type === 'user') {
+                    <app-ng-multiselect-dropdown
+                      [placeholder]="field.placeholder"
+                      [settings]="roleDropdownSettings"
+                      [data]="businessUsers"
+                      [formControlName]="field.control"
+                      class="singleselect tt-multiselect"
+                    ></app-ng-multiselect-dropdown>
+                  } @else {
+                    <input class="tt-control" [formControlName]="field.control" [placeholder]="field.placeholder" />
+                  }
+                </div>
+              }
+            }
+          </div>
+
+          <!-- K. Control Settings -->
+          <div class="tt-form-section mb-3">K. Control Settings</div>
+          <div class="tt-form-grid mb-5">
+            <div class="tt-col-12">
+              <div class="tt-control-settings-grid">
+                <label class="tt-toggle-card">
+                  <div class="tt-toggle-card__body">
+                    <div class="tt-toggle-card__text">
+                      <strong>Training Required</strong>
+                      <small>Users must be trained before issuing or using the SOP.</small>
+                    </div>
+                    <div class="tt-toggle-switch">
+                      <input type="checkbox" formControlName="training_required" />
+                      <span class="tt-toggle-track"></span>
+                    </div>
+                  </div>
+                </label>
+
+                <div class="tt-toggle-card tt-toggle-card--input">
+                  <div class="tt-toggle-card__body">
+                    <div class="tt-toggle-card__text">
+                      <strong>Review Frequency</strong>
+                      <small>How often this SOP should be reviewed.</small>
+                    </div>
+                    <div class="tt-toggle-card__input-group">
+                      <input class="tt-control tt-control--inline" type="number" min="1" formControlName="review_frequency_months" placeholder="12" />
+                      <span class="tt-toggle-card__unit">months</span>
+                    </div>
+                  </div>
+                </div>
+
+                <label class="tt-toggle-card">
+                  <div class="tt-toggle-card__body">
+                    <div class="tt-toggle-card__text">
+                      <strong>Issue Log Required</strong>
+                      <small>Prints and issued copies are tracked for traceability.</small>
+                    </div>
+                    <div class="tt-toggle-switch">
+                      <input type="checkbox" formControlName="print_issue_log_required" />
+                      <span class="tt-toggle-track"></span>
+                    </div>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- L. Attachments -->
+          <div class="tt-form-section mb-3">L. Attachments</div>
+          <div class="tt-form-grid mb-4">
+            <div class="tt-field-block tt-col-4">
+              <label class="tt-label">Supporting File <span class="tt-muted-label">(Optional)</span></label>
+              <div class="tt-file-upload-row">
+                <input type="file" (change)="onFileChange($event)" hidden #fileInput />
+                <button type="button" class="tt-file-upload-btn" (click)="fileInput.click()" [disabled]="isLockedRecord">
+                  Choose File
+                </button>
+                <div class="tt-file-upload-info">
+                  <span class="tt-file-upload-name">{{ selectedFile ? selectedFile.name : 'No file chosen' }}</span>
+                  @if (selectedFile) {
+                    <small class="tt-file-upload-size">{{ (selectedFile.size / 1024 / 1024).toFixed(2) }} MB</small>
+                  }
+                </div>
+                @if (selectedFile && !isLockedRecord) {
+                  <button class="tt-icon-btn warn tt-file-upload-clear" type="button" (click)="clearFile(); $event.stopPropagation()" title="Remove file">
+                    <i class="fa fa-times"></i>
+                  </button>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tt-actions">
+        <a class="tt-btn tt-btn-secondary" routerLink="/qms/sops">Cancel</a>
+        <button class="tt-btn tt-btn-gradient" type="submit" [disabled]="loading || isLockedRecord">
+          {{ loading ? 'Saving...' : 'Save SOP' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<app-ai-panel context="sop" [open]="aiOpen" (apply)="applyAi($event)" (closePanel)="aiOpen=false" />
+
+<!-- E-Sign Popup -->
+<app-e-sign [signData]="signData" (closed)="onESignModalClosed($event)" *ngIf="signData"></app-e-sign>

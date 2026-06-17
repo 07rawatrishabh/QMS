@@ -1,0 +1,316 @@
+<div class="page-container">
+  <div class="tt-page-band">
+    <div class="tt-main-container">
+      <div class="tt-page-row">
+        <div class="col">
+          <h2 class="tt-page-title">SOP Detail</h2>
+        </div>
+        <a class="tt-btn tt-btn-gradient" routerLink="/qms/sops">
+          <i class="fa fa-arrow-left"></i>
+          <span>Back</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  @if (loading) {
+    <div class="tt-card"><div class="tt-card-body tt-loading">Loading...</div></div>
+  }
+
+  @if (!loading && sop) {
+    <div class="tt-card mb-4">
+      <div class="tt-card-body">
+        <!-- Header -->
+        <div class="tt-page-row" style="margin-bottom: 24px;">
+          <div class="col">
+            <div class="tt-header-meta mb-2">
+              <span class="tt-history-badge">{{ sop.sop_number }}</span>
+              <span class="tt-status-chip {{ getStatusClass(sop.status) }}">
+                {{ statusLabel(sop.status) }}
+              </span>
+              <span class="tt-history-meta ml-2">v{{ sop.version_number }}</span>
+            </div>
+            <h1 class="tt-page-title mb-2">{{ sop.title }}</h1>
+            <div class="tt-header-sub">
+              <span><i class="fa fa-building"></i> {{ sop.department_name }}</span>
+              @if (sop.effective_date) {
+                <span class="ml-3"><i class="fa fa-calendar-check"></i> Effective: {{ sop.effective_date | date:'dd MMM yyyy' }}</span>
+              }
+              @if (sop.review_date) {
+                <span class="ml-3"><i class="fa fa-sync-alt"></i> Review Due: {{ sop.review_date | date:'dd MMM yyyy' }}</span>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- A. Document Control -->
+        <div class="tt-form-grid">
+          <div class="tt-col-12">
+            <div class="tt-form-section">A. Document Control</div>
+          </div>
+          
+          <div class="tt-field-block detail-cell detail-cell-compact tt-col-3">
+            <label class="tt-label">SOP Number</label>
+            <div class="tt-detail-value">{{ sop.sop_number }}</div>
+          </div>
+          <div class="tt-field-block detail-cell detail-cell-compact tt-col-3">
+            <label class="tt-label">Version</label>
+            <div class="tt-detail-value">{{ sop.version_number }}</div>
+          </div>
+          <div class="tt-field-block detail-cell detail-cell-compact tt-col-3">
+            <label class="tt-label">Status</label>
+            <div class="tt-detail-value">{{ statusLabel(sop.status) }}</div>
+          </div>
+          <div class="tt-field-block detail-cell detail-cell-compact tt-col-3">
+            <label class="tt-label">Department</label>
+            <div class="tt-detail-value">{{ sop.department_name || '-' }}</div>
+          </div>
+          <div class="tt-field-block detail-cell detail-cell-compact tt-col-3">
+            <label class="tt-label">Effective Date</label>
+            <div class="tt-detail-value">{{ sop.effective_date ? (sop.effective_date | date:'dd MMM yyyy') : '-' }}</div>
+          </div>
+          <div class="tt-field-block detail-cell detail-cell-compact tt-col-3">
+            <label class="tt-label">Review Date</label>
+            <div class="tt-detail-value">{{ sop.review_date ? (sop.review_date | date:'dd MMM yyyy') : '-' }}</div>
+          </div>
+          <div class="tt-field-block detail-cell detail-cell-compact tt-col-3">
+            <label class="tt-label">Page Number</label>
+            <div class="tt-detail-value">{{ sop.page_number || '-' }}</div>
+          </div>
+          @if (sop.replaces_sop) {
+            <div class="tt-field-block detail-cell detail-cell-compact tt-col-3">
+              <label class="tt-label">Replaces SOP</label>
+              <div class="tt-detail-value">{{ sop.replaces_sop }}</div>
+            </div>
+          }
+
+          @if (sop.description) {
+            <div class="tt-field-block detail-cell detail-cell-story tt-col-6">
+              <label class="tt-label">Purpose</label>
+              <div class="tt-detail-value">{{ sop.description }}</div>
+            </div>
+            <div class="tt-field-block detail-cell detail-cell-story tt-col-6">
+              <label class="tt-label">Scope</label>
+              <div class="tt-detail-value">{{ sop.applicable_to || '-' }}</div>
+            </div>
+          }
+        </div>
+
+        <!-- B. Responsibility -->
+        <div class="tt-form-grid mt-3">
+          <div class="tt-col-12">
+            <div class="tt-form-section">B. Responsibility</div>
+          </div>
+          <div class="tt-field-block detail-cell detail-cell-compact tt-col-3">
+            <label class="tt-label">Prepared By</label>
+            <div class="tt-detail-value">{{ sop.prepared_by_name || '-' }}</div>
+          </div>
+          <div class="tt-field-block detail-cell detail-cell-compact tt-col-3">
+            <label class="tt-label">Reviewed By</label>
+            <div class="tt-detail-value">{{ sop.reviewed_by_name || '-' }}</div>
+          </div>
+          <div class="tt-field-block detail-cell detail-cell-compact tt-col-3">
+            <label class="tt-label">Approved By</label>
+            <div class="tt-detail-value">{{ sop.approved_by_name || '-' }}</div>
+          </div>
+          <div class="tt-field-block detail-cell detail-cell-compact tt-col-3">
+            <label class="tt-label">Department Head</label>
+            <div class="tt-detail-value">{{ sop.department_head_name || '-' }}</div>
+          </div>
+        </div>
+
+        <!-- C. Definitions -->
+        @if (sop.definitions) {
+          <div class="tt-form-grid mt-3">
+            <div class="tt-col-12">
+              <div class="tt-form-section">C. Definitions</div>
+            </div>
+            <div class="tt-field-block detail-cell detail-cell-story tt-col-12">
+              <label class="tt-label">Technical Terms and Abbreviations</label>
+              <div class="tt-detail-value tt-pre">{{ sop.definitions }}</div>
+            </div>
+          </div>
+        }
+
+        <!-- D. Procedure Steps -->
+        @if (procedureSteps.length) {
+          <div class="tt-form-grid mt-3">
+            <div class="tt-col-12">
+              <div class="tt-form-section">D. Procedure Steps</div>
+            </div>
+            <div class="tt-col-12"> <!-- Container width adjusted via SCSS max-width -->
+              <div class="tt-steps-container">
+                @for (step of procedureSteps; track step.step_number) {
+                  <div class="tt-step-card">
+                    <div class="tt-step-number-box">{{ step.step_number }}</div>
+                    <div class="tt-step-main">
+                      <div class="tt-step-header">
+                        <span class="tt-step-role"><i class="fa fa-user-shield"></i> {{ step.responsible_role }}</span>
+                        <span class="tt-step-output"><i class="fa fa-bullseye"></i> Expected Output: {{ step.expected_output }}</span>
+                      </div>
+                      <div class="tt-step-description">{{ step.step_description }}</div>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- E & F. Safety & Deviations -->
+        @if (sop.precautions || sop.deviation_handling) {
+          <div class="tt-form-grid mt-3">
+            <div class="tt-col-12">
+              <div class="tt-form-section">E & F. Safety & Deviations</div>
+            </div>
+            @if (sop.precautions) {
+              <div class="tt-field-block detail-cell detail-cell-story tt-col-6">
+                <label class="tt-label">Precautions / PPE / Safety Measures</label>
+                <div class="tt-detail-value tt-pre">{{ sop.precautions }}</div>
+              </div>
+            }
+            @if (sop.deviation_handling) {
+              <div class="tt-field-block detail-cell detail-cell-story tt-col-6">
+                <label class="tt-label">Deviation Handling</label>
+                <div class="tt-detail-value tt-pre">{{ sop.deviation_handling }}</div>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- G & H. Records & References -->
+        @if (sop.records_logs || sop.attachments_references) {
+          <div class="tt-form-grid mt-3">
+            <div class="tt-col-12">
+              <div class="tt-form-section">G & H. Records & References</div>
+            </div>
+            @if (sop.records_logs) {
+              <div class="tt-field-block detail-cell detail-cell-story tt-col-6">
+                <label class="tt-label">Records to Be Generated</label>
+                <div class="tt-detail-value tt-pre">{{ sop.records_logs }}</div>
+              </div>
+            }
+            @if (sop.attachments_references) {
+              <div class="tt-field-block detail-cell detail-cell-story tt-col-6">
+                <label class="tt-label">Attachments and Related References</label>
+                <div class="tt-detail-value tt-pre">{{ sop.attachments_references }}</div>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- I. Version History -->
+        @if (versionHistory.length) {
+          <div class="tt-form-grid mt-3">
+            <div class="tt-col-12">
+              <div class="tt-form-section">I. Change Control / Version History</div>
+            </div>
+            <div class="tt-col-12"> <!-- Container width adjusted via SCSS max-width -->
+              <table class="tt-version-table">
+                <thead>
+                  <tr>
+                    <th style="width: 80px;">Version</th>
+                    <th>Change Description</th>
+                    <th style="width: 120px;">Date</th>
+                    <th style="width: 180px;">Approved By</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (h of versionHistory; track h.version) {
+                    <tr>
+                      <td><span class="ver-badge">v{{ h.version }}</span></td>
+                      <td><span class="change-text">{{ h.change }}</span></td>
+                      <td><span class="date-text">{{ h.date | date:'dd MMM yyyy' }}</span></td>
+                      <td>
+                        <span class="user-text">
+                          <i class="fa fa-user-circle"></i> {{ formatUser(h.approved_by) }}
+                        </span>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        }
+
+        <!-- J. Department-Specific Data -->
+        <div class="tt-form-grid mt-3">
+          <div class="tt-col-12">
+            <div class="tt-form-section">J. Department-Specific Data - {{ sop.department_name }}</div>
+          </div>
+          @for (section of departmentSections; track section.title) {
+            <div class="tt-col-12">
+              <div class="tt-form-section tt-form-section--sub">{{ section.title }}</div>
+            </div>
+            @for (field of section.fields; track field.control) {
+              @if (sop[field.control]) {
+                <div class="tt-field-block detail-cell detail-cell-compact tt-col-3">
+                  <label class="tt-label">{{ field.label }}</label>
+                  <div class="tt-detail-value">
+                    @if (field.type === 'date') {
+                      {{ sop[field.control] | date:'dd MMM yyyy' }}
+                    } @else if (field.type === 'user') {
+                      {{ formatUser(sop[field.control]) }}
+                    } @else {
+                      {{ sop[field.control] }}
+                    }
+                  </div>
+                </div>
+              }
+            }
+          }
+        </div>
+
+        <!-- K. Control Settings -->
+        <div class="tt-form-grid mt-3">
+          <div class="tt-col-12">
+            <div class="tt-form-section">K. Control Settings</div>
+          </div>
+          <div class="tt-field-block detail-cell detail-cell-compact tt-col-4">
+            <label class="tt-label">Training Required</label>
+            <div class="tt-detail-value">
+              <span class="status-chip" [class.status-effective]="sop.training_required" [class.status-obsolete]="!sop.training_required">
+                {{ sop.training_required ? 'Yes' : 'No' }}
+              </span>
+            </div>
+          </div>
+          <div class="tt-field-block detail-cell detail-cell-compact tt-col-4">
+            <label class="tt-label">Review Frequency</label>
+            <div class="tt-detail-value">{{ sop.review_frequency_months || 12 }} months</div>
+          </div>
+          <div class="tt-field-block detail-cell detail-cell-compact tt-col-4">
+            <label class="tt-label">Issue Log Required</label>
+            <div class="tt-detail-value">
+              <span class="status-chip" [class.status-effective]="sop.issue_log_required" [class.status-obsolete]="!sop.issue_log_required">
+                {{ sop.issue_log_required ? 'Yes' : 'No' }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- L. Attachment -->
+        @if (sop.attachment_path) {
+          <div class="tt-form-grid mt-3">
+            <div class="tt-col-12">
+              <div class="tt-form-section">L. Attachment</div>
+            </div>
+            <div class="tt-col-12">
+              <div class="tt-attachment-row">
+                <div class="tt-attachment-info">
+                  <i class="fa fa-paperclip"></i>
+                  <span>{{ sop.attachment_name }}</span>
+                </div>
+                <a class="tt-btn tt-btn-secondary" [href]="sop.attachment_path" target="_blank">
+                  <i class="fa fa-download"></i> Download
+                </a>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>
+
+

@@ -1,0 +1,40 @@
+// Status chips
+.status-chip {
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-block;
+  
+  &.status-active {
+    background-color: #d4edda;
+    color: #155724;
+  }
+  
+  &.status-recalled {
+    background-color: #fff3cd;
+    color: #856404;
+  }
+  
+  &.status-obsolete {
+    background-color: #f8d7da;
+    color: #721c24;
+  }
+  
+  &.status-rejected {
+    background-color: #f8d7da;
+    color: #721c24;
+  }
+}
+
+.successBadge {
+  background-color: #c2ffcc;
+  color: #0a8a2a;
+  font-weight: 600;
+  border-radius: 20px;
+  padding: 6px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+}

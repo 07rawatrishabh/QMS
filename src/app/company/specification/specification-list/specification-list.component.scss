@@ -1,0 +1,146 @@
+.spec-type-badge {
+  // Variant colors for specification types, following status-chip pattern
+  &.type-rm, &.type-RM  { background: #eff6ff !important; color: #1e40af !important; border: 1px solid #bfdbfe !important; }
+  &.type-pm, &.type-PM  { background: #f5f3ff !important; color: #5b21b6 !important; border: 1px solid #ddd6fe !important; }
+  &.type-ip, &.type-IP  { background: #fff7ed !important; color: #9a3412 !important; border: 1px solid #fed7aa !important; }
+  &.type-fg, &.type-FG  { background: #f0fdf4 !important; color: #166534 !important; border: 1px solid #bbf7d0 !important; }
+}
+
+
+
+
+/* ── Obsolete Modal Overlay ── */
+.obsolete-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,.5);
+  z-index: 1040;
+  backdrop-filter: blur(2px);
+}
+
+/* ── Obsolete Modal Panel ── */
+.obsolete-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(.95);
+  width: min(480px, 94vw);
+  background: #fff;
+  border-radius: 16px;
+  z-index: 1050;
+  box-shadow: 0 24px 64px rgba(130, 38, 245, .15);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform .22s ease, opacity .22s ease;
+  overflow: hidden;
+}
+.obsolete-modal.obsolete-modal-open {
+  opacity: 1;
+  pointer-events: all;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* ── Header ── */
+.obsolete-modal-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 20px;
+  background: linear-gradient(45deg, #8226f5 0%, #e625ea 100%);
+}
+.obsolete-modal-icon {
+  width: 40px; height: 40px;
+  background: rgba(255,255,255,.2);
+  border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; flex-shrink: 0;
+}
+.obsolete-modal-icon i { font-size: 20px; }
+.obsolete-modal-title { font-size: 15px; font-weight: 700; color: #fff; }
+.obsolete-modal-sub   { font-size: 11px; color: rgba(255,255,255,.85); margin-top: 2px; }
+.obsolete-close-btn {
+  margin-left: auto;
+  background: rgba(255,255,255,.15);
+  border: none; border-radius: 8px;
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: #fff; flex-shrink: 0;
+  transition: background .15s;
+}
+.obsolete-close-btn:hover { background: rgba(255,255,255,.28); }
+.obsolete-close-btn i { font-size: 18px; }
+
+/* ── Body ── */
+.obsolete-modal-body { 
+  padding: 24px 20px; 
+}
+
+.obsolete-message {
+  font-size: 14px;
+  color: #374151;
+  line-height: 1.6;
+  margin: 0 0 16px 0;
+}
+
+.obsolete-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: #f3e8ff;
+  border: 1px solid #e9d5ff;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 12px;
+  color: #6b21a8;
+  line-height: 1.5;
+}
+.obsolete-info i { 
+  font-size: 18px; 
+  color: #8226f5;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* ── Footer ── */
+.obsolete-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 20px;
+  border-top: 1px solid #f3f4f6;
+  background: #fafafa;
+}
+.obsolete-btn-cancel {
+  background: #f3f4f6;
+  border: none; border-radius: 8px;
+  padding: 9px 20px;
+  font-size: 13px; font-weight: 600; color: #374151;
+  cursor: pointer;
+  transition: background .15s;
+}
+.obsolete-btn-cancel:hover { background: #e5e7eb; }
+.obsolete-btn-confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(45deg, #8226f5 0%, #e625ea 100%);
+  border: none; border-radius: 8px;
+  padding: 9px 20px;
+  font-size: 13px; font-weight: 700; color: #fff;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(130,38,245,.25);
+  transition: opacity .15s;
+}
+.obsolete-btn-confirm:hover { opacity: .9; }
+.obsolete-btn-confirm i { font-size: 16px; }
+.successBadge {
+  background-color: #c2ffcc;
+  color: #0a8a2a;
+  font-weight: 600;
+  border-radius: 20px;
+  padding: 6px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+}
