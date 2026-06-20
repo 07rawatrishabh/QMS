@@ -1,0 +1,39 @@
+<div class="page-container">
+    <div class="action-toolbar">
+      <a mat-icon-button routerLink="/qms/courses"><i class="material-icons">arrow_back</i></a>
+      <h2 style="margin:0">{{ isEdit ? 'Edit' : 'New' }} Course</h2>
+    </div>
+
+    <mat-card style="max-width:720px">
+      <mat-card-content>
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          <mat-form-field class="full-width" [ngClass]="{ 'error': isFieldInvalid('name') }"><mat-label>Name</mat-label><input matInput formControlName="name"></mat-form-field>
+          @if (isFieldInvalid('name')) {
+            <div class="tt-error-message">{{ getFieldLabel('name') }} is required</div>
+          }
+          <mat-form-field class="full-width"><mat-label>Curriculum</mat-label>
+            <mat-select formControlName="curriculum_id">
+              <mat-option [value]="null">-- None --</mat-option>
+              @for (item of curricula; track item.id) {
+                <mat-option [value]="item.id">{{ item.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field class="full-width"><mat-label>Duration (Hours)</mat-label><input matInput type="number" formControlName="duration_hours"></mat-form-field>
+          <mat-form-field class="full-width"><mat-label>Status</mat-label>
+            <mat-select formControlName="status">
+              @for (status of statuses; track status) {
+                <mat-option [value]="status">{{ status }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field class="full-width"><mat-label>Description</mat-label><textarea matInput formControlName="description" rows="4"></textarea></mat-form-field>
+          <div style="display:flex; gap:8px; justify-content:flex-end">
+            <a mat-button routerLink="/qms/courses">Cancel</a>
+            <button mat-raised-button color="primary" type="submit" [disabled]="loading">Save</button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  </div>
+

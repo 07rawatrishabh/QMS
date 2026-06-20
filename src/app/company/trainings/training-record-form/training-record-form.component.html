@@ -1,0 +1,181 @@
+<style>
+  /* Local overrides for extreme compactness */
+  :host ::ng-deep .tt-control,
+  :host ::ng-deep .tt-select {
+    height: 36px !important;
+    padding: 0.375rem 0.75rem !important;
+    font-size: 0.9rem !important;
+  }
+  :host ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-btn {
+    height: 36px !important;
+    padding: 0 0.75rem !important;
+    font-size: 0.9rem !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+  :host ::ng-deep .tt-label {
+    font-size: 13px !important;
+    margin-bottom: 2px !important;
+  }
+  :host ::ng-deep .tt-form-grid {
+    gap: 12px 18px !important;
+  }
+  /* Disabled state styling */
+  .field-disabled {
+    opacity: 0.6;
+    pointer-events: none;
+    background: #f0f0f0 !important;
+  }
+</style>
+
+<div class="page-container">
+  <div class="tt-page-band">
+    <div class="tt-main-container">
+      <div class="tt-page-row">
+        <div class="col">
+          <h2 class="tt-page-title">{{ isView ? 'View Training Record' : (isEdit ? 'Update Training Record' : 'Add Training Record') }}</h2>
+        </div>
+        <a class="tt-btn tt-btn-gradient" style="min-height: 40px;" routerLink="/qms/training-records">
+          <mat-icon>arrow_back</mat-icon>
+          <span>Back</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="tt-main-container mt-4">
+    <div class="tt-card">
+      <div class="tt-card-body" style="padding: 1.25rem;">
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          <div class="tt-form-grid">
+            
+            <!-- Row 1: Employee Info -->
+            <div class="tt-field-block tt-col-4">
+              <label class="tt-label">Employee Name <span class="tt-req">*</span></label>
+              <app-ng-multiselect-dropdown
+                [placeholder]="'-- Select Employee --'"
+                [settings]="userDropdownSettings"
+                [data]="users"
+                formControlName="employee"
+                (onSelect)="onUserSelect($event)"
+                class="singleselect tt-multiselect"
+              >
+              </app-ng-multiselect-dropdown>
+            </div>
+
+            <div class="tt-field-block tt-col-4">
+              <label class="tt-label">Department</label>
+              <input type="text" class="tt-control" formControlName="department_display" readonly placeholder="Auto-filled">
+            </div>
+
+            <div class="tt-field-block tt-col-4">
+              <label class="tt-label">Role</label>
+              <input type="text" class="tt-control" formControlName="designation_display" readonly placeholder="Auto-filled">
+            </div>
+
+            <!-- Row 2: Training Info -->
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Training Title <span class="tt-req">*</span></label>
+              <app-ng-multiselect-dropdown
+                [placeholder]="'-- Select Training --'"
+                [settings]="courseDropdownSettings"
+                [data]="trainings"
+                formControlName="training"
+                (onSelect)="onTrainingSelect($event)"
+                class="singleselect tt-multiselect"
+              >
+              </app-ng-multiselect-dropdown>
+            </div>
+
+            <div class="tt-field-block tt-col-2">
+              <label class="tt-label">Training ID</label>
+              <input type="text" class="tt-control" formControlName="training_id_display" readonly placeholder="Auto-filled">
+            </div>
+
+            <div class="tt-field-block tt-col-2">
+              <label class="tt-label">Type</label>
+              <app-ng-multiselect-dropdown
+                [placeholder]="'-- Select --'"
+                [settings]="dropdownSettings"
+                [data]="typeList"
+                formControlName="training_type"
+                class="singleselect tt-multiselect"
+              >
+              </app-ng-multiselect-dropdown>
+            </div>
+
+            <div class="tt-field-block tt-col-2">
+              <label class="tt-label">Trainer Name</label>
+              <input type="text" class="tt-control" formControlName="trainer_name" placeholder="Enter name">
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Status</label>
+              <app-ng-multiselect-dropdown
+                [placeholder]="'-- Select Status --'"
+                [settings]="dropdownSettings"
+                [data]="statusList"
+                formControlName="status"
+                class="singleselect tt-multiselect"
+              >
+              </app-ng-multiselect-dropdown>
+            </div>
+
+            <!-- Row 3: Dates & Completion (conditional) -->
+            <div class="tt-field-block tt-col-2">
+              <label class="tt-label">Date (From)</label>
+              <input type="date" class="tt-control" formControlName="date_from">
+            </div>
+
+            <div class="tt-field-block tt-col-2">
+              <label class="tt-label">Date (To)</label>
+              <input type="date" class="tt-control" formControlName="date_to">
+            </div>
+
+            <div class="tt-field-block tt-col-2" [class.field-disabled]="form.get('completion_date')?.disabled">
+              <label class="tt-label">Completion Date</label>
+              <input type="date" class="tt-control" formControlName="completion_date">
+            </div>
+
+            <div class="tt-field-block tt-col-2" [class.field-disabled]="form.get('score')?.disabled">
+              <label class="tt-label">Score</label>
+              <input type="number" class="tt-control" formControlName="score" placeholder="0-100">
+            </div>
+
+            <div class="tt-field-block tt-col-3" [class.field-disabled]="form.get('result')?.disabled">
+              <label class="tt-label">Pass / Fail</label>
+              <div class="d-flex align-items-center gap-3 mt-2">
+                <label class="d-flex align-items-center gap-1" style="font-size: 13px; cursor: pointer; white-space: nowrap;">
+                  <input type="radio" formControlName="result" value="Pass"> Pass
+                </label>
+                <label class="d-flex align-items-center gap-1" style="font-size: 13px; cursor: pointer; white-space: nowrap;">
+                  <input type="radio" formControlName="result" value="Fail"> Fail
+                </label>
+                <label class="d-flex align-items-center gap-1" style="font-size: 13px; cursor: pointer; white-space: nowrap;">
+                  <input type="radio" formControlName="result" value="N/A"> N/A
+                </label>
+              </div>
+            </div>
+
+            <div class="tt-col-12">
+              <div class="tt-actions mt-2">
+                <a class="tt-btn tt-btn-secondary" style="min-height: 40px;" routerLink="/qms/training-records">{{ isView ? 'Back' : 'Cancel' }}</a>
+                <button *ngIf="!isView" class="tt-btn tt-btn-gradient" style="min-height: 40px;" type="submit" [disabled]="loading">
+                  <mat-icon>{{ isEdit ? 'save' : 'done_all' }}</mat-icon>
+                  <span>{{ isEdit ? 'Update Record' : 'Create Record' }}</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-e-sign 
+  *ngIf="showESignModal" 
+  [signData]="signData" 
+  (closed)="onModalClosed($event)">
+</app-e-sign>

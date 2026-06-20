@@ -1,0 +1,141 @@
+<div class="page-container">
+  <div class="tt-page-band">
+    <div class="tt-main-container">
+      <div class="tt-page-row">
+        <div class="col">
+          <h2 class="tt-page-title">
+            {{ isView ? 'View Training' : (isEdit ? 'Update Training' : 'Add Training') }}
+          </h2>
+        </div>
+        <a class="tt-btn tt-btn-gradient" routerLink="/qms/trainings">
+          <i class="material-icons">arrow_back</i>
+          <span>Back</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="tt-card">
+    <div class="tt-card-body">
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="tt-form-grid">
+
+          <div class="tt-col-12">
+            <div class="tt-form-section">1. Training Details</div>
+          </div>
+
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Select Course <span class="tt-req">*</span></label>
+            <app-ng-multiselect-dropdown
+              formControlName="course_id"
+              [data]="courseList"
+              [settings]="singleDropdownSettings"
+              [placeholder]="'-- Select Course --'"
+              (onSelect)="onCourseSelect($event)"
+              class="singleselect tt-multiselect">
+            </app-ng-multiselect-dropdown>
+          </div>
+
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Training Name <span class="tt-req">*</span></label>
+            <input class="tt-control" formControlName="name" placeholder="Enter Training Name" />
+          </div>
+
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Training Type</label>
+            <app-ng-multiselect-dropdown
+              formControlName="training_type"
+              [data]="trainingTypeList"
+              [settings]="singleDropdownSettings"
+              [placeholder]="'-- Select Training Type --'"
+              class="singleselect tt-multiselect">
+            </app-ng-multiselect-dropdown>
+          </div>
+
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Training Date <span class="tt-req">*</span></label>
+            <input class="tt-control" type="date" formControlName="date" />
+          </div>
+
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Due Date <span class="tt-req">*</span></label>
+            <input class="tt-control" type="date" formControlName="due_date" />
+          </div>
+
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Duration (Hrs)</label>
+            <input class="tt-control" type="number" formControlName="duration_hours" />
+          </div>
+
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Policy Title</label>
+            <input class="tt-control" formControlName="policy_title" placeholder="Enter Policy Title" />
+          </div>
+
+          <div class="tt-col-12">
+            <div class="tt-form-section">2. Trainer Details</div>
+          </div>
+
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Trainer Name</label>
+            <input class="tt-control" formControlName="trainer_name" placeholder="Enter Trainer Name" />
+          </div>
+
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Designation</label>
+            <input class="tt-control" formControlName="trainer_designation" placeholder="Enter Designation" />
+          </div>
+
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Department</label>
+            <app-ng-multiselect-dropdown
+              formControlName="trainer_department"
+              [data]="departmentList"
+              [settings]="singleDropdownSettings"
+              [placeholder]="'-- Select Department --'"
+              class="singleselect tt-multiselect">
+            </app-ng-multiselect-dropdown>
+          </div>
+
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Email</label>
+            <input class="tt-control" type="email" formControlName="trainer_email" placeholder="Enter Email" />
+          </div>
+
+          <div class="tt-field-block tt-col-3">
+            <label class="tt-label">Assessment Required</label>
+            <div class="req-toggle-row" style="margin-top:4px">
+              <label class="req-toggle-pill" [class.active]="form.get('effectiveness_required')?.value">
+                <input type="checkbox" formControlName="effectiveness_required" hidden />
+                <span class="req-pill-icon material-icons">{{ form.get('effectiveness_required')?.value ? 'check_circle' : 'radio_button_unchecked' }}</span>
+                <span>Assessment Required</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="tt-field-block tt-col-12">
+            <label class="tt-label">Description</label>
+            <textarea class="tt-textarea" formControlName="description" placeholder="Enter Training Description" style="height: 60px;"></textarea>
+          </div>
+
+          <div class="tt-col-12">
+            <div class="tt-actions">
+              <a class="tt-btn tt-btn-secondary" routerLink="/qms/trainings">{{ isView ? 'Back' : 'Cancel' }}</a>
+              <button *ngIf="!isView" class="tt-btn tt-btn-gradient" type="submit" [disabled]="loading">
+                <mat-icon>{{ isEdit ? 'save' : 'done_all' }}</mat-icon>
+                <span>{{ isEdit ? 'Update Training' : 'Schedule Training' }}</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<app-e-sign 
+    *ngIf="showESignModal" 
+    [signData]="signData" 
+    (closed)="onModalClosed($event)">
+</app-e-sign>

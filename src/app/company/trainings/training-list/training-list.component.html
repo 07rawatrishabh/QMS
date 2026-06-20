@@ -1,0 +1,151 @@
+<div class="container-fluid bg-light-opac">
+  <div class="row">
+    <div class="container-fluid my-3 main-container">
+      <div class="row align-items-center">
+        <div class="col">
+          <h2 class="content-color-primary page-title">Trainings</h2>
+        </div>
+        <div class="col-auto">
+          <a *ngIf="auth.hasRole('Administrator','Manager','Author')" routerLink="/qms/trainings/new" class="btn btn-rounded pink-gradient text-uppercase pr-3">
+            <i class="material-icons">add</i>
+            <span class="text-hide-xs">New Training</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid mt-4 main-container">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card mb-4 fullscreen">
+        <div class="card-header pb-0">
+          <div class="col-md-12">
+            <div class="pull-left">
+              <input type="text" class="form-control" placeholder="Search" [(ngModel)]="search" (input)="onSearch()" maxlength="15" />
+            </div>
+            <div class="pull-left ml-2" style="width: 200px;">
+              <select class="form-control" [(ngModel)]="statusFilter" (change)="onSearch()">
+                <option value="">All Statuses</option>
+                <option value="Scheduled">Scheduled</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Partially Completed">Partially Completed</option>
+                <option value="Completed">Completed</option>
+                <option value="Effectiveness Pending">Effectiveness Pending</option>
+                <option value="Effective">Effective</option>
+                <option value="Not Effective">Not Effective</option>
+                <option value="Overdue">Overdue</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+            <div class="form-group pull-right">
+              <div class="row">
+                <span class="col-auto" style="line-height: 36px">Show</span>
+                <select class="form-control col-auto" style="width: auto;" [(ngModel)]="pageSize" (change)="onSearch()">
+                  <option [value]="10">10</option>
+                  <option [value]="25">25</option>
+                  <option [value]="50">50</option>
+                  <option [value]="100">100</option>
+                </select>
+                <span class="col-auto" style="line-height: 36px">Entries</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body pt-2">
+          <div class="table-responsive">
+            <table class="table table-striped align-middle table-hover">
+              <thead class="pink-gradient">
+                <tr>
+                  <th class="text-center" style="width: 70px;">Sr No.</th>
+                  <th style="width: 110px;">ID</th>
+                  <th>Name</th>
+                  <th style="width: 100px;">Type</th>
+                  <th style="width: 120px;">Date</th>
+                  <th style="width: 120px;">Due Date</th>
+                  <th>Trainer</th>
+                  <th style="width: 80px;" class="text-center">Trainees</th>
+                  <th style="width: 140px;" class="text-center">Status</th>
+                  <th style="width: 180px;" class="text-center">Actions</th>
+                   <th style="width: 140px;" class="text-center">E-Sign Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of items | paginate: { itemsPerPage: pageSize, currentPage: page, totalItems: total }; let i = index">
+                  <td class="text-center">{{ (page - 1) * pageSize + i + 1 }}</td>
+                  <td>{{ item.training_id }}</td>
+                  <td>{{ item.name }}</td>
+                  <td>{{ item.training_type || '—' }}</td>
+                  <td>{{ item.date | date:'dd MMM yyyy' }}</td>
+                  <td>{{ item.due_date | date:'dd MMM yyyy' || '—' }}</td>
+                  <td>{{ item.trainer_name || item.trainer_email || '—' }}</td>
+                  <td class="text-center">{{ item.record_count || 0 }}</td>
+                  <td class="text-center">
+                    <span class="status-chip {{ getStatusClass(item.status) }}">
+                      {{ item.status }}
+                    </span>
+                  </td>
+                  
+                  <td class="text-center">
+                    <div style="display: flex; justify-content: center; align-items: center; gap: 4px;">
+                      <ng-container *ngIf="isAssigned(item.id)">
+                        <ng-container *ngIf="getAssignment(item.id).completion_status === 'Assigned'">
+                          <button class="btn btn-sm btn-outline-primary py-0 px-2 mr-1" (click)="startTraining(item.id)" style="font-size: 11px; height: 24px;">Start</button>
+                        </ng-container>
+                        <ng-container *ngIf="getAssignment(item.id).completion_status === 'In Progress'">
+                          <button class="btn btn-sm btn-outline-success py-0 px-2 mr-1" (click)="finishTraining(item.id)" style="font-size: 11px; height: 24px;">Finish</button>
+                        </ng-container>
+                        <ng-container *ngIf="getAssignment(item.id).completion_status !== 'Assigned' && getAssignment(item.id).completion_status !== 'In Progress'">
+                          <span class="text-success mr-1" style="font-size: 11px;"><i class="fa fa-check"></i></span>
+                        </ng-container>
+                      </ng-container>
+                      
+                      <a class="text-primary mr-2" [routerLink]="['/qms/trainings', item.id]" [queryParams]="{ view: 'true' }" matTooltip="View Training">
+                        <i class="fa fa-eye"></i>
+                      </a>
+                     
+                      <a *ngIf="auth.hasRole('Administrator','Manager','Author')" class="text-primary mr-2" [routerLink]="['/qms/trainings', item.id]" matTooltip="Edit Training">
+                        <i class="fa fa-edit"></i>
+                      </a>
+                      <a *ngIf="auth.hasRole('Administrator')" class="text-danger" href="javascript:void(0);" (click)="del(item.id)" matTooltip="Delete">
+                        <i class="fa fa-trash"></i>
+                      </a>
+                    </div>
+                  </td>
+                   <td class="text-center">
+                    @if (item.esign_status === 2 && !item.pending_esign) {
+                      <span class="badge badge-pill p-2 successBadge">
+                        <i class="fa fa-check" aria-hidden="true"></i> Approved
+                      </span>
+                    } @else if (item.pending_esign) {
+                      <button class="btn btn-sm btn-success" (click)="openEsignModal(item)">
+                        <i class="fas fa-file-signature" style="font-size:12px"></i> E-Sign
+                      </button>
+                    }
+                  </td>
+                </tr>
+                <tr *ngIf="items.length === 0" class="nodata_found">
+                  <td colspan="11" class="text-center">No Record Found</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="col-sm-12">
+            <div class="text-right margin-common">
+              <pagination-controls (pageChange)="onPageEvent($event)"></pagination-controls>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-e-sign 
+  *ngIf="signData" 
+  [signData]="signData" 
+  (closed)="onModalClosed($event)">
+</app-e-sign>

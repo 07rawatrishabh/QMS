@@ -1,0 +1,124 @@
+<div class="container-fluid bg-light-opac">
+  <div class="row">
+    <div class="container-fluid my-3 main-container">
+      <div class="row align-items-center">
+        <div class="col">
+          <h2 class="content-color-primary page-title">Assessments</h2>
+        </div>
+        <div class="col-auto">
+          <a routerLink="/qms/assessments/new" class="btn btn-rounded pink-gradient text-uppercase pr-3">
+            <i class="material-icons">add</i>
+            <span class="text-hide-xs">New Assessment</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid mt-4 main-container">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card mb-4 fullscreen">
+        <div class="card-header pb-0">
+          <div class="col-md-12">
+            <div class="pull-left">
+              <input type="text" class="form-control" placeholder="Search" [(ngModel)]="search" (input)="onSearch()" maxlength="15" />
+            </div>
+            <div class="form-group pull-right">
+              <div class="row">
+                <span class="col-auto" style="line-height: 36px">Show</span>
+                <select class="form-control col-auto" style="width: auto;" [(ngModel)]="pageSize" (change)="onSearch()">
+                  <option [value]="10">10</option>
+                  <option [value]="25">25</option>
+                  <option [value]="50">50</option>
+                  <option [value]="100">100</option>
+                </select>
+                <span class="col-auto" style="line-height: 36px">Entries</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body pt-2">
+          <div class="table-responsive">
+            <table class="table table-striped align-middle table-hover">
+              <thead class="pink-gradient">
+                <tr>
+                  <th class="text-center" style="width: 70px;">Sr No.</th>
+                  <th>Assessment ID</th>
+                  <th>Employee Name</th>
+                  <th>Employee ID</th>
+                  <th>Department</th>
+                  <th>Training / Course</th>
+                  <th class="text-center">Marks</th>
+                  <th class="text-center">Result</th>
+                  <th class="text-center">Date</th>
+                  <th class="text-center" style="width: 150px;">Actions</th>
+                  <th style="width: 140px;" class="text-center">E-Sign Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of items | paginate: { itemsPerPage: pageSize, currentPage: page, totalItems: total }; let i = index">
+                  <td class="text-center">{{ (page - 1) * pageSize + i + 1 }}</td>
+                  <td>{{ item.assessment_id }}</td>
+                  <td>{{ item.employee_name }}</td>
+                  <td>{{ item.employee_code }}</td>
+                  <td>{{ item.department_name }}</td>
+                  <td>{{ item.training_title }}</td>
+                  <td class="text-center">{{ item.marks_obtained || 0 }}</td>
+                  <td class="text-center">
+                    <span *ngIf="item.result" class="status-chip {{ item.result?.toUpperCase() === 'PASS' ? 'status-approved' : 'status-rejected' }}">
+                      {{ item.result | titlecase }}
+                    </span>
+                    <span *ngIf="!item.result">—</span>
+                  </td>
+                  <td class="text-center">{{ item.assessment_date | date: 'dd-MMM-yyyy' }}</td>
+                 
+                  <td class="text-center">
+                    <a class="text-primary mr-2" [routerLink]="['/qms/assessments', item.id]" [queryParams]="{ view: 'true' }" matTooltip="View Assessment">
+                      <i class="fa fa-eye"></i>
+                    </a>
+                    <a class="text-primary mr-2" [routerLink]="['/qms/assessments', item.id]" matTooltip="Edit Assessment">
+                      <i class="fa fa-edit"></i>
+                    </a>
+                    <a class="text-danger" href="javascript:void(0);" (click)="deleteItem(item.id)" matTooltip="Delete">
+                      <i class="fa fa-trash"></i>
+                    </a>
+                  </td>
+                   <td class="text-center">
+                    <ng-container *ngIf="item.esign_status === 2 && !item.pending_esign">
+                      <span class="badge badge-pill p-2 successBadge">
+                        <i class="fa fa-check" aria-hidden="true"></i> Approved
+                      </span>
+                    </ng-container>
+                    <ng-container *ngIf="item.pending_esign">
+                      <button class="btn btn-sm btn-success" (click)="openEsignModal(item)">
+                        <i class="fas fa-file-signature" style="font-size:12px"></i> E-Sign
+                      </button>
+                    </ng-container>
+                  </td>
+                </tr>
+                <tr *ngIf="items.length === 0" class="nodata_found">
+                  <td colspan="11" class="text-center">No Record Found</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="col-sm-12">
+            <div class="text-right margin-common">
+              <pagination-controls (pageChange)="onPageEvent($event)"></pagination-controls>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-e-sign 
+  *ngIf="signData" 
+  [signData]="signData" 
+  (closed)="onModalClosed($event)">
+</app-e-sign>

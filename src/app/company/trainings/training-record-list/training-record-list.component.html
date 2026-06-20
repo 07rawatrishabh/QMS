@@ -1,0 +1,141 @@
+<div class="container-fluid bg-light-opac">
+  <div class="row">
+    <div class="container-fluid my-3 main-container">
+      <div class="row align-items-center">
+        <div class="col">
+          <h2 class="content-color-primary page-title">Training Records</h2>
+        </div>
+        <div class="col-auto">
+          <a routerLink="/qms/training-records/new" class="btn btn-rounded pink-gradient text-uppercase pr-3">
+            <i class="material-icons">add</i>
+            <span class="text-hide-xs">New Record</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid mt-4 main-container">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card mb-4 fullscreen">
+        <div class="card-header pb-0">
+          <div class="col-md-12">
+            <div class="pull-left">
+              <input type="text" class="form-control" placeholder="Search" [(ngModel)]="search" (input)="onSearch()" maxlength="15" />
+            </div>
+            <div class="pull-left ml-2" style="width: 200px;">
+              <select class="form-control" [(ngModel)]="statusFilter" (change)="onSearch()">
+                <option value="">All Statuses</option>
+                <option value="Assigned">Assigned</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </div>
+            <div class="form-group pull-right">
+              <div class="row">
+                <span class="col-auto" style="line-height: 36px">Show</span>
+                <select class="form-control col-auto" style="width: auto;" [(ngModel)]="pageSize" (change)="onSearch()">
+                  <option [value]="10">10</option>
+                  <option [value]="25">25</option>
+                  <option [value]="50">50</option>
+                  <option [value]="100">100</option>
+                </select>
+                <span class="col-auto" style="line-height: 36px">Entries</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body pt-2">
+          <div class="table-responsive">
+            <table class="table table-striped align-middle table-hover">
+              <thead class="pink-gradient">
+                <tr>
+                  <th class="text-center" style="width: 70px;">Sr No.</th>
+                  <th>Employee Name</th>
+                  <th>Employee ID</th>
+                  <th>Department</th>
+                  <th>Training Details</th>
+                  <th style="width: 110px;">Type</th>
+                  <th class="text-center" style="width: 140px;">Status</th>
+                  <th class="text-center" style="width: 90px;">Score</th>
+                  <th class="text-center" style="width: 90px;">Result</th>
+                  <th style="width: 130px;">Completion</th>
+                  <th class="text-center" style="width: 150px;">Actions</th>
+                  <th style="width: 140px;" class="text-center">E-Sign Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let record of items | paginate: { itemsPerPage: pageSize, currentPage: page, totalItems: total }; let i = index">
+                  <td class="text-center">{{ (page - 1) * pageSize + i + 1 }}</td>
+                  <td>{{ record.user_name }}</td>
+                  <td>{{ record.employee_code }}</td>
+                  <td>{{ record.department_name }}</td>
+                  <td>{{ record.course_name }}</td>
+                  <td>{{ record.training_type || '—' }}</td>
+                  <td class="text-center">
+                    <span class="status-chip {{ getStatusClass(record.status) }}">
+                      {{ record.status }}
+                    </span>
+                  </td>
+                  <td class="text-center">{{ record.score || '—' }}</td>
+                  <td class="text-center">
+                    <span *ngIf="record.result" class="status-chip {{ record.result?.toUpperCase() === 'PASS' ? 'status-approved' : 'status-rejected' }}">
+                      {{ record.result | titlecase }}
+                    </span>
+                    <span *ngIf="!record.result">—</span>
+                  </td>
+                  <td>{{ record.completion_date | date: 'dd-MMM-yyyy' }}</td>
+                 
+                  <td class="text-center">
+                    <a class="text-primary mr-2" [routerLink]="['/qms/training-records', record.id]" [queryParams]="{ view: 'true' }" matTooltip="View Record">
+                      <i class="fa fa-eye"></i>
+                    </a>
+                    <a class="text-primary mr-2" [routerLink]="['/qms/training-records', record.id]" matTooltip="Edit Record">
+                      <i class="fa fa-edit"></i>
+                    </a>
+                    <a class="text-primary mr-2" [routerLink]="['/qms/assessments/new']" [queryParams]="{ record_id: record.id }" matTooltip="Create Assessment">
+                      <i class="fa fa-check-square"></i>
+                    </a>
+                    <a class="text-danger" href="javascript:void(0);" (click)="deleteRecord(record.id)" matTooltip="Delete">
+                      <i class="fa fa-trash"></i>
+                    </a>
+                  </td>
+                   <td class="text-center">
+                    <ng-container *ngIf="record.esign_status === 2 && !record.pending_esign">
+                      <span class="badge badge-pill p-2 successBadge">
+                        <i class="fa fa-check" aria-hidden="true"></i> Approved
+                      </span>
+                    </ng-container>
+                    <ng-container *ngIf="record.pending_esign">
+                      <button class="btn btn-sm btn-success" (click)="openEsignModal(record)">
+                        <i class="fas fa-file-signature" style="font-size:12px"></i> E-Sign
+                      </button>
+                    </ng-container>
+                  </td>
+                </tr>
+                <tr *ngIf="items.length === 0 && !loading" class="nodata_found">
+                  <td colspan="12" class="text-center">No Record Found</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="col-sm-12">
+            <div class="text-right margin-common">
+              <pagination-controls (pageChange)="onPageEvent($event)"></pagination-controls>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-e-sign 
+  *ngIf="signData" 
+  [signData]="signData" 
+  (closed)="onModalClosed($event)">
+</app-e-sign>

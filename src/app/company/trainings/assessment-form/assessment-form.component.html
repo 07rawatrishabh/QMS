@@ -1,0 +1,285 @@
+<style>
+  /* Local overrides for perfect height consistency */
+  :host ::ng-deep .tt-control,
+  :host ::ng-deep .tt-select {
+    height: 36px !important;
+    padding: 0.375rem 0.75rem !important;
+    font-size: 0.9rem !important;
+    box-sizing: border-box !important;
+  }
+  :host ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-btn {
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 0.75rem !important;
+    font-size: 0.9rem !important;
+    display: flex !important;
+    align-items: center !important;
+    box-sizing: border-box !important;
+  }
+  :host ::ng-deep .tt-label {
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    margin-bottom: 3px !important;
+    color: #374151 !important;
+  }
+  :host ::ng-deep .tt-form-grid {
+    gap: 12px 18px !important;
+  }
+  .form-card-body { padding: 1.5rem; }
+  .tt-textarea { min-height: 60px !important; height: auto !important; }
+  /* Ensure radio/checkbox labels are aligned */
+  .radio-group label {
+    font-size: 14px;
+    margin-bottom: 0;
+    cursor: pointer;
+  }
+</style>
+
+<div class="page-container">
+  <div class="tt-page-band">
+    <div class="tt-main-container">
+      <div class="tt-page-row">
+        <div class="col">
+          <h2 class="tt-page-title">{{ isView ? 'View' : (isEdit ? 'Update' : 'New') }} Training Assessment</h2>
+        </div>
+        <a class="tt-btn tt-btn-gradient" style="min-height: 40px;" routerLink="/qms/assessments">
+          <mat-icon>arrow_back</mat-icon>
+          <span>Back</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="tt-main-container mt-4">
+    <div class="tt-card">
+      <div class="form-card-body">
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          <div class="tt-form-grid">
+
+            <!-- 1. Basic Information -->
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Employee Name <span class="tt-req">*</span></label>
+              <app-ng-multiselect-dropdown
+                [placeholder]="'-- Select Employee --'"
+                [settings]="userDropdownSettings"
+                [data]="users"
+                formControlName="employee"
+                class="singleselect tt-multiselect"
+              >
+              </app-ng-multiselect-dropdown>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Department</label>
+              <input type="text" class="tt-control" formControlName="department_display" readonly placeholder="Auto-filled">
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Training Record <span class="tt-req">*</span></label>
+              <app-ng-multiselect-dropdown
+                [placeholder]="'-- Select Training Record --'"
+                [settings]="courseDropdownSettings"
+                [data]="trainingRecords"
+                formControlName="training"
+                class="singleselect tt-multiselect"
+              >
+              </app-ng-multiselect-dropdown>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Training ID</label>
+              <input type="text" class="tt-control" formControlName="training_id_display" readonly placeholder="Auto-filled">
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Assessment Type <span class="tt-req">*</span></label>
+              <app-ng-multiselect-dropdown
+                [placeholder]="'-- Select --'"
+                [settings]="dropdownSettings"
+                [data]="assessmentTypes"
+                formControlName="assessment_type"
+                class="singleselect tt-multiselect"
+              >
+              </app-ng-multiselect-dropdown>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Assessment Date <span class="tt-req">*</span></label>
+              <input type="date" class="tt-control" formControlName="assessment_date">
+            </div>
+
+            <div class="tt-field-block tt-col-2">
+              <label class="tt-label">Duration (m)</label>
+              <input type="number" class="tt-control" formControlName="duration_mins">
+            </div>
+
+            <div class="tt-field-block tt-col-2">
+              <label class="tt-label">Total Marks</label>
+              <input type="number" class="tt-control" formControlName="total_marks">
+            </div>
+
+            <div class="tt-field-block tt-col-2">
+              <label class="tt-label">Passing Marks</label>
+              <input type="number" class="tt-control" formControlName="passing_marks">
+            </div>
+
+            <!-- 2. Performance & Status -->
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Marks Obtained <span class="tt-req">*</span></label>
+              <input type="number" class="tt-control" formControlName="marks_obtained">
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Result</label>
+              <input type="text" class="tt-control"
+                [class.text-success]="form.get('result_display')?.value === 'PASS'"
+                [class.text-danger]="form.get('result_display')?.value === 'FAIL'"
+                formControlName="result_display" readonly placeholder="Auto-calculated">
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Attempt No.</label>
+              <input type="number" class="tt-control" formControlName="attempt_no">
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Workflow Status</label>
+              <app-ng-multiselect-dropdown
+                [placeholder]="'-- Select Status --'"
+                [settings]="dropdownSettings"
+                [data]="workflowStatus"
+                formControlName="status"
+                class="singleselect tt-multiselect"
+              >
+              </app-ng-multiselect-dropdown>
+            </div>
+
+            <!-- 3. Evaluation Method -->
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Evaluation Method</label>
+              <app-ng-multiselect-dropdown
+                [placeholder]="'-- Select --'"
+                [settings]="dropdownSettings"
+                [data]="evaluationMethods"
+                formControlName="evaluation_method"
+                class="singleselect tt-multiselect"
+              >
+              </app-ng-multiselect-dropdown>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Assessor Name <span class="tt-req">*</span></label>
+              <app-ng-multiselect-dropdown
+                [placeholder]="'-- Select --'"
+                [settings]="userDropdownSettings"
+                [data]="users"
+                formControlName="assessor"
+                class="singleselect tt-multiselect"
+              >
+              </app-ng-multiselect-dropdown>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Assessor Designation</label>
+              <input type="text" class="tt-control" formControlName="assessor_designation_display" readonly placeholder="Auto-filled">
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Location</label>
+              <input type="text" class="tt-control" formControlName="location">
+            </div>
+
+            <div class="tt-field-block tt-col-12">
+              <label class="tt-label">Remarks</label>
+              <textarea class="tt-textarea" formControlName="remarks"></textarea>
+            </div>
+
+            <!-- 4. Effectiveness Check -->
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Training Effective? <span class="tt-req">*</span></label>
+              <div class="d-flex align-items-center gap-3 mt-2 radio-group">
+                <label class="d-flex align-items-center gap-1">
+                  <input type="radio" formControlName="is_effective" value="Yes"> Yes
+                </label>
+                <label class="d-flex align-items-center gap-1">
+                  <input type="radio" formControlName="is_effective" value="No"> No
+                </label>
+              </div>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Re-training Required?</label>
+              <div class="mt-2">
+                <input type="checkbox" formControlName="retraining_required">
+              </div>
+            </div>
+
+            <div class="tt-field-block tt-col-3" *ngIf="form.get('retraining_required')?.value">
+              <label class="tt-label">Next Training Date</label>
+              <input type="date" class="tt-control" formControlName="next_training_date">
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Deviation Found?</label>
+              <div class="d-flex align-items-center gap-3 mt-2 radio-group">
+                <label class="d-flex align-items-center gap-1">
+                  <input type="radio" formControlName="deviation_found" value="Yes"> Yes
+                </label>
+                <label class="d-flex align-items-center gap-1">
+                  <input type="radio" formControlName="deviation_found" value="No"> No
+                </label>
+              </div>
+            </div>
+
+            <div class="tt-field-block tt-col-3" *ngIf="form.get('deviation_found')?.value === 'Yes'">
+              <label class="tt-label">Deviation ID</label>
+              <input type="text" class="tt-control" formControlName="deviation_id" placeholder="e.g. DEV/2026/001">
+            </div>
+
+            <div class="tt-field-block tt-col-12" *ngIf="form.get('result_display')?.value === 'FAIL'">
+              <label class="tt-label">Reason for Failure</label>
+              <textarea class="tt-textarea" formControlName="failure_reason" placeholder="Explain why the trainee failed"></textarea>
+            </div>
+
+            <!-- 5. Attachments -->
+            <div class="tt-col-4">
+              <label class="tt-label">Answer Sheet</label>
+              <input type="file" class="tt-control" style="padding: 6px;">
+            </div>
+            <div class="tt-col-4">
+              <label class="tt-label">Certificate</label>
+              <input type="file" class="tt-control" style="padding: 6px;">
+            </div>
+            <div class="tt-col-4">
+              <label class="tt-label">Supporting Docs</label>
+              <input type="file" class="tt-control" style="padding: 6px;">
+            </div>
+
+            <!-- 6. Approval Metadata -->
+            <div class="tt-field-block tt-col-2">
+              <label class="tt-label">Approval Date</label>
+              <input type="date" class="tt-control" formControlName="approval_date">
+            </div>
+
+            <div class="tt-col-12">
+              <div class="tt-actions mt-4">
+                <button type="button" class="tt-btn tt-btn-secondary" style="min-height: 42px;" routerLink="/qms/assessments">{{ isView ? 'Back' : 'Cancel' }}</button>
+                <button *ngIf="!isView" type="submit" class="tt-btn tt-btn-gradient" style="min-height: 42px;" [disabled]="loading">
+                  <mat-icon>{{ isEdit ? 'save' : 'done_all' }}</mat-icon>
+                  <span>{{ isEdit ? 'Update Assessment' : 'Submit Assessment' }}</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-e-sign 
+  *ngIf="showESignModal" 
+  [signData]="signData" 
+  (closed)="onModalClosed($event)">
+</app-e-sign>
