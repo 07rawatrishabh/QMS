@@ -1,0 +1,86 @@
+<div class="page-container">
+    <div class="tt-page-band">
+      <div class="tt-main-container">
+        <div class="tt-page-row">
+          <div class="col">
+            <h2 class="tt-page-title">{{ isEdit ? 'Update Department' : 'Add Department' }}</h2>
+          </div>
+          <a class="tt-btn tt-btn-gradient" routerLink="/qms/departments">
+            <i class="material-icons">arrow_back</i>
+            <span>Back</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="tt-card">
+      <div class="tt-card-body">
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          <div class="tt-form-grid">
+            <div class="tt-col-12">
+              <div class="tt-form-section">1. Department Information</div>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Location</label>
+              <select class="tt-select" formControlName="location_id">
+                <option [ngValue]="null">-- None --</option>
+                @for (location of locations; track location.id) {
+                  <option [ngValue]="location.id">{{ location.name || location.unique_name }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="tt-field-block tt-col-3" [ngClass]="{ 'tt-field-invalid': isFieldInvalid('name') }">
+              <label class="tt-label">Department Name <span class="tt-req">*</span></label>
+              <input class="tt-control" formControlName="name" placeholder="Enter Department Name" />
+              @if (isFieldInvalid('name')) {
+                <div class="tt-error-message">{{ getFieldLabel('name') }} is required</div>
+              }
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Department Type</label>
+              <input class="tt-control" formControlName="department_type" placeholder="Enter Department Type" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Cost Center</label>
+              <input class="tt-control" formControlName="cost_center" placeholder="Enter Cost Center" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Head</label>
+              <input class="tt-control" formControlName="head" placeholder="Enter Department Head" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Contact Email</label>
+              <input class="tt-control" formControlName="contact_email" placeholder="Enter Contact Email" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Status</label>
+              <select class="tt-select" formControlName="status">
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+            </div>
+
+            <div class="tt-field-block tt-col-12">
+              <label class="tt-label">Description</label>
+              <textarea class="tt-textarea" formControlName="description" placeholder="Enter Description"></textarea>
+            </div>
+
+            <div class="tt-col-12">
+              <div class="tt-actions">
+                <a class="tt-btn tt-btn-secondary" routerLink="/qms/departments">Cancel</a>
+                <button class="tt-btn tt-btn-gradient" type="submit" [disabled]="loading">Save</button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+

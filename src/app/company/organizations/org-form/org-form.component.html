@@ -1,0 +1,73 @@
+<div class="page-container">
+    <div class="tt-page-band">
+      <div class="tt-main-container">
+        <div class="tt-page-row">
+          <div class="col">
+            <h2 class="tt-page-title">{{ isEdit ? 'Update Organization' : 'Add Organization' }}</h2>
+          </div>
+          <a class="tt-btn tt-btn-gradient" routerLink="/qms/organizations">
+            <i class="material-icons">arrow_back</i>
+            <span>Back</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="tt-card">
+      <div class="tt-card-body">
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          <div class="tt-form-grid">
+            <div class="tt-col-12">
+              <div class="tt-form-section">1. Organization Information</div>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Organization Name <span class="tt-req">*</span></label>
+              <input class="tt-control" formControlName="name" placeholder="Enter Organization Name" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Legal Entity Name</label>
+              <input class="tt-control" formControlName="legal_entity_name" placeholder="Enter Legal Entity Name" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Company Code</label>
+              <input class="tt-control" formControlName="company_code" placeholder="Enter Company Code" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Country</label>
+              <input class="tt-control" formControlName="country" placeholder="Enter Country" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Regulatory License No.</label>
+              <input class="tt-control" formControlName="regulatory_license_no" placeholder="Enter License Number" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Status</label>
+              <select class="tt-select" formControlName="status">
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+            </div>
+
+            <div class="tt-field-block tt-col-12">
+              <label class="tt-label">Description</label>
+              <textarea class="tt-textarea" formControlName="description" placeholder="Enter Description"></textarea>
+            </div>
+
+            <div class="tt-col-12">
+              <div class="tt-actions">
+                <a class="tt-btn tt-btn-secondary" routerLink="/qms/organizations">Cancel</a>
+                <button class="tt-btn tt-btn-gradient" type="submit" [disabled]="loading">Save</button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+

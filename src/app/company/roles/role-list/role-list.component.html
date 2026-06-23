@@ -1,0 +1,91 @@
+<div class="page-container">
+    <div class="tt-page-band">
+      <div class="tt-main-container">
+        <div class="tt-page-row">
+          <div class="col">
+            <h2 class="tt-page-title">Roles</h2>
+          </div>
+          
+            <a class="tt-btn tt-btn-gradient" routerLink="/qms/roles/new">
+              <i class="material-icons">add</i>
+              <span>Add Role</span>
+            </a>
+          
+        </div>
+      </div>
+    </div>
+
+    <div class="tt-card">
+      <div class="tt-card-header">
+        <div class="tt-filter-row">
+          <div class="tt-field-block search">
+            <label class="tt-label">Search</label>
+            <input class="tt-control" [(ngModel)]="search" (ngModelChange)="onSearch()" placeholder="Search Role" />
+          </div>
+
+          <div class="tt-filter-spacer"></div>
+
+          <div class="tt-show-entries">
+            <span>Show</span>
+            <select class="tt-select" [(ngModel)]="pageSize" (ngModelChange)="pageIndex = 0; load()">
+              <option [ngValue]="10">10</option>
+              <option [ngValue]="50">50</option>
+              <option [ngValue]="100">100</option>
+            </select>
+            <span>Entries</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tt-card-body">
+        <div class="tt-table-wrap">
+          <table class="tt-table">
+            <thead>
+              <tr>
+                <th>Sr No.</th>
+                <th>Name</th>
+                <th>Role Code</th>
+                <th>Scope</th>
+                <th>Approval Level</th>
+                <th>E-Sign</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of items; track item.id; let i = $index) {
+                <tr>
+                  <td>{{ (pageIndex * pageSize) + i + 1 }}</td>
+                  <td>{{ item.name }}</td>
+                  <td>{{ item.role_code || '-' }}</td>
+                  <td>{{ item.scope_type || '-' }}</td>
+                  <td>{{ item.approval_level || '-' }}</td>
+                  <td>{{ item.requires_esign ? 'Yes' : 'No' }}</td>
+                  <td>
+                    <div class="tt-icon-actions">
+                      
+                        <a class="tt-icon-btn" [routerLink]="['/qms/roles', item.id]" title="Edit">
+                          <i class="fa fa-edit"></i>
+                        </a>
+                      
+                    </div>
+                  </td>
+                </tr>
+              }
+              @if (!items.length) {
+                <tr>
+                  <td colspan="7" class="tt-empty">No Record Found</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <app-pagination
+      [length]="total"
+      [pageSize]="pageSize"
+      [page]="pageIndex + 1"
+      (pageChange)="onPage($event)" />
+  </div>
+

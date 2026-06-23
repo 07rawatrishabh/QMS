@@ -1,0 +1,81 @@
+<div class="page-container">
+    <div class="tt-page-band">
+      <div class="tt-main-container">
+        <div class="tt-page-row">
+          <div class="col">
+            <h2 class="tt-page-title">{{ isEdit ? 'Update Role' : 'Add Role' }}</h2>
+          </div>
+          <a class="tt-btn tt-btn-gradient" routerLink="/qms/roles">
+            <i class="material-icons">arrow_back</i>
+            <span>Back</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="tt-card">
+      <div class="tt-card-body">
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          <div class="tt-form-grid">
+            <div class="tt-col-12">
+              <div class="tt-form-section">1. Role Definition</div>
+            </div>
+
+            <div class="tt-field-block tt-col-3" [ngClass]="{ 'tt-field-invalid': isFieldInvalid('name') }">
+              <label class="tt-label">Role Name <span class="tt-req">*</span></label>
+              <input class="tt-control" formControlName="name" placeholder="Enter Role Name" />
+              @if (isFieldInvalid('name')) {
+                <div class="tt-error-message">{{ getFieldLabel('name') }} is required</div>
+              }
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Role Code</label>
+              <input class="tt-control" formControlName="role_code" placeholder="Enter Role Code" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Scope Type</label>
+              <select class="tt-select" formControlName="scope_type">
+                <option value="Global">Global</option>
+                <option value="Plant">Plant</option>
+                <option value="Department">Department</option>
+                <option value="Module">Module</option>
+              </select>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Approval Level</label>
+              <select class="tt-select" formControlName="approval_level">
+                <option value="None">None</option>
+                <option value="Reviewer">Reviewer</option>
+                <option value="Approver">Approver</option>
+                <option value="Final Release">Final Release</option>
+              </select>
+            </div>
+
+            <div class="tt-field-block tt-col-12">
+              <label class="tt-label">Description</label>
+              <textarea class="tt-textarea" formControlName="description" placeholder="Enter Description"></textarea>
+            </div>
+
+            <div class="tt-field-block tt-col-6">
+              <label class="tt-label">E-Sign Requirement</label>
+              <label style="display:flex; align-items:center; gap:10px; min-height:46px;">
+                <input type="checkbox" formControlName="requires_esign" />
+                <span>Requires e-sign for critical actions</span>
+              </label>
+            </div>
+
+            <div class="tt-col-12">
+              <div class="tt-actions">
+                <a class="tt-btn tt-btn-secondary" routerLink="/qms/roles">Cancel</a>
+                <button class="tt-btn tt-btn-gradient" type="submit" [disabled]="loading">Save</button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+

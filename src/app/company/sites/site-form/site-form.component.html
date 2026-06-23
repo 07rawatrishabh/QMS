@@ -1,0 +1,91 @@
+<div class="page-container">
+    <div class="tt-page-band">
+      <div class="tt-main-container">
+        <div class="tt-page-row">
+          <div class="col">
+            <h2 class="tt-page-title">{{ isEdit ? 'Update Site' : 'Add Site' }}</h2>
+          </div>
+          <a class="tt-btn tt-btn-gradient" routerLink="/qms/sites">
+            <i class="material-icons">arrow_back</i>
+            <span>Back</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="tt-card">
+      <div class="tt-card-body">
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          <div class="tt-form-grid">
+            <div class="tt-col-12">
+              <div class="tt-form-section">1. Site Information</div>
+            </div>
+
+            <div class="tt-field-block tt-col-3" [ngClass]="{ 'tt-field-invalid': isFieldInvalid('name') }">
+              <label class="tt-label">Site Name <span class="tt-req">*</span></label>
+              <input class="tt-control" formControlName="name" placeholder="Enter Site Name" />
+              @if (isFieldInvalid('name')) {
+                <div class="tt-error-message">{{ getFieldLabel('name') }} is required</div>
+              }
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Site Type</label>
+              <input class="tt-control" formControlName="site_type" placeholder="Enter Site Type" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">City</label>
+              <input class="tt-control" formControlName="city" placeholder="Enter City" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">State</label>
+              <input class="tt-control" formControlName="state" placeholder="Enter State" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Postal Code</label>
+              <input class="tt-control" formControlName="postal_code" placeholder="Enter Postal Code" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Country</label>
+              <input class="tt-control" formControlName="country" placeholder="Enter Country" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">GMP License No.</label>
+              <input class="tt-control" formControlName="gmp_license_no" placeholder="Enter GMP License" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Manufacturing Calendar</label>
+              <input class="tt-control" formControlName="manufacturing_calendar" placeholder="Enter Calendar" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Status</label>
+              <select class="tt-select" formControlName="status">
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+            </div>
+
+            <div class="tt-field-block tt-col-12">
+              <label class="tt-label">Address</label>
+              <textarea class="tt-textarea" formControlName="address" placeholder="Enter Address"></textarea>
+            </div>
+
+            <div class="tt-col-12">
+              <div class="tt-actions">
+                <a class="tt-btn tt-btn-secondary" routerLink="/qms/sites">Cancel</a>
+                <button class="tt-btn tt-btn-gradient" type="submit" [disabled]="loading">Save</button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+

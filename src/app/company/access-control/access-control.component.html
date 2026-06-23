@@ -1,0 +1,103 @@
+<div class="page-container">
+  <div class="page-header">
+    <h2>Access Privileges</h2>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="filter-bar">
+    <mat-form-field appearance="outline" class="filter-field">
+      <mat-label>Select Feature</mat-label>
+      <mat-select [(ngModel)]="filterFeature">
+        <mat-option value="">-- Select Feature --</mat-option>
+        @for (f of ALL_FEATURES; track f.key) {
+          <mat-option [value]="f.key">{{ f.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filter-field">
+      <mat-label>Select Department</mat-label>
+      <mat-select [(ngModel)]="filterDeptId">
+        <mat-option [value]="null">-- Select Department --</mat-option>
+        @for (d of departments; track d.id) {
+          <mat-option [value]="d.id">{{ d.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <button mat-raised-button color="primary" (click)="applyFilter()">Filter</button>
+    <button mat-stroked-button (click)="reset()">Reset</button>
+    <span class="flex-spacer"></span>
+    <button mat-raised-button class="save-btn" (click)="save()">SAVE</button>
+  </div>
+
+  @if (loading) {
+    <div class="loading-center">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+  } @else {
+    <div class="table-wrapper">
+      <table class="access-table">
+        <thead>
+          <!-- Row 1: Feature col + Department groups -->
+          <tr>
+            <th rowspan="3" class="feature-col-header">Feature</th>
+            @for (group of displayedGroups; track group.dept.id) {
+              <th [attr.colspan]="group.roles.length * 3" class="dept-header">
+                {{ group.dept.name }}
+              </th>
+            }
+          </tr>
+          <!-- Row 2: Role names -->
+          <tr>
+            @for (group of displayedGroups; track group.dept.id) {
+              @for (role of group.roles; track role.id) {
+                <th colspan="3" class="role-header">{{ role.name }}</th>
+              }
+            }
+          </tr>
+          <!-- Row 3: V, C, A labels -->
+          <tr>
+            @for (group of displayedGroups; track group.dept.id) {
+              @for (role of group.roles; track role.id) {
+                <th class="vca-header">V</th>
+                <th class="vca-header">C</th>
+                <th class="vca-header">A</th>
+              }
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of paginatedRows; track row.feature.key) {
+            <tr>
+              <td class="feature-name">{{ row.feature.label }}</td>
+              @for (cell of row.cells; track $index) {
+                <td class="perm-cell">
+                  <input type="checkbox" class="perm-check" [(ngModel)]="cell.perm.view">
+                </td>
+                <td class="perm-cell">
+                  <input type="checkbox" class="perm-check" [(ngModel)]="cell.perm.create">
+                </td>
+                <td class="perm-cell">
+                  <input type="checkbox" class="perm-check" [(ngModel)]="cell.perm.approve">
+                </td>
+              }
+            </tr>
+          }
+          @empty {
+            <tr>
+              <td [attr.colspan]="totalCols + 1" class="empty-row">No features match the current filter.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-pagination
+      [length]="rows.length"
+      [pageSize]="pageSize"
+      [page]="page"
+      (pageChange)="onPage($event)" />
+  }
+</div>
+

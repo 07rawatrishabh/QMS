@@ -1,0 +1,293 @@
+<div class="page-container">
+    <div class="tt-page-band">
+      <div class="tt-main-container">
+        <div class="tt-page-row">
+          <div class="col">
+            <h2 class="tt-page-title">{{ isEdit ? 'Update User' : 'Add User' }}</h2>
+          </div>
+          <a class="tt-btn tt-btn-gradient" routerLink="/qms/users">
+            <i class="material-icons">arrow_back</i>
+            <span>Back</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="tt-card">
+      <div class="tt-card-body">
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          <div class="tt-form-grid">
+            <div class="tt-col-12">
+              <div class="tt-form-section">1. Account Information</div>
+            </div>
+
+            <div class="tt-field-block tt-col-3" [ngClass]="{ 'tt-field-invalid': isFieldInvalid('email') }">
+              <label class="tt-label">Email <span class="tt-req">*</span></label>
+              <input class="tt-control" formControlName="email" placeholder="Enter Email" />
+              @if (isFieldInvalid('email')) {
+                <div class="tt-error-message">{{ getFieldLabel('email') }} is required</div>
+              }
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Username</label>
+              <input class="tt-control" formControlName="username" placeholder="Enter Username" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Employee Code</label>
+              <input class="tt-control" formControlName="employee_code" placeholder="Enter Employee Code" />
+            </div>
+
+            <div class="tt-field-block tt-col-3" [ngClass]="{ 'tt-field-invalid': isFieldInvalid('first_name') }">
+              <label class="tt-label">First Name <span class="tt-req">*</span></label>
+              <input class="tt-control" formControlName="first_name" placeholder="Enter First Name" />
+              @if (isFieldInvalid('first_name')) {
+                <div class="tt-error-message">{{ getFieldLabel('first_name') }} is required</div>
+              }
+            </div>
+
+            <div class="tt-field-block tt-col-3" [ngClass]="{ 'tt-field-invalid': isFieldInvalid('last_name') }">
+              <label class="tt-label">Last Name <span class="tt-req">*</span></label>
+              <input class="tt-control" formControlName="last_name" placeholder="Enter Last Name" />
+              @if (isFieldInvalid('last_name')) {
+                <div class="tt-error-message">{{ getFieldLabel('last_name') }} is required</div>
+              }
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Job Title</label>
+              <input class="tt-control" formControlName="job_title" placeholder="Enter Job Title" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Phone</label>
+              <input class="tt-control" formControlName="phone" placeholder="Enter Phone" />
+            </div>
+
+            <div class="tt-col-12">
+              <div class="tt-form-divider"></div>
+              <div class="tt-form-section">2. Assignment & Access</div>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Location</label>
+              <select class="tt-select" formControlName="location_id">
+                <option [ngValue]="null">-- None --</option>
+                @for (location of locations; track location.id) {
+                  <option [ngValue]="location.id">{{ location.name || location.unique_name }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Department</label>
+              <select class="tt-select" formControlName="department_id">
+                <option [ngValue]="null">-- None --</option>
+                @for (department of departments; track department.id) {
+                  <option [ngValue]="department.id">{{ department.name }}</option>
+                }
+              </select>
+            </div>
+
+            @if (!isEdit) {
+              <div class="tt-field-block tt-col-3" [ngClass]="{ 'tt-field-invalid': isFieldInvalid('password') }">
+                <label class="tt-label">Password <span class="tt-req">*</span></label>
+                <input class="tt-control" type="password" formControlName="password" placeholder="Enter Password" />
+                @if (isFieldInvalid('password')) {
+                  <div class="tt-error-message">{{ getFieldLabel('password') }} is required</div>
+                }
+              </div>
+            }
+
+            @if (isEdit) {
+              <div class="tt-field-block tt-col-3">
+                <label class="tt-label">Reset Password</label>
+                <input class="tt-control" type="password" formControlName="new_password" placeholder="Enter New Password" />
+              </div>
+            }
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Role</label>
+              <select class="tt-select" formControlName="role_names">
+                <option value="">-- None --</option>
+                @for (role of roles; track role.id) {
+                  <option [value]="role.name">{{ role.name }}</option>
+                }
+              </select>
+            </div>
+
+            @if (isEdit) {
+              <div class="tt-field-block tt-col-3">
+                <label class="tt-label">Status</label>
+                <label style="display:flex; align-items:center; gap:10px; min-height:46px;">
+                  <input type="checkbox" formControlName="is_active" />
+                  <span>User Active</span>
+                </label>
+              </div>
+            }
+
+            <div class="tt-col-12">
+              <div class="tt-form-divider"></div>
+              <div class="tt-form-section">3. Contact &amp; Address (Optional)</div>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Mobile No.</label>
+              <input class="tt-control" formControlName="mobile_no" placeholder="Enter Mobile No." />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Random ID</label>
+              <input class="tt-control" formControlName="random_id" placeholder="Enter Random ID" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Time Zone</label>
+              <input class="tt-control" formControlName="time_zone" placeholder="e.g. Asia/Kolkata" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Profile Picture URL</label>
+              <input class="tt-control" formControlName="profile_picture" placeholder="Enter URL" />
+            </div>
+
+            <div class="tt-field-block tt-col-6">
+              <label class="tt-label">Address</label>
+              <input class="tt-control" formControlName="address" placeholder="Enter Address" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">City ID</label>
+              <input class="tt-control" type="number" formControlName="city_id" placeholder="City ID" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">State ID</label>
+              <input class="tt-control" type="number" formControlName="state_id" placeholder="State ID" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Country ID</label>
+              <input class="tt-control" type="number" formControlName="country_id" placeholder="Country ID" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">PIN Code</label>
+              <input class="tt-control" type="number" formControlName="pin_code" placeholder="PIN Code" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Zone ID</label>
+              <input class="tt-control" type="number" formControlName="zone_id" placeholder="Zone ID" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Region ID</label>
+              <input class="tt-control" type="number" formControlName="region_id" placeholder="Region ID" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Territory ID</label>
+              <input class="tt-control" type="number" formControlName="territory_id" placeholder="Territory ID" />
+            </div>
+
+            <div class="tt-col-12">
+              <div class="tt-form-divider"></div>
+              <div class="tt-form-section">4. Approval &amp; Hierarchy (Optional)</div>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Parent Role ID</label>
+              <input class="tt-control" type="number" formControlName="parent_role_id" placeholder="Parent Role ID" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Parent User ID</label>
+              <input class="tt-control" type="number" formControlName="parent_user_id" placeholder="Parent User ID" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">E-Sign Status</label>
+              <input class="tt-control" type="number" formControlName="esign_status" placeholder="E-Sign Status" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Password Expires On</label>
+              <input class="tt-control" type="date" formControlName="password_expire_on" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Email Verified</label>
+              <label style="display:flex; align-items:center; gap:10px; min-height:46px;">
+                <input type="checkbox" formControlName="is_email_verified" />
+                <span>Verified</span>
+              </label>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Approved</label>
+              <label style="display:flex; align-items:center; gap:10px; min-height:46px;">
+                <input type="checkbox" formControlName="is_approved" />
+                <span>Is Approved</span>
+              </label>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Blocked</label>
+              <label style="display:flex; align-items:center; gap:10px; min-height:46px;">
+                <input type="checkbox" formControlName="is_blocked" />
+                <span>Is Blocked</span>
+              </label>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Pending E-Sign</label>
+              <label style="display:flex; align-items:center; gap:10px; min-height:46px;">
+                <input type="checkbox" formControlName="pending_esign" />
+                <span>Pending</span>
+              </label>
+            </div>
+
+            <div class="tt-col-12">
+              <div class="tt-form-divider"></div>
+              <div class="tt-form-section">5. Points (Optional)</div>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Total Points</label>
+              <input class="tt-control" type="number" formControlName="points" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Available Points</label>
+              <input class="tt-control" type="number" formControlName="available_points" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Blocked Points</label>
+              <input class="tt-control" type="number" formControlName="blocked_points" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Utilized Points</label>
+              <input class="tt-control" type="number" formControlName="utilize_points" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Bonus Points</label>
+              <input class="tt-control" type="number" formControlName="bonus_points" />
+            </div>
+
+            <div class="tt-col-12">
+              <div class="tt-actions">
+                <a class="tt-btn tt-btn-secondary" routerLink="/qms/users">Cancel</a>
+                <button class="tt-btn tt-btn-gradient" type="submit" [disabled]="loading">Save</button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
