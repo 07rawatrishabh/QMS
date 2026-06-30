@@ -1,0 +1,302 @@
+<div class="page-container">
+  <div class="tt-page-band">
+    <div class="tt-main-container">
+      <div class="tt-page-row">
+        <div class="col">
+          <h2 class="tt-page-title">{{ isViewMode ? 'View' : (isEdit ? 'Update' : 'Add') }} BPR Template</h2>
+        </div>
+        <a class="tt-btn tt-btn-gradient" routerLink="/qms/bpr-templates">
+          <mat-icon>arrow_back</mat-icon>
+          <span>Back</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    :host ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-btn {
+      height: 38px !important;
+      padding: 0.375rem 0.75rem !important;
+      border: 1px solid #dde1e6 !important;
+      border-radius: 6px !important;
+      background: #f9fafb !important;
+      color: #212529 !important;
+      font-size: 1rem !important;
+      line-height: 1.5 !important;
+      display: flex !important;
+      align-items: center !important;
+      box-shadow: none !important;
+    }
+    :host ::ng-deep .tt-multiselect.is-invalid .multiselect-dropdown .dropdown-btn {
+      border-color: #ef4d22 !important;
+    }
+    :host ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-btn .selected-item {
+      margin-top: 0 !important;
+      background: transparent !important;
+      border: none !important;
+      color: inherit !important;
+      padding: 0 !important;
+      max-width: 100% !important;
+    }
+    :host ::ng-deep .tt-multiselect .multiselect-dropdown .dropdown-btn > span:not(.dropdown-multiselect__caret) {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+  </style>
+
+  <div class="tt-main-container mt-4">
+    <div class="tt-card">
+      <div class="tt-card-body">
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          <div class="tt-form-grid">
+
+            <!-- BPR Code -->
+            <div class="tt-field-block tt-col-4">
+              <label class="tt-label">BPR Code</label>
+              <input class="tt-control" formControlName="bpr_code" readonly
+                style="background:#f1eff7;color:#6d6780;cursor:not-allowed;" />
+            </div>
+
+            <!-- Select BMR Batch -->
+            <div class="tt-field-block tt-col-4" [class.tt-field-invalid]="form.get('bmr_batch_id')?.invalid && form.get('bmr_batch_id')?.touched">
+              <label class="tt-label">Select BMR Batch No <span class="tt-req">*</span></label>
+              <app-ng-multiselect-dropdown
+                [placeholder]="'-- Select BMR Batch --'"
+                [settings]="singleDropdownSettings"
+                [data]="bmrBatchList"
+                formControlName="bmr_batch_id"
+                class="singleselect tt-multiselect"
+                [ngClass]="{ 'is-invalid': form.get('bmr_batch_id')?.invalid && form.get('bmr_batch_id')?.touched }"
+                (onSelect)="onBmrChange($event)"
+                (onDeSelect)="onBmrChange()"
+                [disabled]="isViewMode">
+              </app-ng-multiselect-dropdown>
+              <div class="invalid-feedback" *ngIf="form.get('bmr_batch_id')?.invalid && form.get('bmr_batch_id')?.touched">BMR Batch is required</div>
+            </div>
+
+            <!-- Product (readonly, auto-filled) -->
+            <div class="tt-field-block tt-col-4">
+              <label class="tt-label">Product</label>
+              <input class="tt-control" formControlName="product_name" readonly placeholder="Auto-filled from BMR" />
+            </div>
+
+            <!-- Available Quantity (readonly, auto-filled) -->
+            <div class="tt-field-block tt-col-4">
+              <label class="tt-label">Available Quantity</label>
+              <input class="tt-control" formControlName="available_qty" readonly placeholder="Auto-filled from BMR" />
+            </div>
+
+            <!-- Packaging Date -->
+            <div class="tt-field-block tt-col-4" [class.tt-field-invalid]="form.get('packaging_date')?.invalid && form.get('packaging_date')?.touched">
+              <label class="tt-label">Packaging Date <span class="tt-req">*</span></label>
+              <input class="tt-control" type="date" formControlName="packaging_date"
+                [ngClass]="{ 'is-invalid': form.get('packaging_date')?.invalid && form.get('packaging_date')?.touched }" />
+              <div class="invalid-feedback" *ngIf="form.get('packaging_date')?.invalid && form.get('packaging_date')?.touched">Packaging Date is required</div>
+            </div>
+
+            <!-- Status -->
+            <div class="tt-field-block tt-col-4" [class.tt-field-invalid]="form.get('status')?.invalid && form.get('status')?.touched">
+              <label class="tt-label">Status <span class="tt-req">*</span></label>
+              <div style="display: flex; gap: 20px; align-items: center; height: 38px;">
+                <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13px; color: #4b5563;">
+                  <input type="radio" formControlName="status" value="Draft" style="width: 16px; height: 16px; accent-color: #3b82f6; cursor: pointer; margin: 0;"> 
+                  Draft
+                </label>
+                <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13px; color: #4b5563;">
+                  <input type="radio" formControlName="status" value="In Progress" style="width: 16px; height: 16px; accent-color: #3b82f6; cursor: pointer; margin: 0;"> 
+                  In Progress
+                </label>
+                <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13px; color: #4b5563;">
+                  <input type="radio" formControlName="status" value="Completed" style="width: 16px; height: 16px; accent-color: #3b82f6; cursor: pointer; margin: 0;"> 
+                  Completed
+                </label>
+              </div>
+              <div class="invalid-feedback" *ngIf="form.get('status')?.invalid && form.get('status')?.touched">Status is required</div>
+            </div>
+
+            <!-- Packaging Materials Section -->
+            <div class="tt-col-12 mt-4">
+              <div class="mb-4">
+                <button type="button" class="btn-add-material" (click)="addMaterial()" [disabled]="isViewMode">
+                  + Add Packaging Material
+                </button>
+              </div>
+
+              <div class="materials-grid">
+                <!-- Grid Header -->
+                <div class="materials-grid-header">
+                  <div class="grid-col-material">Material Code/Name <span class="tt-req">*</span></div>
+                  <div class="grid-col-qty">Qty Required <span class="tt-req">*</span></div>
+                  <div class="grid-col-qty">Qty Used</div>
+                  <div class="grid-col-action">Action</div>
+                </div>
+
+                <!-- Grid Body -->
+                <div formArrayName="materials">
+                  <div *ngFor="let mat of materials.controls; let i = index" [formGroupName]="i" class="materials-grid-row">
+                    <div class="grid-col-material tt-field-block" [class.tt-field-invalid]="mat.get('material_id')?.invalid && mat.get('material_id')?.touched">
+                      <app-ng-multiselect-dropdown
+                        [placeholder]="'-- Select Material --'"
+                        [settings]="singleDropdownSettings"
+                        [data]="materialsDropdownList"
+                        formControlName="material_id"
+                        class="singleselect tt-multiselect"
+                        [ngClass]="{ 'is-invalid': mat.get('material_id')?.invalid && mat.get('material_id')?.touched }"
+                        [disabled]="isViewMode">
+                      </app-ng-multiselect-dropdown>
+                      <div class="invalid-feedback" *ngIf="mat.get('material_id')?.invalid && mat.get('material_id')?.touched">Material is required</div>
+                    </div>
+                    <div class="grid-col-qty tt-field-block" [class.tt-field-invalid]="mat.get('qty_required')?.invalid && mat.get('qty_required')?.touched">
+                      <input class="tt-control" type="number" min="0" onkeypress="return event.charCode !== 45" oninput="this.value = this.value.replace(/-/g, '');" (wheel)="$event.preventDefault()" formControlName="qty_required" placeholder="Enter qty"
+                        [ngClass]="{ 'is-invalid': mat.get('qty_required')?.invalid && mat.get('qty_required')?.touched }" />
+                      <div class="invalid-feedback" *ngIf="mat.get('qty_required')?.errors?.['required'] && mat.get('qty_required')?.touched">Required</div>
+                      <div class="invalid-feedback" *ngIf="mat.get('qty_required')?.errors?.['min'] && mat.get('qty_required')?.touched">Cannot be negative</div>
+                    </div>
+                    <div class="grid-col-qty tt-field-block">
+                      <input class="tt-control" type="number" min="0" onkeypress="return event.charCode !== 45" oninput="this.value = this.value.replace(/-/g, '');" (wheel)="$event.preventDefault()" formControlName="qty_used" placeholder="Enter qty" />
+                    </div>
+                    <div class="grid-col-action">
+                      <button type="button" class="btn-remove-material" (click)="removeMaterial(i)" [disabled]="isViewMode">
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                
+                <div *ngIf="materials.length === 0" class="empty-state">
+                  No packaging materials added. Click "+ Add Packaging Material" to start.
+                </div>
+              </div>
+            </div>
+
+            <!-- Packaging Process Steps Section -->
+            <div class="tt-col-12 mt-4">
+              <div class="mb-4">
+                <button type="button" class="btn-add-material" (click)="addStep()" [disabled]="isViewMode">
+                  + Add Process Step
+                </button>
+              </div>
+
+              <div class="materials-grid">
+                <!-- Grid Header -->
+                <div class="steps-grid-header">
+                  <div class="grid-col-step">Step</div>
+                  <div class="grid-col-process">Process <span class="tt-req">*</span></div>
+                  <div class="grid-col-time">Start Time</div>
+                  <div class="grid-col-time">End Time</div>
+                  <div class="grid-col-action">Action</div>
+                </div>
+
+                <!-- Grid Body -->
+                <div formArrayName="steps">
+                  <div *ngFor="let step of steps.controls; let i = index" [formGroupName]="i" class="steps-grid-row">
+                    <div class="grid-col-step step-number">{{ i + 1 }}</div>
+                    <div class="grid-col-process tt-field-block" [class.tt-field-invalid]="step.get('process_id')?.invalid && step.get('process_id')?.touched">
+                      <app-ng-multiselect-dropdown
+                        [placeholder]="'-- Select Process --'"
+                        [settings]="singleDropdownSettings"
+                        [data]="processesDropdownList"
+                        formControlName="process_id"
+                        class="singleselect tt-multiselect"
+                        [ngClass]="{ 'is-invalid': step.get('process_id')?.invalid && step.get('process_id')?.touched }"
+                        [disabled]="isViewMode">
+                      </app-ng-multiselect-dropdown>
+                      <div class="invalid-feedback" *ngIf="step.get('process_id')?.invalid && step.get('process_id')?.touched">Process is required</div>
+                    </div>
+                    <div class="grid-col-time tt-field-block">
+                      <input class="tt-control" type="time" formControlName="start_time" />
+                    </div>
+                    <div class="grid-col-time tt-field-block">
+                      <input class="tt-control" type="time" formControlName="end_time" />
+                    </div>
+                    <div class="grid-col-action">
+                      <button type="button" class="btn-remove-material" (click)="removeStep(i)" [disabled]="isViewMode">
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div *ngIf="steps.length === 0" class="empty-state">
+                  No process steps added. Click "+ Add Process Step" to start.
+                </div>
+              </div>
+            </div>
+
+            <!-- Packing Summary -->
+            <div class="tt-field-block tt-col-4" [class.tt-field-invalid]="form.get('total_packed_qty')?.invalid && form.get('total_packed_qty')?.touched">
+              <label class="tt-label">Total Packed Qty <span class="tt-req">*</span></label>
+              <input class="tt-control" type="number" min="0" onkeypress="return event.charCode !== 45" oninput="this.value = this.value.replace(/-/g, '');" (wheel)="$event.preventDefault()" formControlName="total_packed_qty" placeholder="Enter packed quantity"
+                [ngClass]="{ 'is-invalid': form.get('total_packed_qty')?.invalid && form.get('total_packed_qty')?.touched }" />
+              <div class="invalid-feedback" *ngIf="form.get('total_packed_qty')?.errors?.['required'] && form.get('total_packed_qty')?.touched">Total packed qty is required</div>
+              <div class="invalid-feedback" *ngIf="form.get('total_packed_qty')?.errors?.['min'] && form.get('total_packed_qty')?.touched">Cannot be negative</div>
+            </div>
+
+            <div class="tt-field-block tt-col-4">
+              <label class="tt-label">Rejected Qty</label>
+              <input class="tt-control" type="number" min="0" onkeypress="return event.charCode !== 45" oninput="this.value = this.value.replace(/-/g, '');" (wheel)="$event.preventDefault()" formControlName="rejected_qty" placeholder="Enter rejected quantity" />
+            </div>
+
+            <div class="tt-field-block tt-col-4">
+              <label class="tt-label">Balance Qty</label>
+              <input class="tt-control" [value]="balanceQty" readonly />
+            </div>
+
+            <!-- Label Verification -->
+            <div class="tt-field-block tt-col-4">
+              <label class="tt-label">Label Verified</label>
+              <div class="req-toggle-row" style="margin-top:4px">
+                <label class="req-toggle-pill" [class.active]="form.get('label_verified')?.value">
+                  <input type="checkbox" formControlName="label_verified" hidden />
+                  <span class="req-pill-icon material-icons">{{ form.get('label_verified')?.value ? 'check_circle' : 'radio_button_unchecked' }}</span>
+                  <span>Label Verified</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="tt-field-block tt-col-4">
+              <label class="tt-label">Batch No Matches</label>
+              <div class="req-toggle-row" style="margin-top:4px">
+                <label class="req-toggle-pill" [class.active]="form.get('batch_no_matches')?.value">
+                  <input type="checkbox" formControlName="batch_no_matches" hidden />
+                  <span class="req-pill-icon material-icons">{{ form.get('batch_no_matches')?.value ? 'check_circle' : 'radio_button_unchecked' }}</span>
+                  <span>Batch No Matches</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="tt-field-block tt-col-4">
+              <label class="tt-label">Expiry Date Correct</label>
+              <div class="req-toggle-row" style="margin-top:4px">
+                <label class="req-toggle-pill" [class.active]="form.get('expiry_date_correct')?.value">
+                  <input type="checkbox" formControlName="expiry_date_correct" hidden />
+                  <span class="req-pill-icon material-icons">{{ form.get('expiry_date_correct')?.value ? 'check_circle' : 'radio_button_unchecked' }}</span>
+                  <span>Expiry Date Correct</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Remarks -->
+            <div class="tt-field-block tt-col-12 mt-4">
+              <label class="tt-label">Remarks</label>
+              <textarea class="tt-textarea" formControlName="remarks" placeholder="Enter any remarks or notes" rows="3"></textarea>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="tt-col-12">
+              <div class="tt-actions mt-4">
+                <button type="button" class="tt-btn tt-btn-secondary" (click)="resetForm()" *ngIf="!isViewMode">Reset</button>
+                <button type="submit" class="tt-btn tt-btn-gradient" [disabled]="loading" *ngIf="!isViewMode">
+                  <span>{{ isEdit ? 'Update' : 'Save BPR' }}</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

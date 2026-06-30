@@ -1,0 +1,100 @@
+<div class="container-fluid bg-light-opac">
+  <div class="container-fluid my-3 main-container">
+    <div class="row align-items-center">
+      <div class="col">
+        <h2 class="content-color-primary page-title">Batch Manufacturing Records (BMR)</h2>
+      </div>
+      <div class="col-auto">
+        <button *ngIf="auth.hasRole('Administrator','Manager','Author')"
+                class="btn btn-rounded pink-gradient text-uppercase pr-3" (click)="create()">
+          <i class="material-icons mr-2">add</i> Create BMR
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid mt-4 main-container">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card mb-4 fullscreen">
+        <div class="card-header pb-0">
+          <div class="col-md-12">
+            <div class="pull-left">
+              <input type="text" class="form-control" placeholder="Search by BMR No or Batch No"
+                     [(ngModel)]="search" (input)="onSearch()" />
+            </div>
+            <div class="pull-left ml-2" style="width:200px;">
+              <select class="form-control" [(ngModel)]="statusFilter" (change)="onSearch()">
+                <option value="">All Statuses</option>
+                <option value="draft">Draft</option>
+                <option value="in_progress">In Progress</option>
+                <option value="under_review">Under Review</option>
+                <option value="completed">Completed</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+            <div class="form-group pull-right">
+              <div class="row">
+                <span class="col-auto" style="line-height:36px">Show</span>
+                <select class="form-control col-auto" style="width:auto;" [(ngModel)]="pageSize" (change)="onSearch()">
+                  <option [value]="10">10</option><option [value]="50">50</option><option [value]="100">100</option>
+                </select>
+                <span class="col-auto" style="line-height:36px">Entries</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body pt-2">
+          <div class="table-responsive">
+            <table class="table table-striped align-middle table-hover">
+              <thead class="pink-gradient">
+                <tr>
+                  <th class="text-center" style="width:60px;">Sr</th>
+                  <th>BMR No</th>
+                  <th>MBR</th>
+                  <th>Batch No</th>
+                  <th class="text-center">Version</th>
+                  <th class="text-center">Status</th>
+                  <th>Created By</th>
+                  <th>Started</th>
+                  <th class="text-center" style="width:80px;">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of items; track item.id; let i = $index) {
+                  <tr style="cursor:pointer;" (click)="open(item.id)">
+                    <td class="text-center">{{ ((page-1)*pageSize)+i+1 }}</td>
+                    <td><strong>{{ item.bmr_no }}</strong></td>
+                    <td>{{ item.mbr?.title || item.mbr_id }}</td>
+                    <td>{{ item.batch_no || '—' }}</td>
+                    <td class="text-center">v{{ item.mbr_version_no }}</td>
+                    <td class="text-center">
+                      <span class="badge {{ statusClass(item.status) }}">{{ item.status | titlecase }}</span>
+                    </td>
+                    <td>{{ item.created_by }}</td>
+                    <td>{{ item.started_at ? (item.started_at | date:'dd MMM yyyy') : '—' }}</td>
+                    <td class="text-center">
+                      <a class="text-primary" href="javascript:void(0);" (click)="open(item.id); $event.stopPropagation()" title="View">
+                        <i class="fa fa-eye"></i>
+                      </a>
+                    </td>
+                  </tr>
+                }
+                @if (!items.length) {
+                  <tr class="nodata_found"><td colspan="9" class="text-center">No BMRs found</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="col-sm-12">
+            <div class="text-right margin-common">
+              <app-pagination [length]="total" [pageSize]="pageSize" [page]="page" (pageChange)="onPage($event)"></app-pagination>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

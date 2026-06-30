@@ -1,0 +1,131 @@
+<div class="container-fluid bg-light-opac">
+  <div class="row">
+    <div class="container-fluid my-3 main-container">
+      <div class="row align-items-center">
+        <div class="col">
+          <h2 class="content-color-primary page-title">BPR Templates</h2>
+        </div>
+        <div class="col-auto">
+          <a *ngIf="auth.hasRole('Administrator','Manager','Author')" routerLink="/qms/bpr-templates/new" class="btn btn-rounded pink-gradient text-uppercase pr-3">
+            <i class="material-icons mr-2">add</i>
+            <span class="text-hide-xs">Create BPR</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid mt-4 main-container">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card mb-4 fullscreen">
+        <div class="card-header pb-0">
+          <div class="col-md-12">
+            <div class="pull-left">
+              <input type="text" class="form-control" placeholder="Search by BPR No or Batch No" [(ngModel)]="search" (input)="onSearch()" />
+            </div>
+            <div class="pull-left ml-2" style="width: 200px;">
+              <select class="form-control" [(ngModel)]="statusFilter" (change)="onSearch()">
+                <option value="">All Statuses</option>
+                <option value="Draft">Draft</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </div>
+            <div class="form-group pull-right">
+              <div class="row">
+                <span class="col-auto" style="line-height: 36px">Show</span>
+                <select class="form-control col-auto" style="width: auto;" [(ngModel)]="pageSize" (change)="onSearch()">
+                  <option [value]="10">10</option>
+                  <option [value]="50">50</option>
+                  <option [value]="100">100</option>
+                </select>
+                <span class="col-auto" style="line-height: 36px">Entries</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body pt-2">
+          <div class="table-responsive">
+            <table class="table table-striped align-middle table-hover">
+              <thead class="pink-gradient">
+                <tr>
+                  <th class="text-center" style="width: 70px;">Sr No.</th>
+                  <th>BPR No</th>
+                  <th>BMR No</th>
+                  <th>Batch No</th>
+                  <th>Product</th>
+                  <th>Packed Qty</th>
+                  <th>Rejected Qty</th>
+                  <th>Balance Qty</th>
+                  <th class="text-center">Status</th>
+                  <th>Pkg Date</th>
+                  <th class="text-center" style="width: 150px;">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of items; track item.id; let i = $index) {
+                  <tr>
+                    <td class="text-center">{{ ((page - 1) * pageSize) + i + 1 }}</td>
+                    <td>{{ item.bpr_no }}</td>
+                    <td>{{ item.bmr_no }}</td>
+                    <td>{{ item.batch_no }}</td>
+                    <td>{{ item.product_name }}</td>
+                    <td>{{ (item.total_packed_qty !== null && item.total_packed_qty !== undefined) ? item.total_packed_qty : '—' }}</td>
+                    <td>{{ (item.rejected_qty !== null && item.rejected_qty !== undefined) ? item.rejected_qty : '—' }}</td>
+                    <td>{{ (item.balance_qty !== null && item.balance_qty !== undefined) ? item.balance_qty : '—' }}</td>
+                    <td class="text-center">
+                      <span class="status-chip {{ getStatusClass(item.status) }}">{{ item.status }}</span>
+                    </td>
+                    <td>{{ item.packaging_date | date:'dd-MMM-yyyy' }}</td>
+                    <td class="text-center">
+                      <a class="text-primary mr-2" href="javascript:void(0);" (click)="view(item.id)" title="View">
+                        <i class="fa fa-eye"></i>
+                      </a>
+                      @if (auth.hasRole('Administrator','Manager','Author') && item.status === 'Draft') {
+                        <a class="text-primary mr-2" [routerLink]="['/qms/bpr-templates', item.id]" title="Edit">
+                          <i class="fa fa-edit"></i>
+                        </a>
+                        <a class="text-primary mr-2" href="javascript:void(0);" (click)="start(item.id)" title="Start BPR">
+                          <i class="fa fa-play"></i>
+                        </a>
+                      }
+                      @if (auth.hasRole('Administrator','Manager','Author') && item.status === 'In Progress') {
+                        <a class="text-primary mr-2" href="javascript:void(0);" (click)="complete(item.id)" title="Complete BPR">
+                          <i class="fa fa-check-circle"></i>
+                        </a>
+                      }
+                      @if (auth.hasRole('Administrator','Manager') && item.status === 'Completed') {
+                        <a class="text-primary mr-2" href="javascript:void(0);" (click)="eSign(item.id)" title="E-Sign">
+                          <i class="fa fa-signature"></i>
+                        </a>
+                      }
+                      @if (auth.hasRole('Administrator') && item.status === 'Draft') {
+                        <a class="text-danger" href="javascript:void(0);" (click)="del(item.id)" title="Delete">
+                          <i class="fa fa-trash"></i>
+                        </a>
+                      }
+                    </td>
+                  </tr>
+                }
+                @if (!items.length) {
+                  <tr class="nodata_found">
+                    <td colspan="11" class="text-center">No Record Found</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <div class="col-sm-12">
+            <div class="text-right margin-common">
+              <app-pagination [length]="total" [pageSize]="pageSize" [page]="page" (pageChange)="onPage($event)"></app-pagination>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

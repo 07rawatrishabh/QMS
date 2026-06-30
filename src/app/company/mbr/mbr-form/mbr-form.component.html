@@ -1,0 +1,96 @@
+<div class="container-fluid bg-light-opac">
+  <div class="row">
+    <div class="container-fluid my-3 main-container">
+      <div class="row align-items-center">
+        <div class="col">
+          <h2 class="content-color-primary page-title">{{ isEdit ? 'Edit MBR' : 'Create MBR' }}</h2>
+        </div>
+        <div class="col-auto ms-auto">
+          <button type="button" class="btn pink-gradient btn-rounded text-uppercase pe-3" (click)="cancel()">
+            <i class="fas fa-angle-left"></i>
+            <span class="text-hide-xs"> Back</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid mt-4 main-container">
+  <div class="row">
+    <div class="col-12">
+      <div class="card mb-4">
+        <div class="card-body">
+          <form [formGroup]="form" (ngSubmit)="submit()">
+            <div class="form-group">
+              <label>Title <span class="text-danger">*</span></label>
+              <input
+                type="text"
+                class="form-control"
+                formControlName="title"
+                placeholder="Enter MBR Title"
+                [ngClass]="{ 'is-invalid': form.get('title')?.invalid && form.get('title')?.touched }" />
+              <div *ngIf="form.get('title')?.invalid && form.get('title')?.touched" class="invalid-feedback">
+                Title is required.
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-4 mb-3">
+                <div class="form-group">
+                  <label>Product ID / Code</label>
+                  <input type="text" class="form-control" formControlName="product_id" placeholder="Enter Product Code" />
+                </div>
+              </div>
+
+              <div class="col-md-4 mb-3">
+                <div class="form-group">
+                  <label>Recipe ID / Code</label>
+                  <input type="text" class="form-control" formControlName="recipe_id" placeholder="Enter Recipe Code" />
+                </div>
+              </div>
+
+              <div class="col-md-4 mb-3">
+                <div class="form-group">
+                  <label>Effective From</label>
+                  <input type="date" class="form-control" formControlName="effective_from" />
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-4 mb-3">
+                <div class="form-group">
+                  <label>Effective To</label>
+                  <input type="date" class="form-control" formControlName="effective_to" />
+                </div>
+              </div>
+
+              <div class="col-md-8 mb-3">
+                <div class="form-group">
+                  <label>Description</label>
+                  <textarea
+                    class="form-control"
+                    formControlName="description"
+                    rows="3"
+                    placeholder="Enter scope, purpose, or notes about this MBR"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-12 card-footer border-top mt-1">
+                <button type="submit" class="btn pink-gradient float-right nextlink" [disabled]="saving">
+                  {{ saving ? 'Saving...' : (isEdit ? 'Update' : 'Add') }}
+                </button>
+                <button type="button" class="btn btn-secondary float-right nextlink mr-2" (click)="cancel()" [disabled]="saving">
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

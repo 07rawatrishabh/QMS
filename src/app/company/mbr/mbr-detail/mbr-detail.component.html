@@ -1,0 +1,221 @@
+<div *ngIf="loading" class="text-center p-5">
+  <div class="spinner-border text-primary"></div>
+</div>
+
+<ng-container *ngIf="!loading && mbr">
+
+  <!-- Header bar -->
+  <div style="background: #ffffff; border-bottom: 1px solid #e7e3f4; box-shadow: 0 2px 8px rgba(123, 97, 255, 0.06);">
+    <div class="container-fluid my-3 main-container">
+      <div class="row align-items-center">
+        <div class="col">
+          <button class="btn btn-sm" style="color: #9b92bb; border: none; padding: 6px 10px; border-radius: 6px; transition: all 0.2s;"
+                  (click)="back()"
+                  (mouseenter)="$event.target.style.background='#faf7ff'; $event.target.style.color='#7b61ff';"
+                  (mouseleave)="$event.target.style.background='transparent'; $event.target.style.color='#9b92bb';">
+            <i class="fa fa-arrow-left"></i>
+          </button>
+          <span style="font-weight: 700; font-size: 18px; color: #2f2946; margin-left: 12px;">{{ mbr.mbr_code }} — {{ mbr.title }}</span>
+          <span class="badge ml-3 {{ statusClass(mbr.status) }}">{{ mbr.status | titlecase }}</span>
+          <span style="margin-left: 12px; font-size: 12px; color: #9b92bb; font-weight: 500;">v{{ mbr.version_no }}</span>
+        </div>
+        <div class="col-auto d-flex gap-2">
+
+          <!-- Process Builder -->
+          <button class="btn btn-sm" style="border: 1px solid #e7e3f4; background: transparent; color: #7b61ff; font-weight: 500; border-radius: 8px; padding: 6px 14px; transition: all 0.2s;"
+                  (click)="openProcessBuilder()"
+                  title="Open in Process Builder"
+                  (mouseenter)="$event.target.style.borderColor='#7b61ff'; $event.target.style.background='#faf7ff';"
+                  (mouseleave)="$event.target.style.borderColor='#e7e3f4'; $event.target.style.background='transparent';">
+            <i class="fa fa-sitemap mr-1"></i> Process Builder
+          </button>
+
+          <!-- Edit (draft/under_review only) -->
+          <button *ngIf="auth.hasRole('Administrator','Manager','Author') && (mbr.status === 'draft' || mbr.status === 'under_review')"
+                  class="btn btn-sm" style="border: 1px solid #e7e3f4; background: transparent; color: #9b92bb; font-weight: 500; border-radius: 8px; padding: 6px 14px; transition: all 0.2s;"
+                  (click)="edit()"
+                  (mouseenter)="$event.target.style.borderColor='#f59e0b'; $event.target.style.background='#fffbeb'; $event.target.style.color='#b45309';"
+                  (mouseleave)="$event.target.style.borderColor='#e7e3f4'; $event.target.style.background='transparent'; $event.target.style.color='#9b92bb';">
+            <i class="fa fa-edit mr-1"></i> Edit
+          </button>
+
+          <!-- Submit for approval -->
+          <button *ngIf="auth.hasRole('Administrator','Manager','Author') && mbr.status === 'draft'"
+                  class="btn btn-sm" style="border: 1px solid #e7e3f4; background: transparent; color: #7b61ff; font-weight: 500; border-radius: 8px; padding: 6px 14px; transition: all 0.2s;"
+                  (click)="submitForApproval()"
+                  [disabled]="actioning"
+                  (mouseenter)="!actioning && ($event.target.style.borderColor='#7b61ff'); !actioning && ($event.target.style.background='#faf7ff');"
+                  (mouseleave)="$event.target.style.borderColor='#e7e3f4'; $event.target.style.background='transparent';">
+            <i class="fa fa-paper-plane mr-1"></i> Submit
+          </button>
+
+          <!-- Approve / Reject -->
+          <ng-container *ngIf="auth.hasRole('Administrator','Manager') && mbr.status === 'under_review'">
+            <button class="btn btn-sm" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none; font-weight: 500; border-radius: 8px; padding: 6px 14px; transition: all 0.2s;"
+                    (click)="openApprovalDialog('approve')"
+                    [disabled]="actioning"
+                    (mouseenter)="!actioning && ($event.target.style.opacity='0.9');"
+                    (mouseleave)="$event.target.style.opacity='1';">
+              <i class="fa fa-check mr-1"></i> Approve
+            </button>
+            <button class="btn btn-sm" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; border: none; font-weight: 500; border-radius: 8px; padding: 6px 14px; transition: all 0.2s;"
+                    (click)="openApprovalDialog('reject')"
+                    [disabled]="actioning"
+                    (mouseenter)="!actioning && ($event.target.style.opacity='0.9');"
+                    (mouseleave)="$event.target.style.opacity='1';">
+              <i class="fa fa-times mr-1"></i> Reject
+            </button>
+          </ng-container>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container-fluid mt-4 main-container">
+    <div class="row">
+
+      <!-- Left: MBR info + operations -->
+      <div class="col-md-8">
+
+        <!-- Meta card -->
+        <div class="card mb-4" style="border: 1px solid #e7e3f4; border-radius: 10px; box-shadow: 0 2px 8px rgba(123, 97, 255, 0.06); overflow: hidden;">
+          <div class="card-header" style="background: #faf7ff; border-bottom: 1px solid #e7e3f4; padding: 14px 20px;"><strong style="color: #2f2946; font-size: 14px;">MBR Details</strong></div>
+          <div class="card-body" style="padding: 20px;">
+            <div class="row">
+              <div class="col-md-6 mb-2">
+                <label class="detail-label">MBR Code</label>
+                <div class="detail-value">{{ mbr.mbr_code }}</div>
+              </div>
+              <div class="col-md-6 mb-2">
+                <label class="detail-label">Version</label>
+                <div class="detail-value">{{ mbr.version_no }}</div>
+              </div>
+              <div class="col-md-6 mb-2">
+                <label class="detail-label">Product</label>
+                <div class="detail-value">{{ displayProduct || '—' }}</div>
+              </div>
+              <div class="col-md-6 mb-2">
+                <label class="detail-label">Recipe</label>
+                <div class="detail-value">{{ displayRecipe || '—' }}</div>
+              </div>
+              <div class="col-md-6 mb-2">
+                <label class="detail-label">Effective From</label>
+                <div class="detail-value">{{ mbr.effective_from || '—' }}</div>
+              </div>
+              <div class="col-md-6 mb-2">
+                <label class="detail-label">Effective To</label>
+                <div class="detail-value">{{ mbr.effective_to || '—' }}</div>
+              </div>
+              <div class="col-12 mb-2" *ngIf="mbr.description">
+                <label class="detail-label">Description</label>
+                <div class="detail-value">{{ mbr.description }}</div>
+              </div>
+              <div class="col-md-6 mb-2" *ngIf="mbr.approved_by">
+                <label class="detail-label">Approved By</label>
+                <div class="detail-value">{{ mbr.approved_by }}</div>
+              </div>
+              <div class="col-md-6 mb-2" *ngIf="mbr.approved_at">
+                <label class="detail-label">Approved At</label>
+                <div class="detail-value">{{ mbr.approved_at | date:'dd MMM yyyy HH:mm' }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Operations + Steps accordion -->
+        <div class="card mb-4" style="border: 1px solid #e7e3f4; border-radius: 10px; box-shadow: 0 2px 8px rgba(123, 97, 255, 0.06); overflow: hidden;">
+          <div class="card-header d-flex align-items-center justify-content-between" style="background: #faf7ff; border-bottom: 1px solid #e7e3f4; padding: 14px 20px;">
+            <strong style="color: #2f2946; font-size: 14px;">Operations &amp; Steps</strong>
+            <span class="text-muted small" style="color: #9b92bb; font-weight: 500;">{{ sortedOperations.length }} operations</span>
+          </div>
+          <div class="card-body p-0">
+
+            @if (!sortedOperations.length) {
+              <div class="text-center text-muted p-4">
+                No operations defined yet.
+                <a href="javascript:void(0);" (click)="openProcessBuilder()" class="ml-1">Open Process Builder</a>
+                to add operations.
+              </div>
+            }
+
+            @for (op of sortedOperations; track op.id) {
+              <div class="op-row" [class.expanded]="expandedOpId === op.id">
+                <div class="op-header">
+                  <span class="op-seq">{{ op.sequence_no }}</span>
+                  <span class="op-name">{{ op.operation_name }}</span>
+                </div>
+
+                @if (expandedOpId === op.id) {
+                  <div class="step-list">
+                    @if (!(op.steps || []).length) {
+                      <div class="text-muted small p-3">No steps configured for this operation.</div>
+                    }
+                    @for (step of sortedSteps(op); track step.id) {
+                      <div class="step-row">
+                        <span class="step-icon">
+                          <i class="material-icons" style="font-size:18px;">{{ stepTypeIcon(step.step_type) }}</i>
+                        </span>
+                        <span class="step-seq">{{ step.sequence_no }}</span>
+                        <span class="step-name">{{ step.step_name }}</span>
+                        <span class="step-type-badge">{{ step.step_type }}</span>
+                        <span class="step-mandatory" *ngIf="step.is_mandatory">Required</span>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Approvals -->
+      <div class="col-md-4">
+        <div class="card mb-4" style="border: 1px solid #e7e3f4; border-radius: 10px; box-shadow: 0 2px 8px rgba(123, 97, 255, 0.06); overflow: hidden; position: sticky; top: 80px;">
+          <div class="card-header" style="background: #faf7ff; border-bottom: 1px solid #e7e3f4; padding: 14px 20px;"><strong style="color: #2f2946; font-size: 14px;">Approval History</strong></div>
+          <div class="card-body p-0">
+            @if (!(mbr.approvals || []).length) {
+              <div class="text-center text-muted p-3 small">No approval records yet.</div>
+            }
+            @for (ap of mbr.approvals; track ap.id) {
+              <div class="approval-row">
+                <div class="d-flex justify-content-between align-items-center">
+                  <span class="badge {{ ap.status === 'approved' ? 'badge-success' : ap.status === 'rejected' ? 'badge-danger' : 'badge-warning' }}">
+                    {{ ap.status | titlecase }}
+                  </span>
+                  <small class="text-muted">{{ ap.action_at | date:'dd MMM yyyy' }}</small>
+                </div>
+                <div *ngIf="ap.comments" class="small text-muted mt-1">{{ ap.comments }}</div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</ng-container>
+
+<!-- Approval / Reject dialog -->
+<div class="modal-backdrop" *ngIf="showApprovalDialog" (click)="closeApprovalDialog()"></div>
+<div class="approval-dialog" *ngIf="showApprovalDialog">
+  <div class="dialog-header">
+    {{ approvalAction === 'approve' ? 'Approve MBR' : 'Reject MBR' }}
+  </div>
+  <div class="dialog-body">
+    <label class="form-label">Comments</label>
+    <textarea class="form-control" rows="4" [(ngModel)]="approvalComments"
+              [placeholder]="approvalAction === 'approve' ? 'Optional approval notes...' : 'Reason for rejection...'"></textarea>
+  </div>
+  <div class="dialog-footer d-flex justify-content-end gap-2">
+    <button class="btn btn-outline-secondary btn-sm" (click)="closeApprovalDialog()">Cancel</button>
+    <button class="btn btn-sm"
+            [class.btn-success]="approvalAction === 'approve'"
+            [class.btn-danger]="approvalAction === 'reject'"
+            (click)="confirmApproval()">
+      {{ approvalAction === 'approve' ? 'Confirm Approve' : 'Confirm Reject' }}
+    </button>
+  </div>
+</div>

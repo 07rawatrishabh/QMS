@@ -1,0 +1,1861 @@
+<div *ngIf="loading" class="text-center p-5">
+  <div class="spinner-border text-primary"></div>
+</div>
+
+<ng-container *ngIf="!loading && runtime">
+
+  <!-- ── Top bar ── -->
+  <div class="bmr-topbar">
+    <div class="bmr-topbar-left">
+      <div>
+        <div class="bmr-code">{{ runtime.bmrNo }}</div>
+        <div class="bmr-batch">Batch: {{ runtime.batchNo || '—' }}</div>
+      </div>
+    </div>
+
+    <div class="bmr-topbar-right">
+      <span class="badge badge-primary mr-2" style="font-size:0.8rem;padding:5px 10px;">{{ runtime.status | titlecase }}</span>
+      <button type="button" class="btn pink-gradient btn-rounded text-uppercase pe-3" (click)="back()">
+        <i class="fas fa-angle-left"></i>
+        <span class="text-hide-xs"> Back</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Phase Progress Bar ── -->
+  <div class="progress-card">
+    <div class="progress-card-body">
+      <div class="phase-bar">
+        @for (phase of phases; track phase.id; let i = $index) {
+          <div class="phase-step"
+               [class.done]="isPhaseCompleted(phase)"
+               [class.active]="isPhaseActive(phase, i)"
+               [class.pending]="isPhasePending(phase, i)"
+               [title]="phase.name"
+               (click)="goToPhase(i)">
+            <div class="phase-inner">
+              @if (isPhaseCompleted(phase)) {
+                <i class="fa fa-circle-check phase-icon"></i>
+              } @else if (isPhaseActive(phase, i)) {
+                <i class="fa fa-circle-dot phase-icon"></i>
+              } @else {
+                <i class="fa fa-circle-info phase-icon"></i>
+              }
+              <span class="phase-label">{{ phase.name }}</span>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Phase Content ── -->
+  <div class="bmr-form-container">
+    <ng-container *ngIf="currentPhase">
+
+      <!-- ════ Weigh & Dispense ════ -->
+      <ng-container *ngIf="isWeighDispensePhase">
+        <div class="phase-form">
+          <div class="phase-section-title">
+            <span class="phase-title-bar"></span>
+            <strong>Dispensing Sheet</strong>
+          </div>
+
+          <div *ngIf="runtime?.recipeId && runtime?.batchSize" class="disp-recipe-info mb-3">
+            <i class="fa fa-info-circle mr-1"></i>
+            Materials auto-populated from recipe. Required quantities scaled to batch size
+            <strong>{{ runtime.batchSize }}</strong>.
+            Highlighted fields are read-only.
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-body">
+
+              <div *ngIf="dispensingLoading" class="text-center p-3">
+                <div class="spinner-border spinner-border-sm text-primary"></div>
+              </div>
+
+              <div *ngIf="!dispensingLoading">
+                <div class="dispensing-table-wrap">
+                  <table class="dispensing-table">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>Material</th>
+                        <th>Req. Qty</th>
+                        <th>UOM</th>
+                        <th>Tare Wt. (g)</th>
+                        <th>Gross Wt. (g)</th>
+                        <th>Net Wt. (g)</th>
+                        <th>Dispensed By</th>
+                        <th>Checked By</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let row of dispensingRows; let i = index">
+                        <td class="cell-num">{{ i + 1 }}</td>
+                        <td class="cell-material">
+                          <input type="text" class="disp-input"
+                                 [class.disp-auto]="row._from_recipe"
+                                 [(ngModel)]="row.material_name"
+                                 [readonly]="row._from_recipe"
+                                 placeholder="Material name">
+                        </td>
+                        <td class="cell-num">
+                          <input type="number" class="disp-input disp-input-num"
+                                 [class.disp-auto]="row._from_recipe"
+                                 [(ngModel)]="row.req_qty"
+                                 [readonly]="row._from_recipe"
+                                 placeholder="—" step="0.0001">
+                        </td>
+                        <td>
+                          <input type="text" class="disp-input"
+                                 [class.disp-auto]="row._from_recipe"
+                                 [(ngModel)]="row.uom"
+                                 [readonly]="row._from_recipe"
+                                 style="max-width:60px;" placeholder="—">
+                        </td>
+                        <td>
+                          <input type="number" class="disp-input disp-input-num" min="0" step="0.01"
+                                 [(ngModel)]="row.tare_wt" (ngModelChange)="calcNetWt(row)" placeholder="0.00">
+                        </td>
+                        <td>
+                          <input type="number" class="disp-input disp-input-num" min="0" step="0.01"
+                                 [(ngModel)]="row.gross_wt" (ngModelChange)="calcNetWt(row)" placeholder="0.00">
+                        </td>
+                        <td>
+                          <input type="number" class="disp-input disp-input-num" readonly
+                                 [value]="row.net_wt ?? 0" placeholder="0.00">
+                        </td>
+                        <td style="min-width:160px;">
+                          <app-ng-multiselect-dropdown
+                            [placeholder]="'— Select —'"
+                            [settings]="userDropdownSettings"
+                            [data]="userOptions"
+                            [(ngModel)]="row.dispensed_by"
+                            [ngModelOptions]="{standalone: true}"
+                            appendTo="body"
+                            class="singleselect">
+                          </app-ng-multiselect-dropdown>
+                        </td>
+                        <td style="min-width:160px;">
+                          <app-ng-multiselect-dropdown
+                            [placeholder]="'— Select —'"
+                            [settings]="userDropdownSettings"
+                            [data]="userOptions"
+                            [(ngModel)]="row.checked_by"
+                            [ngModelOptions]="{standalone: true}"
+                            appendTo="body"
+                            class="singleselect">
+                          </app-ng-multiselect-dropdown>
+                        </td>
+                        <td>
+                          <button class="btn btn-sm btn-link text-danger p-0" (click)="removeDispensingRow(i)">
+                            <i class="fa fa-times"></i>
+                          </button>
+                        </td>
+                      </tr>
+                      <tr *ngIf="dispensingRows.length === 0">
+                        <td colspan="10" class="empty-row">No materials from recipe. Click "Add Row" to add manually.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <!--
+                <div class="mt-2">
+                  <button class="btn-add-row" (click)="addDispensingRow()">
+                    <i class="fa fa-plus mr-1"></i> Add Row
+                  </button>
+                </div>
+                -->
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- ════ Equipment Cleaning Log ════ -->
+      <ng-container *ngIf="isEquipmentCleaningPhase">
+        <div class="phase-form">
+          <div class="phase-section-title" style="justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="phase-title-bar"></span>
+              <strong>Equipment Cleaning Log</strong>
+            </div>
+            <button class="btn-add-equipment" (click)="addEquipmentEntry()">
+              <i class="fa fa-plus mr-1"></i> Add Equipment
+            </button>
+          </div>
+
+          <div *ngIf="equipmentLoading" class="text-center p-3">
+            <div class="spinner-border spinner-border-sm text-primary"></div>
+          </div>
+
+          <div *ngIf="!equipmentLoading">
+            <div *ngFor="let entry of equipmentEntries; let i = index" class="equipment-card">
+              <div class="equipment-card-header">
+                <span>Equipment #{{ i + 1 }}</span>
+                <button class="btn-remove-eq" *ngIf="equipmentEntries.length > 1" (click)="removeEquipmentEntry(i)">
+                  <i class="fa fa-times"></i>
+                </button>
+              </div>
+              <div class="equipment-card-body">
+                <div class="row">
+                  <div class="col-md-4 mb-3">
+                    <div class="form-group">
+                      <label>Equipment</label>
+                      <select class="form-control" [(ngModel)]="entry.equipment_name">
+                        <option value="">— Select —</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="col-md-4 mb-3">
+                    <div class="form-group">
+                      <label>Cleaning Agent</label>
+                      <select class="form-control" [(ngModel)]="entry.cleaning_agent">
+                        <option value="">— Select —</option>
+                        <option *ngFor="let opt of cleaningAgentOptions" [value]="opt">{{ opt }}</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="col-md-4 mb-3">
+                    <div class="form-group">
+                      <label>Cleaning Method</label>
+                      <select class="form-control" [(ngModel)]="entry.cleaning_method">
+                        <option value="">— Select —</option>
+                        <option *ngFor="let opt of cleaningMethodOptions" [value]="opt">{{ opt }}</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-md-4 mb-3">
+                    <div class="form-group">
+                      <label>Contact Time (min)</label>
+                      <input type="number" class="form-control" [(ngModel)]="entry.contact_time" placeholder="e.g. 15">
+                    </div>
+                  </div>
+                  <div class="col-md-4 mb-3">
+                    <div class="form-group">
+                      <label>Temperature (°C)</label>
+                      <input type="number" class="form-control" [(ngModel)]="entry.temperature" placeholder="e.g. 25">
+                    </div>
+                  </div>
+                  <div class="col-md-4 mb-3">
+                    <div class="form-group">
+                      <label>Date</label>
+                      <input type="date" class="form-control" [(ngModel)]="entry.cleaning_date">
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-md-4 mb-3">
+                    <div class="form-group">
+                      <label>Performed By</label>
+                      <app-ng-multiselect-dropdown
+                        [placeholder]="'— Select —'"
+                        [settings]="userDropdownSettings"
+                        [data]="userOptions"
+                        [(ngModel)]="entry.performed_by"
+                        [ngModelOptions]="{standalone: true}"
+                        class="singleselect">
+                      </app-ng-multiselect-dropdown>
+                    </div>
+                  </div>
+                  <div class="col-md-4 mb-3">
+                    <div class="form-group">
+                      <label>Verified By</label>
+                      <app-ng-multiselect-dropdown
+                        [placeholder]="'— Select —'"
+                        [settings]="userDropdownSettings"
+                        [data]="userOptions"
+                        [(ngModel)]="entry.verified_by"
+                        [ngModelOptions]="{standalone: true}"
+                        class="singleselect">
+                      </app-ng-multiselect-dropdown>
+                    </div>
+                  </div>
+                  <div class="col-md-4 mb-3">
+                    <div class="form-group">
+                      <label>Status</label>
+                      <select class="form-control" [(ngModel)]="entry.status">
+                        <option *ngFor="let opt of cleaningStatusOptions" [value]="opt">{{ opt }}</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-12">
+                    <div class="form-group mb-0">
+                      <label>Remarks</label>
+                      <textarea class="form-control" [(ngModel)]="entry.remarks" rows="3"
+                                placeholder="Any observations or deviations noted during cleaning"></textarea>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- ════ Line Clearance Checklist ════ -->
+      <ng-container *ngIf="isLineClearancePhase">
+        <div class="phase-form">
+          <div class="phase-section-title">
+            <span class="phase-title-bar"></span>
+            <strong>Line Clearance Checklist</strong>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-body">
+
+              <div class="row">
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Area / Line</label>
+                    <app-ng-multiselect-dropdown
+                      [placeholder]="'— Select —'"
+                      [settings]="userDropdownSettings"
+                      [data]="areaLineOptions"
+                      [(ngModel)]="lineClearanceAreaSel"
+                      [ngModelOptions]="{standalone: true}"
+                      (onSelect)="onLineClearanceAreaChange($event)"
+                      (onDeSelect)="onLineClearanceAreaChange(null)"
+                      appendTo="body"
+                      class="singleselect">
+                    </app-ng-multiselect-dropdown>
+                  </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Previous Product</label>
+                    <app-ng-multiselect-dropdown
+                      [placeholder]="'— Select —'"
+                      [settings]="userDropdownSettings"
+                      [data]="productOptions"
+                      [(ngModel)]="lineClearanceProductSel"
+                      [ngModelOptions]="{standalone: true}"
+                      (onSelect)="onLineClearanceProductChange($event)"
+                      (onDeSelect)="onLineClearanceProductChange(null)"
+                      appendTo="body"
+                      class="singleselect">
+                    </app-ng-multiselect-dropdown>
+                  </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Previous Batch No.</label>
+                    <input type="text" class="form-control" [(ngModel)]="lineClearance.previous_batch_no" placeholder="Enter Batch No.">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Checklist table -->
+              <div class="lc-table-wrap">
+                <table class="lc-table">
+                  <thead>
+                    <tr>
+                      <th class="lc-th-num">#</th>
+                      <th>Checklist Item</th>
+                      <th class="lc-th-check">Complied</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let item of lineClearance.items; let i = index">
+                      <td class="lc-td-num">{{ i + 1 }}</td>
+                      <td class="lc-td-item">{{ item.label }}</td>
+                      <td class="lc-td-check">
+                        <input type="checkbox" class="lc-checkbox" [(ngModel)]="item.complied">
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="row mt-3">
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Performed By</label>
+                    <app-ng-multiselect-dropdown
+                      [placeholder]="'— Select —'"
+                      [settings]="userDropdownSettings"
+                      [data]="userOptions"
+                      [(ngModel)]="lineClearance.performed_by"
+                      [ngModelOptions]="{standalone: true}"
+                      appendTo="body"
+                      class="singleselect">
+                    </app-ng-multiselect-dropdown>
+                  </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Verified By</label>
+                    <app-ng-multiselect-dropdown
+                      [placeholder]="'— Select —'"
+                      [settings]="userDropdownSettings"
+                      [data]="userOptions"
+                      [(ngModel)]="lineClearance.verified_by"
+                      [ngModelOptions]="{standalone: true}"
+                      appendTo="body"
+                      class="singleselect">
+                    </app-ng-multiselect-dropdown>
+                  </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" class="form-control" [(ngModel)]="lineClearance.date">
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- ════ IPC Data Sheet ════ -->
+      <ng-container *ngIf="isIpcPhase">
+        <div class="phase-form">
+          <div class="phase-section-title">
+            <span class="phase-title-bar"></span>
+            <strong>In-Process Control (IPC) Data Sheet</strong>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-body">
+
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <div class="form-group">
+                    <label>Manufacturing Stage</label>
+                    <input type="text" class="form-control" [(ngModel)]="ipcData.manufacturing_stage"
+                           placeholder="e.g. Granulation, Blending">
+                  </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <div class="form-group">
+                    <label>Checked By</label>
+                    <app-ng-multiselect-dropdown
+                      [placeholder]="'— Select —'"
+                      [settings]="userDropdownSettings"
+                      [data]="userOptions"
+                      [(ngModel)]="ipcData.checked_by"
+                      [ngModelOptions]="{standalone: true}"
+                      class="singleselect">
+                    </app-ng-multiselect-dropdown>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" class="form-control" [(ngModel)]="ipcData.date">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Parameters table -->
+              <div class="lc-table-wrap">
+                <table class="lc-table ipc-table">
+                  <thead>
+                    <tr>
+                      <th class="lc-th-num">#</th>
+                      <th>Parameter</th>
+                      <th>Specification</th>
+                      <th class="ipc-th-result">Result</th>
+                      <th class="ipc-th-uom">UOM</th>
+                      <th class="ipc-th-status">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let row of ipcData.parameters; let i = index">
+                      <td class="lc-td-num">{{ i + 1 }}</td>
+                      <td style="font-weight:500;color:#212529;">{{ row.parameter }}</td>
+                      <td class="ipc-td-spec">{{ row.specification }}</td>
+                      <td class="ipc-td-result">
+                        <input type="text" class="ipc-result-input" [(ngModel)]="row.result" placeholder="">
+                      </td>
+                      <td class="ipc-td-uom">{{ row.uom }}</td>
+                      <td class="ipc-td-status">
+                        <select class="ipc-status-select" [(ngModel)]="row.status">
+                          <option *ngFor="let s of ipcStatusOptions" [value]="s">{{ s }}</option>
+                        </select>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="row mt-3">
+                <div class="col-12">
+                  <div class="form-group mb-0">
+                    <label>Remarks</label>
+                    <textarea class="form-control" [(ngModel)]="ipcData.remarks"
+                              placeholder="Any observations" rows="3"></textarea>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- ════ Yield Reconciliation ════ -->
+      <ng-container *ngIf="isYieldPhase">
+        <div class="phase-form">
+          <div class="phase-section-title">
+            <span class="phase-title-bar"></span>
+            <strong>Yield Reconciliation Sheet</strong>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-body">
+
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <div class="form-group">
+                    <label>Theoretical Yield</label>
+                    <input type="number" class="form-control" [(ngModel)]="yieldData.theoretical_yield"
+                           (ngModelChange)="calcYieldPct()" placeholder="e.g. 100">
+                  </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <div class="form-group">
+                    <label>Actual Yield</label>
+                    <input type="number" class="form-control" [(ngModel)]="yieldData.actual_yield"
+                           (ngModelChange)="calcYieldPct()" placeholder="">
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <div class="form-group">
+                    <label>Yield %</label>
+                    <input type="text" class="form-control" [value]="yieldData.yield_pct ?? '—'" readonly>
+                  </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <div class="form-group">
+                    <label>Losses / Rejections</label>
+                    <input type="text" class="form-control" [(ngModel)]="yieldData.losses_rejections"
+                           placeholder="e.g. 2.5 kg spillage">
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <div class="form-group">
+                    <label>Performed By</label>
+                    <app-ng-multiselect-dropdown
+                      [placeholder]="'— Select —'"
+                      [settings]="userDropdownSettings"
+                      [data]="userOptions"
+                      [(ngModel)]="yieldData.performed_by"
+                      [ngModelOptions]="{standalone: true}"
+                      class="singleselect">
+                    </app-ng-multiselect-dropdown>
+                  </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <div class="form-group">
+                    <label>Verified By</label>
+                    <app-ng-multiselect-dropdown
+                      [placeholder]="'— Select —'"
+                      [settings]="userDropdownSettings"
+                      [data]="userOptions"
+                      [(ngModel)]="yieldData.verified_by"
+                      [ngModelOptions]="{standalone: true}"
+                      class="singleselect">
+                    </app-ng-multiselect-dropdown>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" class="form-control" [(ngModel)]="yieldData.date">
+                  </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <div class="form-group">
+                    <label>Status</label>
+                    <select class="form-control" [(ngModel)]="yieldData.status">
+                      <option *ngFor="let s of yieldStatusOptions" [value]="s">{{ s }}</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-12 mb-0">
+                  <div class="form-group mb-0">
+                    <label>Reconciliation Notes</label>
+                    <textarea class="form-control" [(ngModel)]="yieldData.notes" rows="3"
+                              placeholder="Explain any yield discrepancies"></textarea>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Deviation decision -->
+          <div class="yield-deviation-section">
+            <div class="yield-deviation-question">
+              <i class="fa fa-circle-question"></i>
+              Is a Deviation required for this batch?
+            </div>
+            <div class="yield-deviation-cards">
+              <div class="yield-deviation-card yield-card-ok"
+                   [class.selected]="yieldData.deviation_required === false"
+                   (click)="yieldData.deviation_required = false">
+                <i class="fa fa-circle-check yield-card-icon"></i>
+                <div>
+                  <div class="yield-card-title">No Deviation Required</div>
+                  <div class="yield-card-sub">Mark BMR as Completed</div>
+                </div>
+              </div>
+              <div class="yield-deviation-card yield-card-warn"
+                   [class.selected]="yieldData.deviation_required === true"
+                   (click)="onDeviationRequired()">
+                <i class="fa fa-triangle-exclamation yield-card-icon"></i>
+                <div>
+                  <div class="yield-card-title">Deviation Required</div>
+                  <div class="yield-card-sub">Raise a Deviation report</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- ════ Granulation ════ -->
+      <ng-container *ngIf="isGranulationPhase">
+        <div class="phase-form">
+          <div class="phase-section-title">
+            <span class="phase-title-bar"></span>
+            <strong>Granulation Log</strong>
+          </div>
+          <div class="card mb-3">
+            <div class="card-header" style="background:#f8f9fa;font-weight:600;font-size:0.85rem;color:#495057;">
+              Process Parameters
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Granulation Type</label>
+                    <select class="form-control" [(ngModel)]="granulationData.granulation_type">
+                      <option value="">— Select —</option>
+                      <option *ngFor="let opt of granulationTypeOptions" [value]="opt">{{ opt }}</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Equipment Used</label>
+                    <input type="text" class="form-control" [(ngModel)]="granulationData.equipment_used" placeholder="e.g. RMG-200">
+                  </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Binder Solution</label>
+                    <input type="text" class="form-control" [(ngModel)]="granulationData.binder_solution" placeholder="e.g. PVP K30 in IPA">
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Binder Conc. (%)</label>
+                    <input type="number" class="form-control" [(ngModel)]="granulationData.binder_concentration" placeholder="e.g. 5">
+                  </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Dry Mixing Time (min)</label>
+                    <input type="number" class="form-control" [(ngModel)]="granulationData.mixing_time_dry" placeholder="e.g. 5">
+                  </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Wet Mixing Time (min)</label>
+                    <input type="number" class="form-control" [(ngModel)]="granulationData.mixing_time_wet" placeholder="e.g. 10">
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Granulation End Point</label>
+                    <input type="text" class="form-control" [(ngModel)]="granulationData.granulation_end_point" placeholder="e.g. Amperage 18–22 A">
+                  </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Drying Method</label>
+                    <input type="text" class="form-control" [(ngModel)]="granulationData.drying_method" placeholder="e.g. FBD, Tray Dryer">
+                  </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Drying Temp (°C)</label>
+                    <input type="number" class="form-control" [(ngModel)]="granulationData.drying_temp" placeholder="e.g. 60">
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Drying Time (min)</label>
+                    <input type="number" class="form-control" [(ngModel)]="granulationData.drying_time" placeholder="e.g. 45">
+                  </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>LOI Before Drying (%)</label>
+                    <input type="number" step="0.01" class="form-control" [(ngModel)]="granulationData.loi_before" placeholder="e.g. 8.5">
+                  </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>LOI After Drying (%)</label>
+                    <input type="number" step="0.01" class="form-control" [(ngModel)]="granulationData.loi_after" placeholder="e.g. 1.8">
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>LOI Limit</label>
+                    <input type="text" class="form-control" [(ngModel)]="granulationData.loi_limit" placeholder="e.g. ≤ 2.0%">
+                  </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Sieve Size (mesh)</label>
+                    <input type="text" class="form-control" [(ngModel)]="granulationData.sieve_size" placeholder="e.g. #12, #16">
+                  </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Sieve Method</label>
+                    <input type="text" class="form-control" [(ngModel)]="granulationData.sieve_method" placeholder="e.g. Vibro Sifter">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-header" style="background:#f8f9fa;font-weight:600;font-size:0.85rem;color:#495057;">
+              Sign-off
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-3 mb-3">
+                  <div class="form-group">
+                    <label>Start Time</label>
+                    <input type="datetime-local" class="form-control" [(ngModel)]="granulationData.start_time">
+                  </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <div class="form-group">
+                    <label>End Time</label>
+                    <input type="datetime-local" class="form-control" [(ngModel)]="granulationData.end_time">
+                  </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <div class="form-group">
+                    <label>Performed By</label>
+                    <app-ng-multiselect-dropdown
+                      [placeholder]="'— Select —'"
+                      [settings]="userDropdownSettings"
+                      [data]="userOptions"
+                      [(ngModel)]="granulationData.performed_by"
+                      [ngModelOptions]="{standalone: true}"
+                      class="singleselect">
+                    </app-ng-multiselect-dropdown>
+                  </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <div class="form-group">
+                    <label>Verified By</label>
+                    <app-ng-multiselect-dropdown
+                      [placeholder]="'— Select —'"
+                      [settings]="userDropdownSettings"
+                      [data]="userOptions"
+                      [(ngModel)]="granulationData.verified_by"
+                      [ngModelOptions]="{standalone: true}"
+                      class="singleselect">
+                    </app-ng-multiselect-dropdown>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-3 mb-3">
+                  <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" class="form-control" [(ngModel)]="granulationData.date">
+                  </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <div class="form-group">
+                    <label>Status</label>
+                    <select class="form-control" [(ngModel)]="granulationData.status">
+                      <option *ngFor="let s of granulationStatusOptions" [value]="s">{{ s }}</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <div class="form-group">
+                    <label>Remarks</label>
+                    <textarea class="form-control" [(ngModel)]="granulationData.remarks" rows="2" placeholder="Any deviations or observations"></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- ════ Tableting / Compression ════ -->
+      <ng-container *ngIf="isTabletingPhase">
+        <div class="phase-form">
+          <div class="phase-section-title">
+            <span class="phase-title-bar"></span>
+            <strong>Tableting / Compression Log</strong>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-header" style="background:#f8f9fa;font-weight:600;font-size:0.85rem;color:#495057;">
+              Machine Setup
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Machine Name / No.</label>
+                    <input type="text" class="form-control" [(ngModel)]="tabletingData.machine_name" placeholder="e.g. Rotary Tablet Press #2">
+                  </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Tooling Type</label>
+                    <input type="text" class="form-control" [(ngModel)]="tabletingData.tooling_type" placeholder="e.g. Standard Round Concave">
+                  </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Punch Size (mm)</label>
+                    <input type="text" class="form-control" [(ngModel)]="tabletingData.punch_size" placeholder="e.g. 8 mm">
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-3 mb-3">
+                  <div class="form-group">
+                    <label>Performed By</label>
+                    <app-ng-multiselect-dropdown
+                      [placeholder]="'— Select —'"
+                      [settings]="userDropdownSettings"
+                      [data]="userOptions"
+                      [(ngModel)]="tabletingData.performed_by"
+                      [ngModelOptions]="{standalone: true}"
+                      class="singleselect">
+                    </app-ng-multiselect-dropdown>
+                  </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <div class="form-group">
+                    <label>Verified By</label>
+                    <app-ng-multiselect-dropdown
+                      [placeholder]="'— Select —'"
+                      [settings]="userDropdownSettings"
+                      [data]="userOptions"
+                      [(ngModel)]="tabletingData.verified_by"
+                      [ngModelOptions]="{standalone: true}"
+                      class="singleselect">
+                    </app-ng-multiselect-dropdown>
+                  </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" class="form-control" [(ngModel)]="tabletingData.date">
+                  </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <div class="form-group">
+                    <label>Status</label>
+                    <select class="form-control" [(ngModel)]="tabletingData.status">
+                      <option *ngFor="let s of tabletingStatusOptions" [value]="s">{{ s }}</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-header" style="background:#f8f9fa;font-weight:600;font-size:0.85rem;color:#495057;display:flex;justify-content:space-between;align-items:center;">
+              <span>In-Process Checks</span>
+              <button class="btn-add-row" (click)="addTabletingRow()"><i class="fa fa-plus mr-1"></i> Add</button>
+            </div>
+            <div class="card-body p-0">
+              <div class="dispensing-table-wrap">
+                <table class="dispensing-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Time</th>
+                      <th>Avg. Wt. (mg)</th>
+                      <th>Hardness (kP)</th>
+                      <th>Thickness (mm)</th>
+                      <th>Friability (%)</th>
+                      <th>Disintegration (min)</th>
+                      <th>Status</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let row of tabletingRows; let i = index">
+                      <td class="cell-num">{{ i + 1 }}</td>
+                      <td><input type="time" class="disp-input" [(ngModel)]="row.time"></td>
+                      <td><input type="number" class="disp-input disp-input-num" step="0.1" [(ngModel)]="row.avg_weight" placeholder="—"></td>
+                      <td><input type="number" class="disp-input disp-input-num" step="0.1" [(ngModel)]="row.hardness" placeholder="—"></td>
+                      <td><input type="number" class="disp-input disp-input-num" step="0.01" [(ngModel)]="row.thickness" placeholder="—"></td>
+                      <td><input type="number" class="disp-input disp-input-num" step="0.01" [(ngModel)]="row.friability" placeholder="—"></td>
+                      <td><input type="number" class="disp-input disp-input-num" step="0.1" [(ngModel)]="row.disintegration" placeholder="—"></td>
+                      <td>
+                        <select class="disp-input" style="min-width:90px;" [(ngModel)]="row.status">
+                          <option *ngFor="let s of tabletingStatusOptions" [value]="s">{{ s }}</option>
+                        </select>
+                      </td>
+                      <td>
+                        <button class="btn btn-sm btn-link text-danger p-0" *ngIf="tabletingRows.length > 1" (click)="removeTabletingRow(i)">
+                          <i class="fa fa-times"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-body">
+              <div class="form-group mb-0">
+                <label>Remarks</label>
+                <textarea class="form-control" [(ngModel)]="tabletingData.remarks" rows="2" placeholder="Any deviations or observations"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- ════ Packaging ════ -->
+      <ng-container *ngIf="isPackagingPhase">
+        <div class="phase-form">
+          <div class="phase-section-title">
+            <span class="phase-title-bar"></span>
+            <strong>Packaging Log</strong>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-header" style="background:#f8f9fa;font-weight:600;font-size:0.85rem;color:#495057;">
+              Packaging Setup
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Packaging Type</label>
+                    <select class="form-control" [(ngModel)]="packagingData.packaging_type">
+                      <option value="">— Select —</option>
+                      <option *ngFor="let opt of packagingTypeOptions" [value]="opt">{{ opt }}</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Line No.</label>
+                    <input type="text" class="form-control" [(ngModel)]="packagingData.line_no" placeholder="e.g. Line-1">
+                  </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Batch No. on Label</label>
+                    <input type="text" class="form-control" [(ngModel)]="packagingData.batch_printed_on_label" placeholder="Verify printed batch no.">
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Expiry Date on Label</label>
+                    <input type="text" class="form-control" [(ngModel)]="packagingData.expiry_printed_on_label" placeholder="e.g. 03/2028">
+                  </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Label Reconciliation (units)</label>
+                    <input type="number" class="form-control" [(ngModel)]="packagingData.label_reconciliation" placeholder="—">
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-3 mb-3">
+                  <div class="form-group">
+                    <label>Start Time</label>
+                    <input type="datetime-local" class="form-control" [(ngModel)]="packagingData.start_time">
+                  </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <div class="form-group">
+                    <label>End Time</label>
+                    <input type="datetime-local" class="form-control" [(ngModel)]="packagingData.end_time">
+                  </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <div class="form-group">
+                    <label>Performed By</label>
+                    <app-ng-multiselect-dropdown
+                      [placeholder]="'— Select —'"
+                      [settings]="userDropdownSettings"
+                      [data]="userOptions"
+                      [(ngModel)]="packagingData.performed_by"
+                      [ngModelOptions]="{standalone: true}"
+                      class="singleselect">
+                    </app-ng-multiselect-dropdown>
+                  </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <div class="form-group">
+                    <label>Verified By</label>
+                    <app-ng-multiselect-dropdown
+                      [placeholder]="'— Select —'"
+                      [settings]="userDropdownSettings"
+                      [data]="userOptions"
+                      [(ngModel)]="packagingData.verified_by"
+                      [ngModelOptions]="{standalone: true}"
+                      class="singleselect">
+                    </app-ng-multiselect-dropdown>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-3 mb-3">
+                  <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" class="form-control" [(ngModel)]="packagingData.date">
+                  </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <div class="form-group">
+                    <label>Status</label>
+                    <select class="form-control" [(ngModel)]="packagingData.status">
+                      <option *ngFor="let s of packagingStatusOptions" [value]="s">{{ s }}</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-header" style="background:#f8f9fa;font-weight:600;font-size:0.85rem;color:#495057;display:flex;justify-content:space-between;align-items:center;">
+              <span>Hourly Packaging Checks</span>
+              <button class="btn-add-row" (click)="addPackagingLine()"><i class="fa fa-plus mr-1"></i> Add</button>
+            </div>
+            <div class="card-body p-0">
+              <div class="dispensing-table-wrap">
+                <table class="dispensing-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Time</th>
+                      <th>Units Packed</th>
+                      <th>Rejected Units</th>
+                      <th>Label Checked</th>
+                      <th>Seal Integrity</th>
+                      <th>Status</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let line of packagingLines; let i = index">
+                      <td class="cell-num">{{ i + 1 }}</td>
+                      <td><input type="time" class="disp-input" [(ngModel)]="line.time"></td>
+                      <td><input type="number" class="disp-input disp-input-num" [(ngModel)]="line.units_packed" placeholder="—"></td>
+                      <td><input type="number" class="disp-input disp-input-num" [(ngModel)]="line.rejected_units" placeholder="—"></td>
+                      <td class="cell-num">
+                        <input type="checkbox" class="lc-checkbox" [(ngModel)]="line.label_checked">
+                      </td>
+                      <td>
+                        <select class="disp-input" style="min-width:80px;" [(ngModel)]="line.seal_integrity">
+                          <option value="Pass">Pass</option>
+                          <option value="Fail">Fail</option>
+                        </select>
+                      </td>
+                      <td>
+                        <select class="disp-input" style="min-width:90px;" [(ngModel)]="line.status">
+                          <option *ngFor="let s of packagingStatusOptions" [value]="s">{{ s }}</option>
+                        </select>
+                      </td>
+                      <td>
+                        <button class="btn btn-sm btn-link text-danger p-0" *ngIf="packagingLines.length > 1" (click)="removePackagingLine(i)">
+                          <i class="fa fa-times"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-body">
+              <div class="form-group mb-0">
+                <label>Remarks</label>
+                <textarea class="form-control" [(ngModel)]="packagingData.remarks" rows="2" placeholder="Any deviations or observations"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- ════ Material Verification ════ -->
+      <ng-container *ngIf="isMaterialVerifyPhase">
+        <div class="phase-form">
+          <div class="phase-section-title">
+            <span class="phase-title-bar"></span>
+            <strong>Material Verification</strong>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-header" style="background:#f8f9fa;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:0.85rem;color:#495057;">
+              <span>Materials</span>
+              <button class="btn-add-row" (click)="addMaterialVerifyRow()"><i class="fa fa-plus mr-1"></i> Add Material</button>
+            </div>
+            <div class="card-body p-0">
+              <div class="dispensing-table-wrap">
+                <table class="dispensing-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Material Name</th>
+                      <th>Code</th>
+                      <th>Batch No.</th>
+                      <th>Mfg Date</th>
+                      <th>Expiry Date</th>
+                      <th>Qty</th>
+                      <th>UOM</th>
+                      <th>COA</th>
+                      <th>Label</th>
+                      <th>Container</th>
+                      <th>AR No.</th>
+                      <th>Status</th>
+                      <th>Remarks</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let row of materialVerifyRows; let i = index">
+                      <td class="cell-num">{{ i + 1 }}</td>
+                      <td><input type="text" class="disp-input" [(ngModel)]="row.material_name" placeholder="Name"></td>
+                      <td><input type="text" class="disp-input" [(ngModel)]="row.material_code" placeholder="—"></td>
+                      <td><input type="text" class="disp-input" [(ngModel)]="row.batch_no" placeholder="—"></td>
+                      <td><input type="date" class="disp-input" [(ngModel)]="row.mfg_date"></td>
+                      <td><input type="date" class="disp-input" [(ngModel)]="row.expiry_date"></td>
+                      <td><input type="number" class="disp-input disp-input-num" step="0.01" [(ngModel)]="row.qty_received" placeholder="—"></td>
+                      <td><input type="text" class="disp-input" style="max-width:60px;" [(ngModel)]="row.uom" placeholder="kg"></td>
+                      <td class="cell-num"><input type="checkbox" class="lc-checkbox" [(ngModel)]="row.coa_received"></td>
+                      <td class="cell-num"><input type="checkbox" class="lc-checkbox" [(ngModel)]="row.label_verified"></td>
+                      <td class="cell-num"><input type="checkbox" class="lc-checkbox" [(ngModel)]="row.container_intact"></td>
+                      <td><input type="text" class="disp-input" [(ngModel)]="row.ar_no" placeholder="—"></td>
+                      <td>
+                        <select class="disp-input" style="min-width:90px;" [(ngModel)]="row.status">
+                          <option *ngFor="let s of verificationStatusOptions" [value]="s">{{ s }}</option>
+                        </select>
+                      </td>
+                      <td><input type="text" class="disp-input" [(ngModel)]="row.remarks" placeholder="—"></td>
+                      <td>
+                        <button class="btn btn-sm btn-link text-danger p-0" *ngIf="materialVerifyRows.length > 1" (click)="removeMaterialVerifyRow(i)">
+                          <i class="fa fa-times"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-header" style="background:#f8f9fa;font-weight:600;font-size:0.85rem;color:#495057;">Sign-off</div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-3 mb-3">
+                  <div class="form-group">
+                    <label>Performed By</label>
+                    <app-ng-multiselect-dropdown
+                      [placeholder]="'— Select —'"
+                      [settings]="userDropdownSettings"
+                      [data]="userOptions"
+                      [(ngModel)]="materialVerifyMeta.performed_by"
+                      [ngModelOptions]="{standalone: true}"
+                      class="singleselect">
+                    </app-ng-multiselect-dropdown>
+                  </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <div class="form-group">
+                    <label>Verified By</label>
+                    <app-ng-multiselect-dropdown
+                      [placeholder]="'— Select —'"
+                      [settings]="userDropdownSettings"
+                      [data]="userOptions"
+                      [(ngModel)]="materialVerifyMeta.verified_by"
+                      [ngModelOptions]="{standalone: true}"
+                      class="singleselect">
+                    </app-ng-multiselect-dropdown>
+                  </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" class="form-control" [(ngModel)]="materialVerifyMeta.date">
+                  </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <div class="form-group">
+                    <label>Remarks</label>
+                    <input type="text" class="form-control" [(ngModel)]="materialVerifyMeta.remarks" placeholder="—">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- ════ Equipment Readiness ════ -->
+      <ng-container *ngIf="isEquipmentReadinessPhase">
+        <div class="phase-form">
+          <div class="phase-section-title">
+            <span class="phase-title-bar"></span>
+            <strong>Equipment Readiness</strong>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-header" style="background:#f8f9fa;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:0.85rem;color:#495057;">
+              <span>Equipment Status</span>
+            </div>
+            <div class="card-body p-0">
+              <div class="dispensing-table-wrap">
+                <table class="dispensing-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Equipment Name</th>
+                      <th>Equipment ID</th>
+                      <th>Last Calibration</th>
+                      <th>Next Cal. Due</th>
+                      <th>Last Qualification</th>
+                      <th>Cleaned Tag</th>
+                      <th>Cal. Valid</th>
+                      <th>Status</th>
+                      <th>Remarks</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let row of equipmentReadinessRows; let i = index">
+                      <td class="cell-num">{{ i + 1 }}</td>
+                      <td><input type="text" class="disp-input" [(ngModel)]="row.equipment_name" placeholder="Name"></td>
+                      <td><input type="text" class="disp-input" [(ngModel)]="row.equipment_id" placeholder="ID"></td>
+                      <td><input type="date" class="disp-input" [(ngModel)]="row.last_calibration_date"></td>
+                      <td><input type="date" class="disp-input" [(ngModel)]="row.next_calibration_due"></td>
+                      <td><input type="text" class="disp-input" [(ngModel)]="row.last_qualification" placeholder="OQ/PQ ref"></td>
+                      <td class="cell-num"><input type="checkbox" class="lc-checkbox" [(ngModel)]="row.cleaned_status_tag"></td>
+                      <td class="cell-num"><input type="checkbox" class="lc-checkbox" [(ngModel)]="row.calibration_valid"></td>
+                      <td>
+                        <select class="disp-input" style="min-width:120px;" [(ngModel)]="row.status">
+                          <option *ngFor="let s of readinessStatusOptions" [value]="s">{{ s }}</option>
+                        </select>
+                      </td>
+                      <td><input type="text" class="disp-input" [(ngModel)]="row.remarks" placeholder="—"></td>
+                      <td>
+                        <button class="btn btn-sm btn-link text-danger p-0" *ngIf="equipmentReadinessRows.length > 1" (click)="removeEquipmentReadinessRow(i)">
+                          <i class="fa fa-times"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-header" style="background:#f8f9fa;font-weight:600;font-size:0.85rem;color:#495057;">Sign-off</div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Performed By</label>
+                    <app-ng-multiselect-dropdown
+                      [placeholder]="'— Select —'"
+                      [settings]="userDropdownSettings"
+                      [data]="userOptions"
+                      [(ngModel)]="equipmentReadinessMeta.performed_by"
+                      [ngModelOptions]="{standalone: true}"
+                      class="singleselect">
+                    </app-ng-multiselect-dropdown>
+                  </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Verified By</label>
+                    <app-ng-multiselect-dropdown
+                      [placeholder]="'— Select —'"
+                      [settings]="userDropdownSettings"
+                      [data]="userOptions"
+                      [(ngModel)]="equipmentReadinessMeta.verified_by"
+                      [ngModelOptions]="{standalone: true}"
+                      class="singleselect">
+                    </app-ng-multiselect-dropdown>
+                  </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" class="form-control" [(ngModel)]="equipmentReadinessMeta.date">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- ════ Environmental Conditions ════ -->
+      <ng-container *ngIf="isEnvConditionPhase">
+        <div class="phase-form">
+          <div class="phase-section-title">
+            <span class="phase-title-bar"></span>
+            <strong>Environmental Conditions</strong>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-header" style="background:#f8f9fa;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:0.85rem;color:#495057;">
+              <span>Hourly Readings</span>
+              <button class="btn-add-row" (click)="addEnvConditionRow()"><i class="fa fa-plus mr-1"></i> Add Reading</button>
+            </div>
+            <div class="card-body p-0">
+              <div class="dispensing-table-wrap">
+                <table class="dispensing-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Time</th>
+                      <th>Area</th>
+                      <th>Temp (°C)</th>
+                      <th>Humidity (%RH)</th>
+                      <th>ΔP (Pa)</th>
+                      <th>Particle Count (>0.5μm)</th>
+                      <th>Status</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let row of envConditionRows; let i = index">
+                      <td class="cell-num">{{ i + 1 }}</td>
+                      <td><input type="time" class="disp-input" [(ngModel)]="row.time"></td>
+                      <td><input type="text" class="disp-input" [(ngModel)]="row.area" placeholder="e.g. Granulation"></td>
+                      <td><input type="number" class="disp-input disp-input-num" step="0.1" [(ngModel)]="row.temperature" placeholder="—"></td>
+                      <td><input type="number" class="disp-input disp-input-num" step="0.1" [(ngModel)]="row.humidity" placeholder="—"></td>
+                      <td><input type="number" class="disp-input disp-input-num" step="0.1" [(ngModel)]="row.diff_pressure" placeholder="—"></td>
+                      <td><input type="number" class="disp-input disp-input-num" [(ngModel)]="row.particle_count" placeholder="—"></td>
+                      <td>
+                        <select class="disp-input" style="min-width:120px;" [(ngModel)]="row.status">
+                          <option value="Within Limit">Within Limit</option>
+                          <option value="Out of Limit">Out of Limit</option>
+                        </select>
+                      </td>
+                      <td>
+                        <button class="btn btn-sm btn-link text-danger p-0" *ngIf="envConditionRows.length > 1" (click)="removeEnvConditionRow(i)">
+                          <i class="fa fa-times"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-header" style="background:#f8f9fa;font-weight:600;font-size:0.85rem;color:#495057;">Sign-off</div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Performed By</label>
+                    <app-ng-multiselect-dropdown
+                      [placeholder]="'— Select —'"
+                      [settings]="userDropdownSettings"
+                      [data]="userOptions"
+                      [(ngModel)]="envConditionMeta.performed_by"
+                      [ngModelOptions]="{standalone: true}"
+                      class="singleselect">
+                    </app-ng-multiselect-dropdown>
+                  </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Verified By</label>
+                    <app-ng-multiselect-dropdown
+                      [placeholder]="'— Select —'"
+                      [settings]="userDropdownSettings"
+                      [data]="userOptions"
+                      [(ngModel)]="envConditionMeta.verified_by"
+                      [ngModelOptions]="{standalone: true}"
+                      class="singleselect">
+                    </app-ng-multiselect-dropdown>
+                  </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" class="form-control" [(ngModel)]="envConditionMeta.date">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- ════ Manufacturing Steps ════ -->
+      <ng-container *ngIf="isMfgStepsPhase">
+        <div class="phase-form">
+          <div class="phase-section-title">
+            <span class="phase-title-bar"></span>
+            <strong>Manufacturing Steps</strong>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-header" style="background:#f8f9fa;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:0.85rem;color:#495057;">
+              <span>Process Steps</span>
+              <button class="btn-add-row" (click)="addMfgStepRow()"><i class="fa fa-plus mr-1"></i> Add</button>
+            </div>
+            <div class="card-body p-0">
+              <div class="dispensing-table-wrap">
+                <table class="dispensing-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Step No.</th>
+                      <th>Description</th>
+                      <th>Set Value</th>
+                      <th>Actual Value</th>
+                      <th>Start Time</th>
+                      <th>End Time</th>
+                      <th>Performed By</th>
+                      <th>Verified By</th>
+                      <th>Status</th>
+                      <th>Remarks</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let row of mfgStepsRows; let i = index">
+                      <td class="cell-num">{{ i + 1 }}</td>
+                      <td><input type="text" class="disp-input" style="max-width:70px;" [(ngModel)]="row.step_no" placeholder="1"></td>
+                      <td><input type="text" class="disp-input" style="min-width:180px;" [(ngModel)]="row.description" placeholder="What to do"></td>
+                      <td><input type="text" class="disp-input" [(ngModel)]="row.set_value" placeholder="—"></td>
+                      <td><input type="text" class="disp-input" [(ngModel)]="row.actual_value" placeholder="—"></td>
+                      <td><input type="time" class="disp-input" [(ngModel)]="row.start_time"></td>
+                      <td><input type="time" class="disp-input" [(ngModel)]="row.end_time"></td>
+                      <td><input type="text" class="disp-input" [(ngModel)]="row.performed_by" placeholder="Name"></td>
+                      <td><input type="text" class="disp-input" [(ngModel)]="row.verified_by" placeholder="Name"></td>
+                      <td>
+                        <select class="disp-input" style="min-width:110px;" [(ngModel)]="row.status">
+                          <option *ngFor="let s of stepStatusOptions" [value]="s">{{ s }}</option>
+                        </select>
+                      </td>
+                      <td><input type="text" class="disp-input" [(ngModel)]="row.remarks" placeholder="—"></td>
+                      <td>
+                        <button class="btn btn-sm btn-link text-danger p-0" *ngIf="mfgStepsRows.length > 1" (click)="removeMfgStepRow(i)">
+                          <i class="fa fa-times"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-header" style="background:#f8f9fa;font-weight:600;font-size:0.85rem;color:#495057;">Sign-off</div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-3 mb-3">
+                  <div class="form-group">
+                    <label>Performed By</label>
+                    <app-ng-multiselect-dropdown
+                      [placeholder]="'— Select —'"
+                      [settings]="userDropdownSettings"
+                      [data]="userOptions"
+                      [(ngModel)]="mfgStepsMeta.performed_by"
+                      [ngModelOptions]="{standalone: true}"
+                      class="singleselect">
+                    </app-ng-multiselect-dropdown>
+                  </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <div class="form-group">
+                    <label>Verified By</label>
+                    <app-ng-multiselect-dropdown
+                      [placeholder]="'— Select —'"
+                      [settings]="userDropdownSettings"
+                      [data]="userOptions"
+                      [(ngModel)]="mfgStepsMeta.verified_by"
+                      [ngModelOptions]="{standalone: true}"
+                      class="singleselect">
+                    </app-ng-multiselect-dropdown>
+                  </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" class="form-control" [(ngModel)]="mfgStepsMeta.date">
+                  </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <div class="form-group">
+                    <label>Remarks</label>
+                    <input type="text" class="form-control" [(ngModel)]="mfgStepsMeta.remarks" placeholder="—">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- ════ Deviations ════ -->
+      <ng-container *ngIf="isDeviationsPhase">
+        <div class="phase-form">
+          <div class="phase-section-title" style="justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="phase-title-bar"></span>
+              <strong>Deviations</strong>
+            </div>
+            <button class="btn-add-row" (click)="addDeviationRow()"><i class="fa fa-plus mr-1"></i> Add</button>
+          </div>
+
+          <div *ngIf="deviationsRows.length === 0" class="placeholder-content">
+            <p class="mb-1" style="font-size:0.9rem;">No deviations recorded for this batch.</p>
+            <p class="mb-0 text-muted" style="font-size:0.82rem;">Click "Log Deviation" if a deviation occurs during the process.</p>
+          </div>
+
+          <div *ngFor="let dev of deviationsRows; let i = index" class="equipment-card">
+            <div class="equipment-card-header">
+              <span>Deviation #{{ i + 1 }}</span>
+              <button class="btn-remove-eq" (click)="removeDeviationRow(i)"><i class="fa fa-times"></i></button>
+            </div>
+            <div class="equipment-card-body">
+              <div class="row">
+                <div class="col-md-3 mb-3">
+                  <div class="form-group">
+                    <label>Deviation No.</label>
+                    <input type="text" class="form-control" [(ngModel)]="dev.deviation_no" placeholder="DEV-2026-001">
+                  </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" class="form-control" [(ngModel)]="dev.date">
+                  </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <div class="form-group">
+                    <label>Stage / Phase</label>
+                    <input type="text" class="form-control" [(ngModel)]="dev.stage" placeholder="e.g. Granulation">
+                  </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <div class="form-group">
+                    <label>Severity</label>
+                    <select class="form-control" [(ngModel)]="dev.severity">
+                      <option *ngFor="let s of deviationSeverityOptions" [value]="s">{{ s }}</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-12 mb-3">
+                  <div class="form-group">
+                    <label>Description</label>
+                    <textarea class="form-control" rows="2" [(ngModel)]="dev.description" placeholder="What happened?"></textarea>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <div class="form-group">
+                    <label>Impact Assessment</label>
+                    <textarea class="form-control" rows="2" [(ngModel)]="dev.impact_assessment" placeholder="Impact on quality, safety, efficacy"></textarea>
+                  </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <div class="form-group">
+                    <label>Root Cause</label>
+                    <textarea class="form-control" rows="2" [(ngModel)]="dev.root_cause" placeholder="Why did it happen?"></textarea>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <div class="form-group">
+                    <label>Corrective Action (CAPA)</label>
+                    <textarea class="form-control" rows="2" [(ngModel)]="dev.corrective_action" placeholder="Immediate fix"></textarea>
+                  </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <div class="form-group">
+                    <label>Preventive Action</label>
+                    <textarea class="form-control" rows="2" [(ngModel)]="dev.preventive_action" placeholder="Long-term prevention"></textarea>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Reported By</label>
+                    <input type="text" class="form-control" [(ngModel)]="dev.reported_by" placeholder="Name">
+                  </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Reviewed By (QA)</label>
+                    <input type="text" class="form-control" [(ngModel)]="dev.reviewed_by" placeholder="Name">
+                  </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <div class="form-group">
+                    <label>Status</label>
+                    <select class="form-control" [(ngModel)]="dev.status">
+                      <option *ngFor="let s of deviationStatusOptions" [value]="s">{{ s }}</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- ════ QA Review & Release ════ -->
+      <ng-container *ngIf="isQaReleasePhase">
+        <div class="phase-form">
+          <div class="phase-section-title">
+            <span class="phase-title-bar"></span>
+            <strong>QA Review &amp; Release</strong>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-header" style="background:#f8f9fa;font-weight:600;font-size:0.85rem;color:#495057;">Review Checklist</div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-6 mb-2">
+                  <label class="d-flex align-items-center" style="font-weight:500;cursor:pointer;">
+                    <input type="checkbox" class="lc-checkbox mr-2" [(ngModel)]="qaReleaseData.bmr_review_complete">
+                    BMR Review Complete
+                  </label>
+                </div>
+                <div class="col-md-6 mb-2">
+                  <label class="d-flex align-items-center" style="font-weight:500;cursor:pointer;">
+                    <input type="checkbox" class="lc-checkbox mr-2" [(ngModel)]="qaReleaseData.deviations_closed">
+                    All Deviations Closed
+                  </label>
+                </div>
+                <div class="col-md-6 mb-2">
+                  <label class="d-flex align-items-center" style="font-weight:500;cursor:pointer;">
+                    <input type="checkbox" class="lc-checkbox mr-2" [(ngModel)]="qaReleaseData.ipc_results_within_limits">
+                    IPC Results Within Limits
+                  </label>
+                </div>
+                <div class="col-md-6 mb-2">
+                  <label class="d-flex align-items-center" style="font-weight:500;cursor:pointer;">
+                    <input type="checkbox" class="lc-checkbox mr-2" [(ngModel)]="qaReleaseData.yield_within_limits">
+                    Yield Within Limits
+                  </label>
+                </div>
+                <div class="col-md-6 mb-2">
+                  <label class="d-flex align-items-center" style="font-weight:500;cursor:pointer;">
+                    <input type="checkbox" class="lc-checkbox mr-2" [(ngModel)]="qaReleaseData.packaging_inspection_complete">
+                    Packaging Inspection Complete
+                  </label>
+                </div>
+                <div class="col-md-6 mb-2">
+                  <label class="d-flex align-items-center" style="font-weight:500;cursor:pointer;">
+                    <input type="checkbox" class="lc-checkbox mr-2" [(ngModel)]="qaReleaseData.coa_attached">
+                    Certificate of Analysis (CoA) Attached
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-header" style="background:#f8f9fa;font-weight:600;font-size:0.85rem;color:#495057;">Final Release</div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <div class="form-group">
+                    <label>Reviewer Name</label>
+                    <input type="text" class="form-control" [(ngModel)]="qaReleaseData.reviewer_name" placeholder="QA reviewer">
+                  </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <div class="form-group">
+                    <label>QA Decision</label>
+                    <select class="form-control" [(ngModel)]="qaReleaseData.qa_decision">
+                      <option *ngFor="let s of qaDecisionOptions" [value]="s">{{ s }}</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-12 mb-3">
+                  <div class="form-group">
+                    <label>Reviewer Comments</label>
+                    <textarea class="form-control" rows="3" [(ngModel)]="qaReleaseData.reviewer_comments" placeholder="Notes, conditions of release, observations"></textarea>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-3 mb-3">
+                  <div class="form-group">
+                    <label>Release Date</label>
+                    <input type="date" class="form-control" [(ngModel)]="qaReleaseData.release_date">
+                  </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <div class="form-group">
+                    <label>Released By</label>
+                    <input type="text" class="form-control" [(ngModel)]="qaReleaseData.released_by" placeholder="Name">
+                  </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <div class="form-group">
+                    <label>Authorized Signatory</label>
+                    <input type="text" class="form-control" [(ngModel)]="qaReleaseData.authorized_signatory" placeholder="Name">
+                  </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <div class="form-group">
+                    <label>Batch Disposition</label>
+                    <input type="text" class="form-control" [(ngModel)]="qaReleaseData.batch_disposition" placeholder="e.g. Released for sale">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- ════ Other Phases placeholder ════ -->
+      <ng-container *ngIf="!isKnownPhase">
+        <div class="phase-form">
+          <div class="phase-section-title">
+            <span class="phase-title-bar"></span>
+            <strong>{{ currentPhase.name }}</strong>
+          </div>
+          <div class="placeholder-content">
+            <p class="mb-1" style="font-size:0.9rem;">Content for <strong>{{ currentPhase.name }}</strong> will be available here.</p>
+            <p class="mb-0 text-muted" style="font-size:0.82rem;">Step {{ currentPhaseIndex + 1 }} of {{ phases.length }}</p>
+          </div>
+        </div>
+      </ng-container>
+
+    </ng-container>
+  </div>
+
+  <!-- ── Footer ── -->
+  <div class="bmr-form-footer">
+    <!-- <button class="bmr-footer-btn bmr-footer-btn-secondary" (click)="previousPhase()" [disabled]="currentPhaseIndex === 0">
+      <i class="fa fa-chevron-left mr-1"></i> Previous
+    </button> -->
+
+    <div class="footer-spacer"></div>
+
+    <button *ngIf="isWeighDispensePhase" class="bmr-footer-btn bmr-footer-btn-save"
+            (click)="saveDispensing()" [disabled]="dispensingSaving">
+      <i class="fa {{ dispensingSaving ? 'fa-spinner fa-spin' : 'fa-plus' }} mr-1"></i>{{ dispensingSaving ? 'Saving…' : 'Add' }}
+    </button>
+    <button *ngIf="isEquipmentCleaningPhase" class="bmr-footer-btn bmr-footer-btn-save"
+            (click)="saveEquipmentCleaning()" [disabled]="equipmentSaving">
+      <i class="fa {{ equipmentSaving ? 'fa-spinner fa-spin' : 'fa-plus' }} mr-1"></i>{{ equipmentSaving ? 'Saving…' : 'Add' }}
+    </button>
+    <button *ngIf="isLineClearancePhase" class="bmr-footer-btn bmr-footer-btn-save"
+            (click)="saveLineClearance()" [disabled]="lineClearanceSaving">
+      <i class="fa {{ lineClearanceSaving ? 'fa-spinner fa-spin' : 'fa-plus' }} mr-1"></i>{{ lineClearanceSaving ? 'Saving…' : 'Add' }}
+    </button>
+    <button *ngIf="isIpcPhase" class="bmr-footer-btn bmr-footer-btn-save"
+            (click)="saveIpc()" [disabled]="ipcSaving">
+      <i class="fa {{ ipcSaving ? 'fa-spinner fa-spin' : 'fa-plus' }} mr-1"></i>{{ ipcSaving ? 'Saving…' : 'Add' }}
+    </button>
+    <button *ngIf="isYieldPhase" class="bmr-footer-btn bmr-footer-btn-save"
+            (click)="saveYield()" [disabled]="yieldSaving">
+      <i class="fa {{ yieldSaving ? 'fa-spinner fa-spin' : 'fa-plus' }} mr-1"></i>{{ yieldSaving ? 'Saving…' : 'Add' }}
+    </button>
+    <button *ngIf="isMaterialVerifyPhase" class="bmr-footer-btn bmr-footer-btn-save"
+            (click)="saveMaterialVerify()" [disabled]="materialVerifySaving">
+      <i class="fa {{ materialVerifySaving ? 'fa-spinner fa-spin' : 'fa-plus' }} mr-1"></i>{{ materialVerifySaving ? 'Saving…' : 'Add' }}
+    </button>
+    <button *ngIf="isEquipmentReadinessPhase" class="bmr-footer-btn bmr-footer-btn-save"
+            (click)="saveEquipmentReadiness()" [disabled]="equipmentReadinessSaving">
+      <i class="fa {{ equipmentReadinessSaving ? 'fa-spinner fa-spin' : 'fa-plus' }} mr-1"></i>{{ equipmentReadinessSaving ? 'Saving…' : 'Add' }}
+    </button>
+    <button *ngIf="isEnvConditionPhase" class="bmr-footer-btn bmr-footer-btn-save"
+            (click)="saveEnvCondition()" [disabled]="envConditionSaving">
+      <i class="fa {{ envConditionSaving ? 'fa-spinner fa-spin' : 'fa-plus' }} mr-1"></i>{{ envConditionSaving ? 'Saving…' : 'Add' }}
+    </button>
+    <button *ngIf="isMfgStepsPhase" class="bmr-footer-btn bmr-footer-btn-save"
+            (click)="saveMfgSteps()" [disabled]="mfgStepsSaving">
+      <i class="fa {{ mfgStepsSaving ? 'fa-spinner fa-spin' : 'fa-plus' }} mr-1"></i>{{ mfgStepsSaving ? 'Saving…' : 'Add' }}
+    </button>
+    <button *ngIf="isDeviationsPhase" class="bmr-footer-btn bmr-footer-btn-save"
+            (click)="saveDeviations()" [disabled]="deviationsSaving">
+      <i class="fa {{ deviationsSaving ? 'fa-spinner fa-spin' : 'fa-plus' }} mr-1"></i>{{ deviationsSaving ? 'Saving…' : 'Add' }}
+    </button>
+    <button *ngIf="isQaReleasePhase" class="bmr-footer-btn bmr-footer-btn-save"
+            (click)="saveQaRelease()" [disabled]="qaReleaseSaving">
+      <i class="fa {{ qaReleaseSaving ? 'fa-spinner fa-spin' : 'fa-plus' }} mr-1"></i>{{ qaReleaseSaving ? 'Saving…' : 'Add' }}
+    </button>
+
+    <!-- <button class="bmr-footer-btn bmr-footer-btn-primary" (click)="nextPhase()" [disabled]="currentPhaseIndex === phases.length - 1">
+      Next <i class="fa fa-chevron-right ml-1"></i>
+    </button> -->
+  </div>
+
+</ng-container>

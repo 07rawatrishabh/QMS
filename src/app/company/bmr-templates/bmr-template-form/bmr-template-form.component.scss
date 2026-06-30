@@ -1,0 +1,180 @@
+/* Materials Grid Styling */
+.materials-grid {
+  width: 100%;
+}
+
+.materials-grid-header {
+  display: grid;
+  grid-template-columns: minmax(320px, 1fr) 160px 80px;
+  gap: 16px;
+  margin-bottom: 6px;
+
+  div {
+    font-weight: 500; /* Slightly bolder for readability but not overly dark */
+    color: #4b5563; /* Subtle gray */
+    font-size: 13px;
+  }
+}
+
+.materials-grid-row {
+  display: grid;
+  grid-template-columns: minmax(320px, 1fr) 160px 80px;
+  gap: 16px;
+  margin-bottom: 12px;
+  align-items: center;
+}
+
+/* Custom Add Material Button */
+.btn-add-material {
+  background: white;
+  color: #3b82f6;
+  border: 1px solid #3b82f6;
+  border-radius: 4px;
+  padding: 5px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover {
+    background: #eff6ff;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+/* Custom Remove Button */
+.btn-remove-material {
+  background: white;
+  color: #ef4444; /* Soft red for remove action */
+  border: 1px solid #fca5a5;
+  border-radius: 4px;
+  padding: 6px 10px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  width: 100%;
+  text-align: center;
+
+  &:hover {
+    background: #fef2f2;
+    border-color: #ef4444;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.grid-col-material, .grid-col-qty {
+  .tt-select, .tt-control {
+    height: 38px; /* More compact height */
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    color: #1f2937;
+    font-size: 13px;
+    padding: 0 10px;
+    background-color: #fff;
+    width: 100%;
+    
+    &:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+      outline: none;
+    }
+
+    &::placeholder {
+      color: #9ca3af;
+    }
+  }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 20px;
+  background: #f9fafb;
+  border: 1px dashed #d1d5db;
+  border-radius: 6px;
+  color: #6b7280;
+  font-size: 13px;
+  font-style: italic;
+}
+
+/* Global Form Style Consistency */
+.tt-form-grid {
+  gap: 16px 20px; /* Reduced vertical gap */
+}
+
+.tt-field-block {
+  margin-bottom: 0;
+}
+
+.tt-label {
+  font-size: 13px; /* Slightly smaller for compactness */
+  font-weight: 500;
+  color: #374151; /* Clean slate color */
+  display: block;
+  margin-bottom: 4px; /* Reduced margin */
+}
+
+.tt-control, .tt-select {
+  height: 38px; /* Compact height */
+  background: #fff;
+  border: 1px solid #d1d5db;
+  border-radius: 4px; /* Slightly sharper corners */
+  font-size: 13px;
+  padding: 0 10px;
+  color: #1f2937;
+  
+  &:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+    outline: none;
+  }
+}
+
+.tt-textarea {
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  padding: 8px 10px;
+  font-size: 13px;
+  width: 100%;
+  background: #fff;
+  color: #1f2937;
+  
+  &:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+    outline: none;
+  }
+}
+
+/* Validation Styles */
+.tt-field-invalid {
+  .tt-control, .tt-select {
+    border-color: #ef4444;
+    background-color: #fef2f2;
+    &:focus { box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2); }
+  }
+}
+.tt-error-message {
+  color: #ef4444;
+  font-size: 11px;
+  margin-top: 4px;
+  font-weight: 500;
+  display: block;
+}
+
+/* Hide number input spinners */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  appearance: textfield;
+}

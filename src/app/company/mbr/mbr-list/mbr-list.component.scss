@@ -1,0 +1,97 @@
+/* ─── Theme Colors ────────────────────────────── */
+$primary: #7b61ff;
+$primary-light: #faf7ff;
+$primary-lighter: #f5f3ff;
+$primary-border: #e7e3f4;
+$secondary: #9b92bb;
+$text-primary: #2f2946;
+$text-secondary: #9ca3af;
+
+/* ─── Badge Styling ───────────────────────────── */
+.badge {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: inline-block;
+}
+
+.badge-secondary { background: #ede9ff; color: #6d28d9; }
+.badge-warning    { background: #fef9c3; color: #a16207; }
+.badge-success    { background: #dcfce7; color: #16a34a; }
+.badge-danger     { background: #fee2e2; color: #dc2626; }
+
+/* ─── List Styling ────────────────────────────── */
+.list-container {
+  .card {
+    border: 1px solid $primary-border;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(123, 97, 255, 0.06);
+    overflow: hidden;
+
+    .card-header {
+      background: $primary-light;
+      border-bottom: 1px solid $primary-border;
+      padding: 14px 20px;
+      font-weight: 700;
+      color: $text-primary;
+    }
+  }
+}
+
+/* ─── Table Row Styling ───────────────────────── */
+.table-row {
+  display: flex;
+  align-items: center;
+  padding: 12px 20px;
+  border-bottom: 1px solid $primary-border;
+  transition: background 0.12s;
+  cursor: pointer;
+
+  &:hover {
+    background: $primary-light;
+  }
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+/* ─── Button Styling ──────────────────────────── */
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+
+  &.btn-outline-primary {
+    border: 1px solid $primary-border;
+    color: $primary;
+    background: transparent;
+
+    &:hover {
+      border-color: $primary;
+      background: $primary-light;
+    }
+  }
+
+  &.btn-outline-secondary {
+    border: 1px solid $primary-border;
+    color: $secondary;
+    background: transparent;
+
+    &:hover {
+      border-color: $primary;
+      background: $primary-light;
+      color: $primary;
+    }
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}

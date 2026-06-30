@@ -1,0 +1,140 @@
+<div class="loader_wrapper" *ngIf="loader">
+  <div class="form_loader"></div>
+</div>
+
+<div class="container-fluid bg-light-opac">
+  <div class="row">
+    <div class="container-fluid my-3 main-container">
+      <div class="row align-items-center">
+        <div class="col">
+          <h2 class="content-color-primary page-title">Add Batch</h2>
+        </div>
+        <div class="col-auto">
+          <a href="javascript:void(0);" routerLink="/product-batch"
+            class="btn btn-rounded pink-gradient text-uppercase pr-3"><i class="fas fa-angle-left"></i>
+            <span class="text-hide-xs"> Back</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="container-fluid mt-4 main-container">
+  <div class="row">
+    <div class="col-12 col-md-12">
+      <div class="card mb-4">
+        <div class="card-body">
+          <div class="row justify-content-center">
+            <div class="col-lg-12">
+              <form [formGroup]="registerForm" #lvl="ngForm">
+
+                <div class="row brand-logo requerd_fild">
+                  <div class="col-md-6 col-lg-6 mb-6">
+                    <div class="form-group custom_height">
+                      <label>Product ID<span>*</span></label>
+                      <select class="form-control" placeholder="" formControlName="productId" [ngClass]="{
+                        'is-invalid': submitted && f.productId.errors
+                      }">
+                        <option value="">-- Select --</option>
+                        <option *ngFor="let sku of skuData" value="{{ sku.id }}">{{ sku.sku }} ({{sku.name}})</option>
+                      </select>
+                      <div *ngIf="submitted && f.productId.errors" class="invalid-feedback">
+                        <div *ngIf="f.productId.errors.required">
+                          Product ID is required
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-md-6 col-lg-6 mb-6">
+                    <div class="form-group custom_height">
+                      <label>Batch No.<span>*</span></label>
+                      <input class="form-control" placeholder="Enter Batch No" formControlName="batchNo" [ngClass]="{
+                        'is-invalid': submitted && f.batchNo.errors
+                      }">
+                      <div *ngIf="submitted && f.batchNo.errors" class="invalid-feedback">
+                        <div *ngIf="f.batchNo.errors.required">
+                          Batch No. is required
+                        </div>
+                        <div *ngIf="f.batchNo.errors.maxlength">
+                          Must not more than 20 characters in Batch No.
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-md-6 col-lg-4">
+                    <div class="form-group custom_height">
+                      <label>Mfg. Date<span class="text-danger">*</span></label>
+                      <input type="date" class="form-control" placeholder="" formControlName="mfgDate" [ngClass]="{
+                          'is-invalid': submitted && f.mfgDate.errors
+                        }" min="2010-01-01" max="2100-12-31" />
+
+                      <div *ngIf="submitted && f.mfgDate.errors" class="invalid-feedback">
+                        <div *ngIf="f.mfgDate.errors.required">
+                          Mfg. Date is required
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-md-6 col-lg-4">
+                    <div class="form-group custom_height">
+                      <label>Expiry Date<span class="text-danger">*</span></label>
+                      <input type="date" class="form-control" placeholder="" formControlName="expDate" [ngClass]="{
+                          'is-invalid': submitted && f.expDate.errors
+                        }" />
+
+                      <div *ngIf="submitted && f.expDate.errors" class="invalid-feedback">
+                        <div *ngIf="f.expDate.errors.required">
+                          Expiry Date is required
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- <div class="col-md-6 col-lg-6 mb-6">
+                    <div class="form-group custom_height">
+                      <label>Factory Location<span>*</span></label>
+                      <select class="form-control" placeholder="" formControlName="location" [ngClass]="{
+                        'is-invalid': submitted && f.location.errors
+                      }">
+                        <option value="">-- Select --</option>
+                        <option *ngFor="let manuf of manufacturerList" [value]="manuf.id">{{ manuf.unique_name }}
+                        </option>
+                      </select>
+                      <div *ngIf="submitted && f.location.errors" class="invalid-feedback">
+                        <div *ngIf="f.location.errors.required">
+                          Location is required
+                        </div>
+                      </div>
+                    </div>
+                  </div> -->
+
+                  <!-- <div class="col-md-6 col-lg-6 mb-6">
+                    <div class="form-group form_fild">
+                      <label>M.R.P.<span>*</span></label>
+                      <input type="number" class="form-control col-12"  formControlName="mrp" [ngClass]="{
+                        'is-invalid': submitted && f.mrp.errors
+                      }" />
+                    </div>
+                    <div *ngIf="submitted && f.mrp.errors" class="invalid-feedback">
+                      <div *ngIf="f.mrp.errors.pattern">
+                        Only numbers are allowed!
+                      </div>
+                    </div>
+                  </div> -->
+
+                  <div class="col-md-12 card-footer border-top mt-1">
+                    <input type="submit" value="Add" (click)="onSubmit(lvl)"
+                      class="btn btn-primary float-right nextlink" />
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

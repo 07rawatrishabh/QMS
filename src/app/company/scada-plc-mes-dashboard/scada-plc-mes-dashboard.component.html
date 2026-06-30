@@ -1,0 +1,187 @@
+<div class="page-container scada-dashboard">
+
+  <!-- Header -->
+  <section class="dashboard-header">
+    <div>
+      <span class="eyebrow">SCADA / PLC / MES</span>
+      <h1>Manufacturing Data Command Center</h1>
+      <p>Static operational view for high-volume equipment telemetry, batch execution, historian storage, and GMP data integrity.</p>
+    </div>
+    <div class="sync-panel">
+      <mat-icon>cloud_sync</mat-icon>
+      <div>
+        <strong>Last sync 14:36 IST</strong>
+        <span>64 PLC gateways | 128,420 tags | 42.8M records today</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- KPI + Data nodes — all as small stat cards, 3 per row -->
+  <section class="stat-grid">
+    <mat-card *ngFor="let card of kpiCards" class="stat-card" [ngClass]="'tone-' + card.tone">
+      <mat-card-content>
+        <div class="stat-icon"><mat-icon>{{ card.icon }}</mat-icon></div>
+        <div class="stat-body">
+          <span>{{ card.title }}</span>
+          <strong>{{ card.value }}</strong>
+          <small>{{ card.subtitle }}</small>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card *ngFor="let node of dataNodes" class="stat-card tone-node">
+      <mat-card-content>
+        <div class="stat-icon"><mat-icon>{{ node.icon }}</mat-icon></div>
+        <div class="stat-body">
+          <span>{{ node.label }}</span>
+          <strong>{{ node.value }}</strong>
+          <small>{{ node.detail }}</small>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </section>
+
+  <!-- Main panels — 3 per row -->
+  <section class="panel-grid">
+
+    <mat-card class="panel">
+      <div class="panel-header">
+        <div><mat-icon>show_chart</mat-icon><span>Production Throughput</span></div>
+        <small>Target vs actual</small>
+      </div>
+      <div class="chart-wrap">
+        <canvas baseChart [data]="throughputChartData" [options]="trendChartOptions" [type]="throughputChartType"></canvas>
+      </div>
+    </mat-card>
+
+    <mat-card class="panel">
+      <div class="panel-header">
+        <div><mat-icon>bar_chart</mat-icon><span>Historian Tag Volume</span></div>
+        <small>Samples / hour</small>
+      </div>
+      <div class="chart-wrap">
+        <canvas baseChart [data]="tagVolumeChartData" [options]="barChartOptions" [type]="tagVolumeChartType"></canvas>
+      </div>
+    </mat-card>
+
+    <mat-card class="panel">
+      <div class="panel-header">
+        <div><mat-icon>verified</mat-icon><span>Packet Validation</span></div>
+        <small>Data integrity</small>
+      </div>
+      <div class="chart-wrap">
+        <canvas baseChart [data]="qualityChartData" [options]="doughnutChartOptions" [type]="qualityChartType"></canvas>
+      </div>
+    </mat-card>
+
+    <mat-card class="panel">
+      <div class="panel-header">
+        <div><mat-icon>precision_manufacturing</mat-icon><span>Machine Status</span></div>
+        <small>Process parameters</small>
+      </div>
+      <div class="scroll-body">
+        <div *ngFor="let machine of machines" class="machine-row" [ngClass]="'machine-' + machine.status">
+          <div class="machine-top">
+            <div>
+              <strong>{{ machine.name }}</strong>
+              <span>{{ machine.area }}</span>
+            </div>
+            <i></i>
+          </div>
+          <div class="machine-metrics">
+            <span>{{ machine.temperature }}</span>
+            <span>{{ machine.pressure }}</span>
+            <span>{{ machine.vibration }}</span>
+          </div>
+          <mat-progress-bar mode="determinate" [value]="machine.load"></mat-progress-bar>
+        </div>
+      </div>
+    </mat-card>
+
+    <mat-card class="panel">
+      <div class="panel-header">
+        <div><mat-icon>notifications_active</mat-icon><span>Alarm Queue</span></div>
+        <small>By severity</small>
+      </div>
+      <div class="scroll-body">
+        <div *ngFor="let alert of alerts" class="alert-row" [ngClass]="'alert-' + alert.level.toLowerCase()">
+          <mat-icon>{{ getAlertIcon(alert.level) }}</mat-icon>
+          <div>
+            <div class="alert-meta">
+              <strong>{{ alert.time }}</strong>
+              <span>{{ alert.source }}</span>
+              <em>{{ alert.level }}</em>
+            </div>
+            <p>{{ alert.message }}</p>
+          </div>
+        </div>
+      </div>
+    </mat-card>
+
+    <mat-card class="panel">
+      <div class="panel-header">
+        <div><mat-icon>event_note</mat-icon><span>Work Orders</span></div>
+        <small>Shift schedule</small>
+      </div>
+      <div class="scroll-body">
+        <div *ngFor="let wo of workOrders" class="work-row" [ngClass]="'work-' + wo.status">
+          <div>
+            <strong>{{ wo.id }}</strong>
+            <span>{{ wo.time }} | {{ wo.product }}</span>
+            <small>{{ wo.units }}</small>
+          </div>
+          <em>{{ getStatusText(wo.status) }}</em>
+        </div>
+      </div>
+    </mat-card>
+
+    <mat-card class="panel panel-wide">
+      <div class="panel-header">
+        <div><mat-icon>table_chart</mat-icon><span>Live Batch Execution</span></div>
+        <small>MES orders mapped to SCADA records</small>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Batch</th><th>Product</th><th>Line</th><th>Stage</th><th>Records</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let batch of batches">
+              <td class="strong">{{ batch.id }}</td>
+              <td>{{ batch.product }}</td>
+              <td>{{ batch.line }}</td>
+              <td>{{ batch.stage }}</td>
+              <td>{{ batch.records }}</td>
+              <td><span class="status-chip" [ngClass]="batch.status">{{ batch.status }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </mat-card>
+
+    <mat-card class="panel">
+      <div class="panel-header">
+        <div><mat-icon>assignment</mat-icon><span>Batch Progress</span></div>
+        <small>{{ currentBatchId }}</small>
+      </div>
+      <div class="scroll-body stepper">
+        <div *ngFor="let step of progressSteps; let last = last" class="step" [ngClass]="step.status">
+          <div class="step-marker">
+            <span>
+              <mat-icon *ngIf="step.status === 'completed'">done</mat-icon>
+              <mat-icon *ngIf="step.status === 'active'">play_arrow</mat-icon>
+            </span>
+            <b *ngIf="!last"></b>
+          </div>
+          <div>
+            <strong>{{ step.name }}</strong>
+            <small>{{ step.value }}</small>
+          </div>
+        </div>
+      </div>
+    </mat-card>
+
+  </section>
+</div>

@@ -1,0 +1,312 @@
+/* =============================================
+   Materials Grid Styling (matches BMR form)
+   ============================================= */
+.materials-grid {
+  width: 100%;
+}
+
+.materials-grid-header {
+  display: grid;
+  grid-template-columns: calc(40% - 13px) 150px 150px 80px;
+  gap: 16px;
+  margin-bottom: 6px;
+
+  div {
+    font-weight: 500;
+    color: #4b5563;
+    font-size: 13px;
+  }
+}
+
+.materials-grid-row {
+  display: grid;
+  grid-template-columns: calc(40% - 13px) 150px 150px 80px;
+  gap: 16px;
+  margin-bottom: 12px;
+  align-items: center;
+}
+
+/* =============================================
+   Steps Grid Styling
+   ============================================= */
+.steps-grid-header {
+  display: grid;
+  grid-template-columns: 50px calc(40% - 13px) 140px 140px 80px;
+  gap: 16px;
+  margin-bottom: 6px;
+
+  div {
+    font-weight: 500;
+    color: #4b5563;
+    font-size: 13px;
+  }
+}
+
+.steps-grid-row {
+  display: grid;
+  grid-template-columns: 50px calc(40% - 13px) 140px 140px 80px;
+  gap: 16px;
+  margin-bottom: 12px;
+  align-items: center;
+}
+
+.step-number {
+  font-weight: 600;
+  color: #374151;
+  font-size: 13px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  background: #f3f4f6;
+  border-radius: 4px;
+  border: 1px solid #e5e7eb;
+}
+
+/* =============================================
+   Custom Add / Remove Buttons (matches BMR)
+   ============================================= */
+.btn-add-material {
+  background: white;
+  color: #3b82f6;
+  border: 1px solid #3b82f6;
+  border-radius: 4px;
+  padding: 5px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover {
+    background: #eff6ff;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.btn-remove-material {
+  background: white;
+  color: #ef4444;
+  border: 1px solid #fca5a5;
+  border-radius: 4px;
+  padding: 6px 10px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  width: 100%;
+  text-align: center;
+
+  &:hover {
+    background: #fef2f2;
+    border-color: #ef4444;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+/* =============================================
+   Grid Column Input Styling
+   ============================================= */
+.grid-col-material, .grid-col-qty, .grid-col-process, .grid-col-time {
+  .tt-select, .tt-control {
+    height: 38px;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    color: #1f2937;
+    font-size: 13px;
+    padding: 0 10px;
+    background-color: #fff;
+    width: 100%;
+
+    &:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+      outline: none;
+    }
+
+    &::placeholder {
+      color: #9ca3af;
+    }
+  }
+}
+
+/* =============================================
+   Empty State
+   ============================================= */
+.empty-state {
+  text-align: center;
+  padding: 20px;
+  background: #f9fafb;
+  border: 1px dashed #d1d5db;
+  border-radius: 6px;
+  color: #6b7280;
+  font-size: 13px;
+  font-style: italic;
+}
+
+/* =============================================
+   Global Form Style Consistency (matches BMR)
+   ============================================= */
+.tt-form-grid {
+  gap: 16px 20px;
+}
+
+.tt-field-block {
+  margin-bottom: 0;
+}
+
+.tt-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.tt-control, .tt-select {
+  height: 38px;
+  background: #fff;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 13px;
+  padding: 0 10px;
+  color: #1f2937;
+
+  &:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+    outline: none;
+  }
+}
+
+.tt-textarea {
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  padding: 8px 10px;
+  font-size: 13px;
+  width: 100%;
+  background: #fff;
+  color: #1f2937;
+
+  &:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+    outline: none;
+  }
+}
+
+/* =============================================
+   Validation Styles (matches BMR)
+   ============================================= */
+.tt-field-invalid {
+  .tt-control, .tt-select {
+    border-color: #ef4444;
+    background-color: #fef2f2;
+    &:focus { box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2); }
+  }
+}
+
+.tt-error-message {
+  color: #ef4444;
+  font-size: 11px;
+  margin-top: 4px;
+  font-weight: 500;
+  display: block;
+}
+
+/* =============================================
+   Checkbox Styling
+   ============================================= */
+.tt-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  background: #f9fafb;
+  color: #374151;
+  box-sizing: border-box;
+  cursor: pointer;
+  font-size: 13px;
+
+  input[type="checkbox"] {
+    margin: 0;
+    accent-color: #3b82f6;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+  }
+
+  span {
+    font-size: 13px;
+  }
+}
+/* ── Pill-style checkboxes ─────────────────────────────────────── */
+.req-toggle-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.req-toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border: 1.5px solid #dde1e6;
+  border-radius: 999px;
+  background: #f9fafb;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #6b7280;
+  transition: all 0.18s ease;
+  user-select: none;
+  font-family: inherit;
+
+  &:hover {
+    border-color: #a78bfa;
+    background: #f5f3ff;
+    color: #5b21b6;
+  }
+
+  &.active {
+    border-color: #7c3aed;
+    background: #ede9fe;
+    color: #5b21b6;
+    font-weight: 600;
+  }
+}
+
+.req-pill-icon {
+  font-size: 18px;
+  color: #d1d5db;
+  transition: color 0.18s ease;
+}
+
+.req-toggle-pill.active .req-pill-icon {
+  color: #7c3aed;
+}
+/* =============================================
+   Hide number input spinners (matches BMR)
+   ============================================= */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  appearance: textfield;
+}
+

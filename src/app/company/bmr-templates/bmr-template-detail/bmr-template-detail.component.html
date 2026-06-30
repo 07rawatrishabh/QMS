@@ -1,0 +1,628 @@
+<div class="page-container" *ngIf="template">
+  <div class="tt-page-band">
+    <div class="tt-main-container">
+      <div class="tt-page-row">
+        <div class="col">
+          <h2 class="tt-page-title">{{ template.bmr_code }} — {{ template.bmr_name }}</h2>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="tt-btn ai-trigger-btn" (click)="aiOpen=true" title="AI Assist">
+            <i class="fas fa-robot"></i>
+          </button>
+          <button class="tt-btn tt-btn-secondary" (click)="goEdit()">
+            <i class="material-icons">edit</i><span>Edit</span>
+          </button>
+          <a class="tt-btn tt-btn-gradient" routerLink="/qms/bmr-templates">
+            <i class="material-icons">arrow_back</i><span>Back</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase Bar -->
+  <div class="tt-main-container" style="margin-top:16px;">
+    <div class="tt-card progress-card">
+      <div class="tt-card-body" style="padding:0;">
+        <div class="phase-bar">
+          @for (phase of BMR_PHASES; track phase; let i = $index) {
+            <div class="phase-step"
+                 [class.active]="activePhase === i"
+                 [class.done]="(activePhase > i && isPhaseComplete(i)) || bmrCompleted"
+                 [class.pending]="activePhase < i && !bmrCompleted"
+                 [class.locked]="i > activePhase && !isPhaseComplete(i - 1)"
+                 (click)="setPhase(i)">
+              <div class="phase-inner">
+                @if ((activePhase > i && isPhaseComplete(i)) || (bmrCompleted && i < BMR_PHASES.length)) {
+                  <i class="material-icons phase-icon">check_circle</i>
+                } @else if (activePhase === i) {
+                  <i class="material-icons phase-icon">radio_button_checked</i>
+                } @else if (i > activePhase) {
+                  <i class="material-icons phase-icon">lock</i>
+                } @else {
+                  <i class="material-icons phase-icon">radio_button_unchecked</i>
+                }
+                <span>{{ phase }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PHASE 0: BMR Overview ── -->
+    @if (isCurrentPhase('BMR Overview')) {
+      <div class="tt-card bmr-detail-card">
+        <div class="tt-card-body">
+
+          <div class="section-header">
+            <i class="material-icons">description</i>
+            BMR Overview
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-4 col-sm-6">
+              <div class="detail-cell">
+                <label>BMR Code</label>
+                <div class="val">{{ template.bmr_code }}</div>
+              </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+              <div class="detail-cell">
+                <label>BMR Name</label>
+                <div class="val">{{ template.bmr_name }}</div>
+              </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+              <div class="detail-cell">
+                <label>Status</label>
+                <div class="val">
+                  <span class="status-badge" [class.completed]="template.status==='Active'" [class.pending]="template.status!=='Active'">
+                    {{ template.status }}
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+              <div class="detail-cell">
+                <label>Batch No.</label>
+                <div class="val">{{ template.batch_no || '—' }}</div>
+              </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+              <div class="detail-cell">
+                <label>Expected Yield</label>
+                <div class="val">{{ template.expected_yield }} {{ template.uom }}</div>
+              </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+              <div class="detail-cell">
+                <label>Remarks</label>
+                <div class="val">{{ template.remarks || '—' }}</div>
+              </div>
+            </div>
+          </div>
+
+          <hr class="section-divider" />
+
+          <div class="section-header">
+            <i class="material-icons">inventory_2</i>
+            Bill of Materials (BOM Sheet)
+          </div>
+
+          <table class="bmr-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Material Code / Name</th>
+                <th>Required Qty</th>
+                <th>UOM</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (mat of template.materials; track $index; let i = $index) {
+                <tr>
+                  <td>{{ i + 1 }}</td>
+                  <td>{{ mat.material_id }}</td>
+                  <td>{{ mat.qty }}</td>
+                  <td>{{ mat.uom }}</td>
+                </tr>
+              }
+              @if (!template.materials?.length) {
+                <tr><td colspan="4" style="text-align:center;color:#9ca3af;padding:20px;">No materials defined</td></tr>
+              }
+            </tbody>
+          </table>
+
+          <hr class="section-divider" />
+
+          <div class="section-header">
+            <i class="material-icons">scale</i>
+            Dispensing Sheet
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table class="bmr-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Material</th>
+                  <th>Req. Qty</th>
+                  <th>UOM</th>
+                  <th>Tare Wt. (g)</th>
+                  <th>Gross Wt. (g)</th>
+                  <th>Net Wt. (g)</th>
+                  <th>Dispensed By</th>
+                  <th>Checked By</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (mat of template.materials; track $index; let i = $index) {
+                  <tr>
+                    <td>{{ i + 1 }}</td>
+                    <td>{{ mat.material_id }}</td>
+                    <td>{{ mat.qty }}</td>
+                    <td>{{ mat.uom }}</td>
+                    <td><input type="number" [(ngModel)]="dispensingSheet[i].tare_weight" class="tbl-input" style="width:70px;" placeholder="0.00" /></td>
+                    <td><input type="number" [(ngModel)]="dispensingSheet[i].gross_weight" class="tbl-input" style="width:70px;" placeholder="0.00" /></td>
+                    <td><input type="number" [(ngModel)]="dispensingSheet[i].net_weight" class="tbl-input" style="width:70px;" placeholder="0.00" /></td>
+                    <td>
+                      <select [(ngModel)]="dispensingSheet[i].dispensed_by" class="tbl-input" style="width:110px;">
+                        <option value="">— Select —</option>
+                        @for (u of usersList; track u) { <option [value]="u">{{ u }}</option> }
+                      </select>
+                    </td>
+                    <td>
+                      <select [(ngModel)]="dispensingSheet[i].checked_by" class="tbl-input" style="width:110px;">
+                        <option value="">— Select —</option>
+                        @for (u of usersList; track u) { <option [value]="u">{{ u }}</option> }
+                      </select>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <div class="phase-actions">
+            <button class="tt-btn tt-btn-secondary" (click)="saveCurrentPhase()" [disabled]="saving">
+              <i class="material-icons" style="font-size:16px;vertical-align:middle;">save</i>
+              {{ saving ? 'Saving...' : 'Save' }}
+            </button>
+            @if (hasNextPhase) {
+            <button class="tt-btn tt-btn-gradient" (click)="goNextPhase()">
+              Next <i class="material-icons" style="font-size:16px;vertical-align:middle;">arrow_forward</i>
+            </button>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- ── PHASE 1: Equipment Cleaning Log ── -->
+    @if (isCurrentPhase('Equipment Cleaning Log')) {
+      <div class="tt-card bmr-detail-card">
+        <div class="tt-card-body">
+          <div class="section-header" style="justify-content:space-between;">
+            <span style="display:flex;align-items:center;gap:10px;">
+              <i class="material-icons">cleaning_services</i>
+              Equipment Cleaning Log
+            </span>
+            <button class="tt-btn tt-btn-secondary" style="padding:6px 14px;font-size:12px;" (click)="addCleaningEntry()">
+              <i class="material-icons" style="font-size:15px;vertical-align:middle;">add</i> Add Equipment
+            </button>
+          </div>
+
+          @for (entry of cleaningEntries; track $index; let i = $index) {
+            <div style="border:1px solid #e4edf4;border-radius:12px;padding:16px 18px;margin-bottom:16px;background:#fafcfe;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <span style="font-size:12px;font-weight:700;color:#0f766e;letter-spacing:0.04em;text-transform:uppercase;">
+                  Equipment #{{ i + 1 }}
+                </span>
+                @if (cleaningEntries.length > 1) {
+                  <button style="background:none;border:none;cursor:pointer;color:#ef4444;display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;" (click)="removeCleaningEntry(i)">
+                    <i class="material-icons" style="font-size:16px;">delete_outline</i> Remove
+                  </button>
+                }
+              </div>
+
+              <div class="phase-form-grid">
+                <div class="phase-field">
+                  <label>Equipment</label>
+                  <select [(ngModel)]="entry.equipment" class="phase-input">
+                    <option value="">— Select —</option>
+                    @for (a of assetsList; track a.id) { <option [value]="a.name">{{ a.name }}</option> }
+                  </select>
+                </div>
+                <div class="phase-field">
+                  <label>Cleaning Agent</label>
+                  <select [(ngModel)]="entry.cleaning_agent" class="phase-input">
+                    <option value="">— Select —</option>
+                    @for (a of cleaningAgents; track a) { <option [value]="a">{{ a }}</option> }
+                  </select>
+                </div>
+                <div class="phase-field">
+                  <label>Cleaning Method</label>
+                  <select [(ngModel)]="entry.method" class="phase-input">
+                    <option value="">— Select —</option>
+                    @for (m of cleaningMethods; track m) { <option [value]="m">{{ m }}</option> }
+                  </select>
+                </div>
+                <div class="phase-field">
+                  <label>Contact Time (min)</label>
+                  <input type="number" [(ngModel)]="entry.contact_time" placeholder="e.g. 15" class="phase-input" />
+                </div>
+                <div class="phase-field">
+                  <label>Temperature (°C)</label>
+                  <input type="number" [(ngModel)]="entry.temperature" placeholder="e.g. 25" class="phase-input" />
+                </div>
+                <div class="phase-field">
+                  <label>Date</label>
+                  <input type="date" [(ngModel)]="entry.date" class="phase-input" />
+                </div>
+                <div class="phase-field">
+                  <label>Performed By</label>
+                  <select [(ngModel)]="entry.performed_by" class="phase-input">
+                    <option value="">— Select —</option>
+                    @for (u of usersList; track u) { <option [value]="u">{{ u }}</option> }
+                  </select>
+                </div>
+                <div class="phase-field">
+                  <label>Verified By</label>
+                  <select [(ngModel)]="entry.verified_by" class="phase-input">
+                    <option value="">— Select —</option>
+                    @for (u of usersList; track u) { <option [value]="u">{{ u }}</option> }
+                  </select>
+                </div>
+                <div class="phase-field">
+                  <label>Status</label>
+                  <select [(ngModel)]="entry.status" class="phase-input">
+                    <option>Pending</option><option>Completed</option><option>Failed</option>
+                  </select>
+                </div>
+                <div class="phase-field full">
+                  <label>Remarks</label>
+                  <textarea [(ngModel)]="entry.remarks" placeholder="Any observations or deviations noted during cleaning" class="phase-input"></textarea>
+                </div>
+              </div>
+            </div>
+          }
+
+          <div class="phase-actions">
+            @if (hasPreviousPhase) {
+            <button class="tt-btn tt-btn-secondary" (click)="goPreviousPhase()">
+              <i class="material-icons" style="font-size:16px;vertical-align:middle;">arrow_back</i> Previous
+            </button>
+            }
+            <button class="tt-btn tt-btn-secondary" (click)="saveCurrentPhase()" [disabled]="saving">
+              <i class="material-icons" style="font-size:16px;vertical-align:middle;">save</i>
+              {{ saving ? 'Saving...' : 'Save' }}
+            </button>
+            @if (hasNextPhase) {
+            <button class="tt-btn tt-btn-gradient" (click)="goNextPhase()">
+              Next <i class="material-icons" style="font-size:16px;vertical-align:middle;">arrow_forward</i>
+            </button>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- ── PHASE 2: Line Clearance Checklist ── -->
+    @if (isCurrentPhase('Line Clearance Checklist')) {
+      <div class="tt-card bmr-detail-card">
+        <div class="tt-card-body">
+          <div class="section-header">
+            <i class="material-icons">checklist</i>
+            Line Clearance Checklist
+          </div>
+
+          <div class="phase-form-grid cols-2" style="margin-bottom:20px;">
+            <div class="phase-field">
+              <label>Area / Line</label>
+              <select [(ngModel)]="lineClearance.area" class="phase-input">
+                <option value="">— Select —</option>
+                @for (a of productionAreas; track a) { <option [value]="a">{{ a }}</option> }
+              </select>
+            </div>
+            <div class="phase-field">
+              <label>Previous Product</label>
+              <select [(ngModel)]="lineClearance.previous_product" class="phase-input">
+                <option value="">— Select —</option>
+                @for (p of allProducts; track p.id) { <option [value]="p.name">{{ p.name }}</option> }
+              </select>
+            </div>
+            <div class="phase-field">
+              <label>Previous Batch No.</label>
+              <select [(ngModel)]="lineClearance.previous_batch" class="phase-input">
+                <option value="">— Select —</option>
+                @for (b of allBatches; track b) { <option [value]="b">{{ b }}</option> }
+              </select>
+            </div>
+          </div>
+
+          <table class="checklist-table">
+            <thead>
+              <tr>
+                <th style="width:40px;">#</th>
+                <th>Checklist Item</th>
+                <th style="width:110px;text-align:center;">Complied</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of lineClearance.checklist; track $index; let i = $index) {
+                <tr>
+                  <td>{{ i + 1 }}</td>
+                  <td>{{ item.item }}</td>
+                  <td style="text-align:center;">
+                    <input type="checkbox" [(ngModel)]="item.done" style="width:16px;height:16px;cursor:pointer;accent-color:#0f766e;" />
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+
+          <div class="phase-form-grid cols-2" style="margin-top:16px;">
+            <div class="phase-field">
+              <label>Performed By</label>
+              <select [(ngModel)]="lineClearance.performed_by" class="phase-input">
+                <option value="">— Select —</option>
+                @for (u of usersList; track u) { <option [value]="u">{{ u }}</option> }
+              </select>
+            </div>
+            <div class="phase-field">
+              <label>Verified By</label>
+              <select [(ngModel)]="lineClearance.verified_by" class="phase-input">
+                <option value="">— Select —</option>
+                @for (u of usersList; track u) { <option [value]="u">{{ u }}</option> }
+              </select>
+            </div>
+            <div class="phase-field">
+              <label>Date</label>
+              <input type="date" [(ngModel)]="lineClearance.date" class="phase-input" />
+            </div>
+          </div>
+
+          <div class="phase-actions">
+            @if (hasPreviousPhase) {
+            <button class="tt-btn tt-btn-secondary" (click)="goPreviousPhase()">
+              <i class="material-icons" style="font-size:16px;vertical-align:middle;">arrow_back</i> Previous
+            </button>
+            }
+            <button class="tt-btn tt-btn-secondary" (click)="saveCurrentPhase()" [disabled]="saving">
+              <i class="material-icons" style="font-size:16px;vertical-align:middle;">save</i>
+              {{ saving ? 'Saving...' : 'Save' }}
+            </button>
+            @if (hasNextPhase) {
+            <button class="tt-btn tt-btn-gradient" (click)="goNextPhase()">
+              Next <i class="material-icons" style="font-size:16px;vertical-align:middle;">arrow_forward</i>
+            </button>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- ── PHASE 3: IPC Data Sheet ── -->
+    @if (isCurrentPhase('IPC Data Sheet')) {
+      <div class="tt-card bmr-detail-card">
+        <div class="tt-card-body">
+          <div class="section-header">
+            <i class="material-icons">science</i>
+            In-Process Control (IPC) Data Sheet
+          </div>
+
+          <div class="phase-form-grid cols-2" style="margin-bottom:16px;">
+            <div class="phase-field">
+              <label>Manufacturing Stage</label>
+              <input type="text" [(ngModel)]="ipcData.stage" placeholder="e.g. Granulation, Blending" class="phase-input" />
+            </div>
+            <div class="phase-field">
+              <label>Checked By</label>
+              <select [(ngModel)]="ipcData.checked_by" class="phase-input">
+                <option value="">— Select —</option>
+                @for (u of usersList; track u) { <option [value]="u">{{ u }}</option> }
+              </select>
+            </div>
+            <div class="phase-field">
+              <label>Date</label>
+              <input type="date" [(ngModel)]="ipcData.date" class="phase-input" />
+            </div>
+          </div>
+
+          <table class="bmr-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Parameter</th>
+                <th>Specification</th>
+                <th>Result</th>
+                <th>UOM</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of ipcData.rows; track $index; let i = $index) {
+                <tr>
+                  <td>{{ i + 1 }}</td>
+                  <td>{{ row.parameter }}</td>
+                  <td>{{ row.specification }}</td>
+                  <td><input type="text" [(ngModel)]="row.result" class="tbl-input" style="width:90px;" /></td>
+                  <td>{{ row.uom }}</td>
+                  <td>
+                    <select [(ngModel)]="row.status" class="tbl-input" style="width:100px;">
+                      <option>Pending</option><option>Pass</option><option>Fail</option>
+                    </select>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+
+          <div class="phase-form-grid" style="margin-top:16px;">
+            <div class="phase-field full">
+              <label>Remarks</label>
+              <textarea [(ngModel)]="ipcData.remarks" placeholder="Any observations"></textarea>
+            </div>
+          </div>
+
+          <div class="phase-actions">
+            @if (hasPreviousPhase) {
+            <button class="tt-btn tt-btn-secondary" (click)="goPreviousPhase()">
+              <i class="material-icons" style="font-size:16px;vertical-align:middle;">arrow_back</i> Previous
+            </button>
+            }
+            <button class="tt-btn tt-btn-secondary" (click)="saveCurrentPhase()" [disabled]="saving">
+              <i class="material-icons" style="font-size:16px;vertical-align:middle;">save</i>
+              {{ saving ? 'Saving...' : 'Save' }}
+            </button>
+            @if (hasNextPhase) {
+            <button class="tt-btn tt-btn-gradient" (click)="goNextPhase()">
+              Next <i class="material-icons" style="font-size:16px;vertical-align:middle;">arrow_forward</i>
+            </button>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- ── PHASE 4: Yield Reconciliation ── -->
+    @if (isCurrentPhase('Yield Reconciliation')) {
+      <div class="tt-card bmr-detail-card">
+        <div class="tt-card-body">
+          <div class="section-header">
+            <i class="material-icons">balance</i>
+            Yield Reconciliation Sheet
+          </div>
+
+          <!-- Yield result display -->
+          @if (yieldRecon.yield_percentage) {
+            <div class="yield-result">
+              <div>
+                <div class="yield-pct"
+                     [class.warn]="yieldPct < 95 && yieldPct >= 85"
+                     [class.danger]="yieldPct < 85">
+                  {{ yieldRecon.yield_percentage }}%
+                </div>
+                <div class="yield-label">Actual Yield</div>
+              </div>
+              <div style="flex:1;border-left:1px solid #e2e8f0;padding-left:16px;">
+                <div style="font-size:13px;color:#374151;">
+                  <strong>Theoretical:</strong> {{ yieldRecon.theoretical_yield }} &nbsp;|&nbsp;
+                  <strong>Actual:</strong> {{ yieldRecon.actual_yield }}
+                </div>
+                <div style="font-size:12px;color:#6b7280;margin-top:4px;">
+                  @if (yieldPct >= 95) { Within acceptable range }
+                  @else if (yieldPct >= 85) { Below target — review required }
+                  @else if (yieldPct > 0) { Significant deviation — investigation needed }
+                </div>
+              </div>
+            </div>
+          }
+
+          <div class="phase-form-grid cols-2">
+            <div class="phase-field">
+              <label>Theoretical Yield</label>
+              <input type="number" [(ngModel)]="yieldRecon.theoretical_yield" (ngModelChange)="calcYield()" placeholder="From BMR" class="phase-input" />
+            </div>
+            <div class="phase-field">
+              <label>Actual Yield</label>
+              <input type="number" [(ngModel)]="yieldRecon.actual_yield" (ngModelChange)="calcYield()" class="phase-input" />
+            </div>
+            <div class="phase-field">
+              <label>Yield %</label>
+              <input type="text" [value]="yieldRecon.yield_percentage ? yieldRecon.yield_percentage + '%' : '—'" readonly class="phase-input" />
+            </div>
+            <div class="phase-field">
+              <label>Losses / Rejections</label>
+              <input type="text" [(ngModel)]="yieldRecon.losses" placeholder="e.g. 2.5 kg spillage" class="phase-input" />
+            </div>
+            <div class="phase-field">
+              <label>Performed By</label>
+              <select [(ngModel)]="yieldRecon.performed_by" class="phase-input">
+                <option value="">— Select —</option>
+                @for (u of usersList; track u) { <option [value]="u">{{ u }}</option> }
+              </select>
+            </div>
+            <div class="phase-field">
+              <label>Verified By</label>
+              <select [(ngModel)]="yieldRecon.verified_by" class="phase-input">
+                <option value="">— Select —</option>
+                @for (u of usersList; track u) { <option [value]="u">{{ u }}</option> }
+              </select>
+            </div>
+            <div class="phase-field">
+              <label>Date</label>
+              <input type="date" [(ngModel)]="yieldRecon.date" class="phase-input" />
+            </div>
+            <div class="phase-field">
+              <label>Status</label>
+              <select [(ngModel)]="yieldRecon.status" class="phase-input">
+                <option>Pending</option><option>Acceptable</option><option>Unacceptable</option>
+              </select>
+            </div>
+            <div class="phase-field full">
+              <label>Reconciliation Notes</label>
+              <textarea [(ngModel)]="yieldRecon.reconciliation_notes" placeholder="Explain any yield discrepancies"></textarea>
+            </div>
+          </div>
+
+          <!-- Deviation Decision -->
+          @if (!bmrCompleted) {
+            <div class="deviation-decision-card">
+              <div class="decision-label">
+                <i class="material-icons" style="vertical-align:middle;margin-right:6px;color:#0f766e;">help_outline</i>
+                Is a Deviation required for this batch?
+              </div>
+              <div class="decision-options">
+                <button class="decision-btn opt-no" (click)="markCompleted()">
+                  <i class="material-icons">check_circle</i>
+                  <div>
+                    <div>No Deviation Required</div>
+                    <div style="font-size:11px;font-weight:400;opacity:0.8;">Mark BMR as Completed</div>
+                  </div>
+                </button>
+                <button class="decision-btn opt-yes" (click)="raiseDeviation()">
+                  <i class="material-icons">warning_amber</i>
+                  <div>
+                    <div>Deviation Required</div>
+                    <div style="font-size:11px;font-weight:400;opacity:0.8;">Raise a Deviation report</div>
+                  </div>
+                </button>
+              </div>
+            </div>
+          }
+
+          @if (bmrCompleted) {
+            <div class="deviation-decision-card" style="border-color:#86efac;background:#f0fdf4;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <i class="material-icons" style="color:#16a34a;font-size:28px;">verified</i>
+                <div>
+                  <div style="font-weight:700;color:#166534;font-size:15px;">BMR Completed</div>
+                  <div style="color:#166534;font-size:13px;opacity:0.85;">No deviation raised. This batch record is now closed.</div>
+                </div>
+              </div>
+            </div>
+          }
+
+          <div class="phase-actions">
+            @if (hasPreviousPhase) {
+            <button class="tt-btn tt-btn-secondary" (click)="goPreviousPhase()">
+              <i class="material-icons" style="font-size:16px;vertical-align:middle;">arrow_back</i> Previous
+            </button>
+            }
+            <button class="tt-btn tt-btn-secondary" (click)="saveCurrentPhase()" [disabled]="saving">
+              <i class="material-icons" style="font-size:16px;vertical-align:middle;">save</i>
+              {{ saving ? 'Saving...' : 'Save' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+
+  </div>
+</div>
+
+<div *ngIf="!template" class="tt-main-container" style="padding-top:40px;text-align:center;color:#9ca3af;">
+  Loading BMR Template...
+</div>

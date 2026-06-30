@@ -1,0 +1,271 @@
+/* ─── Theme Color Palette ──────────────────────── */
+$primary: #7b61ff;
+$primary-light: #faf7ff;
+$primary-lighter: #f5f3ff;
+$primary-border: #e7e3f4;
+$secondary: #9b92bb;
+$text-primary: #2f2946;
+$text-secondary: #9ca3af;
+$text-muted: #766f8f;
+$bg-light: #f0f2f6;
+$bg-hover: #f3f0fb;
+
+/* Status badge colors */
+.badge {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.badge-secondary { background: #ede9ff; color: #6d28d9; }
+.badge-warning    { background: #fef9c3; color: #a16207; }
+.badge-success    { background: #dcfce7; color: #16a34a; }
+.badge-danger     { background: #fee2e2; color: #dc2626; }
+
+.gap-2 { gap: 8px; }
+
+/* ─── Detail Labels & Values ────────────────────── */
+.detail-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: $secondary;
+  margin: 0;
+}
+.detail-value {
+  font-size: 14px;
+  font-weight: 500;
+  color: $text-primary;
+  margin-top: 3px;
+}
+
+/* ─── Operations Accordion ──────────────────────── */
+.op-row {
+  border-bottom: 1px solid $primary-border;
+  &:last-child { border-bottom: none; }
+}
+
+.op-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  padding: 12px 20px;
+  background: $primary-light;
+  transition: all 0.15s ease;
+  user-select: none;
+
+  i {
+    margin-left: auto;
+    color: $secondary;
+    transition: color 0.15s;
+  }
+}
+
+.op-seq {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #8226f5 0%, #e625ea 100%);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(123, 97, 255, 0.2);
+}
+
+.op-name {
+  flex: 1;
+  font-weight: 600;
+  font-size: 14px;
+  color: $text-primary;
+}
+
+.op-step-count {
+  font-size: 11px;
+  font-weight: 500;
+  color: $secondary;
+  background: rgba(123, 97, 255, 0.08);
+  padding: 2px 8px;
+  border-radius: 6px;
+  margin-right: 8px;
+}
+
+/* ─── Step List ────────────────────────────────── */
+.step-list {
+  background: #ffffff;
+  padding: 0;
+}
+
+.step-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px 12px 52px;
+  border-top: 1px solid $primary-light;
+  font-size: 13px;
+  transition: background 0.12s;
+
+  &:hover {
+    background: $primary-light;
+  }
+}
+
+.step-icon {
+  color: $primary;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.step-seq {
+  width: 20px;
+  font-size: 10px;
+  font-weight: 600;
+  color: $secondary;
+  flex-shrink: 0;
+}
+
+.step-name {
+  flex: 1;
+  color: $text-primary;
+  font-weight: 500;
+}
+
+.step-type-badge {
+  font-size: 9px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #ede9ff;
+  color: #6d28d9;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+
+.step-mandatory {
+  font-size: 9px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #fef3c7;
+  color: #d97706;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+
+/* ─── Approval History ──────────────────────────── */
+.approval-row {
+  padding: 14px 16px;
+  border-bottom: 1px solid $primary-border;
+  transition: background 0.12s;
+
+  &:hover { background: $primary-lighter; }
+  &:last-child { border-bottom: none; }
+
+  .badge {
+    font-size: 11px;
+    padding: 3px 10px;
+  }
+}
+
+/* ─── Modal Backdrop & Dialog ──────────────────── */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(47, 41, 70, 0.3);
+  backdrop-filter: blur(2px);
+  z-index: 1040;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.approval-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1050;
+  background: #ffffff;
+  border-radius: 12px;
+  width: 420px;
+  max-width: 94vw;
+  box-shadow: 0 24px 60px rgba(123, 97, 255, 0.15);
+  animation: slideUp 0.3s ease;
+  overflow: hidden;
+
+  .dialog-header {
+    padding: 18px 24px;
+    font-weight: 700;
+    font-size: 16px;
+    color: $text-primary;
+    border-bottom: 1px solid $primary-border;
+    background: $primary-light;
+  }
+
+  .dialog-body {
+    padding: 20px 24px;
+
+    .form-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: $secondary;
+      margin-bottom: 8px;
+    }
+
+    .form-control {
+      border: 1px solid $primary-border;
+      border-radius: 8px;
+      font-size: 13px;
+      color: $text-primary;
+      background: $primary-light;
+      transition: all 0.2s;
+
+      &:focus {
+        border-color: $primary;
+        background: #ffffff;
+        box-shadow: 0 0 0 2px rgba(123, 97, 255, 0.1);
+        outline: none;
+      }
+
+      &::placeholder {
+        color: $secondary;
+      }
+    }
+  }
+
+  .dialog-footer {
+    padding: 14px 24px;
+    border-top: 1px solid $primary-border;
+    background: #f9f8fc;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -45%);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
