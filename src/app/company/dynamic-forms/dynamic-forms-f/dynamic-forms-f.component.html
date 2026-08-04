@@ -1,0 +1,141 @@
+<div class="fill-form-container">
+  <!-- Loader -->
+  <div *ngIf="loader" class="loader-overlay">
+    <div class="spinner"></div>
+    <p>Loading form...</p>
+  </div>
+
+  <!-- Form Not Found -->
+  <div *ngIf="formNotFound && !loader" class="error-container">
+    <div class="error-icon">⚠️</div>
+    <h2>Form Not Found</h2>
+    <p>The form you're looking for doesn't exist or has been removed.</p>
+    <button class="btn btn-primary" (click)="router.navigate(['/'])">Go Home</button>
+  </div>
+
+  <!-- Form Content -->
+  <div *ngIf="!loader && !formNotFound" class="form-content">
+    <div class="form-wrapper">
+      <!-- Form Header -->
+      <div class="form-header">
+        <h1>{{ formTitle }}</h1>
+        <!-- <p *ngIf="formDescription" class="form-description">{{ formDescription }}</p> -->
+        <!-- <div class="required-note">
+          <span class="required-mark">*</span> Required
+        </div> -->
+      </div>
+
+      <!-- Form Fields -->
+      <div class="form-fields">
+        <div *ngFor="let field of formFields; let i = index" class="field-wrapper">
+          <label class="field-label">
+            {{ field.label }}
+            <span *ngIf="field.required" class="required-mark">*</span>
+          </label>
+
+          <!-- Text Input -->
+          <input 
+            *ngIf="field.type === 'text'" 
+            type="text" 
+            class="field-input" 
+            [(ngModel)]="field.value"
+            [placeholder]="field.placeholder || 'Your answer'"
+            [required]="field.required">
+
+          <!-- Textarea -->
+          <textarea 
+            *ngIf="field.type === 'textarea'" 
+            class="field-input field-textarea" 
+            [(ngModel)]="field.value"
+            [placeholder]="field.placeholder || 'Your answer'" 
+            rows="4"
+            [required]="field.required"></textarea>
+
+          <!-- Radio Buttons -->
+          <div *ngIf="field.type === 'radio'" class="field-options">
+            <label *ngFor="let option of field.options; let j = index" class="option-label radio-label">
+              <input 
+                type="radio" 
+                [name]="field.id" 
+                [value]="option" 
+                [(ngModel)]="field.value"
+                [required]="field.required">
+              <span class="option-text">{{ option }}</span>
+            </label>
+          </div>
+
+          <!-- Checkboxes -->
+          <div *ngIf="field.type === 'checkbox'" class="field-options">
+            <label *ngFor="let option of field.options; let j = index" class="option-label checkbox-label">
+              <input 
+                type="checkbox" 
+                [value]="option" 
+                [checked]="isCheckboxChecked(field, option)"
+                (change)="onCheckboxChange(field, option, $event)">
+              <span class="option-text">{{ option }}</span>
+            </label>
+          </div>
+
+          <!-- Dropdown -->
+          <select 
+            *ngIf="field.type === 'dropdown'" 
+            class="field-input field-select" 
+            [(ngModel)]="field.value"
+            [required]="field.required">
+            <option value="">Choose an option</option>
+            <option *ngFor="let option of field.options" [value]="option">
+              {{ option }}
+            </option>
+          </select>
+
+          <!-- Date -->
+          <input 
+            *ngIf="field.type === 'date'" 
+            type="date" 
+            class="field-input" 
+            [(ngModel)]="field.value"
+            [required]="field.required">
+
+          <!-- Image Upload -->
+          <div *ngIf="field.type === 'image'" class="image-upload">
+            <input 
+              type="file" 
+              accept="image/*" 
+              class="field-input file-input" 
+              (change)="onImageSelect($event, field)"
+              [required]="field.required">
+            
+            <div *ngIf="field.value" class="image-preview">
+              <img [src]="field.value" alt="Uploaded image">
+              <button type="button" class="btn-remove-image" (click)="field.value = null">
+                Remove Image
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Actions -->
+      <div class="form-actions">
+        <button 
+          class="btn btn-primary btn-submit" 
+          (click)="submitForm()"
+          [disabled]="submitting">
+          <span *ngIf="!submitting">Submit</span>
+          <span *ngIf="submitting">
+            <span class="btn-spinner"></span>
+            Submitting...
+          </span>
+        </button>
+        
+        <button 
+          class="btn btn-secondary" 
+          (click)="resetForm()"
+          [disabled]="submitting">
+          Clear Form
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+

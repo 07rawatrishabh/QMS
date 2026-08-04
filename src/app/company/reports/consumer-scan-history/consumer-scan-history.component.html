@@ -1,0 +1,994 @@
+<div class="loader_wrapper" *ngIf="loader">
+  <div class="form_loader"></div>
+</div>
+
+<div class="container-fluid bg-light-opac">
+  <div class="row">
+    <div class="container-fluid my-3 main-container">
+      <div class="row align-items-center">
+        <div class="col">
+          <h2 class="content-color-primary page-title">Marketing Report</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="container-fluid mt-4 main-container">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card mb-4 fullscreen">
+        <div class="card-header pb-0">
+          <div class="col-md-12">
+            <form [formGroup]="reportForm">
+
+
+              <div class="row">
+
+                <div class="col-md-3 col-lg-3">
+                  <label>Report Type<span class="text-warning">*</span></label>
+                  <select id="role_select" class="form-control" placeholder="" formControlName="transactionType"
+                    [ngClass]="{'is-invalid': submitted && f.transactionType.errors }"
+                    (change)="changeTransaction($event)">
+
+                    <option value="">-- Select --</option>
+                    <option *ngFor="let item of transactionTypes" value="{{ item.id }}">{{
+                      item.name }}</option>
+                  </select>
+                  <div *ngIf="submitted && f.transactionType.errors" class="invalid-feedback">
+                    <div *ngIf="f.transactionType.errors.required">
+                      Type is required
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-3 col-lg-3">
+                  <div class="form-group custom_height">
+                    <label>From Date<span class="text-danger">*</span></label>
+                    <input type="date" class="form-control" placeholder="" formControlName="startDate"
+                      [ngClass]="{'is-invalid': submitted && f.startDate.errors }" />
+
+                    <div *ngIf="submitted && f.startDate.errors" class="invalid-feedback">
+                      <div *ngIf="f.startDate.errors.required">
+                        From Date is required
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-3 col-lg-3">
+                  <div class="form-group custom_height">
+                    <label>To Date<span class="text-danger">*</span></label>
+                    <input type="date" class="form-control" placeholder="" formControlName="endDate"
+                      [ngClass]="{'is-invalid': submitted && f.endDate.errors }" />
+
+                    <div *ngIf="submitted && f.endDate.errors" class="invalid-feedback">
+                      <div *ngIf="f.endDate.errors.required">
+                        To Date is required
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="row border-bottom mb-2">
+                <div class="col-12 card-footer  mt-1">
+                  <button type="submit" (click)="download()" class="btn btn-success float-right nextlink ml-2">
+                    <!-- <i class='fas fa-file-export'></i> Apply -->
+                    <i class='fas fa-file-excel'></i> Excel
+                  </button>
+
+                  <button type="reset" class="btn btn-secondary float-right ml-2" (click)="onReportFormReset()">
+                    <span class="material-icons" style="font-size: large;">
+                      replay
+                    </span>
+                    Reset
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <div class="pull-left mt-2">
+              <input [(ngModel)]="searchText" type="text" value="" name="searchText" placeholder="Search"
+                class="form-control" />
+            </div>
+            <div class="pull-right" *ngIf="f['transactionType'].value != '' ">
+              <div class="row">
+                <span class="col-auto" style="line-height: 36px">Show</span>
+                <select name="currentLimit" [(ngModel)]="currentLimit" class="form-control col-auto" style="width: auto">
+                  <option *ngFor="let limit of pageLimits" value="{{ limit.id }}" [selected]="currentLimit == limit.id">
+                    {{ limit.name }}
+                  </option>
+                </select>
+                <span class="col-auto" style="line-height: 36px">Entries</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-body scan_history" *ngIf="reportType == 1">
+          <div class="table-responsive">
+            <div class="table-responsive">
+              <table class="table table-striped table-hover align-middle " id="dataTables-example">
+                <thead class="pink-gradient">
+                  <tr>
+                    <th>
+                      Sr No.
+                    </th>
+
+                    <th [class.active]="order === 'sessionId'" (click)="setOrder('sessionId')">
+                      Session Id<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'UID'" (click)="setOrder('UID')">
+                      UID<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'date'" (click)="setOrder('date')">
+                      Date<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'time'" (click)="setOrder('time')">
+                      Time<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+                    <th [class.active]="order === 'location'" (click)="setOrder('location')">
+                      Location<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'itemCode'" (click)="setOrder('itemCode')">
+                      Item Code<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'itemName'" (click)="setOrder('itemName')">
+                      Item Name<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'displayName'" (click)="setOrder('displayName')">
+                      Display name<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'batchNo'" (click)="setOrder('batchNo')">
+                      Batch No<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'mfgDate'" (click)="setOrder('mfgDate')">
+                      Mfg. Date<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'expDate'" (click)="setOrder('expDate')">
+                      Exp. Date<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'packagingInfo'" (click)="setOrder('packagingInfo')">
+                      Packaging Info<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'cautionText'" (click)="setOrder('cautionText')">
+                      Caution Text<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+                    <th [class.active]="order === 'UserName'" (click)="setOrder('UserName')">
+                      User Name<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'phoneno'" (click)="setOrder('phoneno')">
+                      Mobile No<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'userLocation'" (click)="setOrder('userLocation')">
+                      User Location<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'mfgBy'" (click)="setOrder('mfgBy')">
+                      Mfg By<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+                    <th [class.active]="order === 'marketedBy'" (click)="setOrder('marketedBy')">
+                      Marketed by<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+                    <th [class.active]="order === 'customerCareNo'" (click)="setOrder('customerCareNo')">
+                      Customer Care No<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'regNo'" (click)="setOrder('regNo')">
+                      Registration No<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'antidoteStatement'" (click)="setOrder('antidoteStatement')">
+                      Antidote Statement<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+
+
+                    <th [class.active]="order === 'createdAt'" (click)="setOrder('createdAt')">
+                      Created on<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'updatedAt'" (click)="setOrder('updatedAt')">
+                      Updated on<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr *ngFor="
+                        let option of this.scanHistory
+                          | orderBy: order:reverse:true
+                          | filter: searchText:'id|date|Time|UID|location|userName|phoneno|userLocation|itemCode|itemName|displayName|batchNo|mfgDate|expDate|packagingInfo|cautionText|mfgBy|regNo|marketedBy|customerCareNo|antidoteStatement|createdAt|updatedAt'
+                          | paginate
+                            : { itemsPerPage: currentLimit, currentPage: p };
+                        let i = index
+                      ">
+                    <td class="text-center">
+                      {{ (p - 1) * currentLimit + i + 1 }}
+                    </td>
+                    <!-- <td>{{option.level == 'p' ? 'pri' : option.level == 's' ? 'se' : }} </td> -->
+                    <!-- <td>{{option.id ? option.id : '-'}} </td> -->
+                    <td>{{option.sessionId}}</td>
+                    <!-- <td>{{option.url}}</td> -->
+                    <td>{{option.UID}}</td>
+                    <td>{{option.date}}</td>
+                    <td>{{option.time}}</td>
+                    <td>{{option.location}}</td>
+                    <td>{{option.itemCode}}</td>
+                    <td>{{option.itemName}}</td>
+                    <td>{{option.displayName}}</td>
+                    <td>{{option.batchNo}}</td>
+                    <td>{{option.mfgDate}}</td>
+                    <td>{{option.expDate}}</td>
+                    <td>{{option.packagingInfo}}</td>
+                    <td>{{option.cautionText}}</td>
+
+                    <td>{{option.userName}}</td>
+                    <td>{{option.phoneno}}</td>
+                    <td>{{option.userLocation}}</td>
+                    <td>{{option.mfgBy}}</td>
+                    <td>{{option.marketedBy}}</td>
+                    <td>{{option.customerCareNo}}</td>
+                    <td>{{option.regNo}}</td>
+                    <td>{{option.antidoteStatement}}</td>
+
+                    <td>{{option.createdAt | date: "dd-MM-yyyy hh:mm a"}}</td>
+                    <td>{{option.updatedAt | date: "dd-MM-yyyy hh:mm a"}}</td>
+
+                  </tr>
+                  <tr *ngIf="!loader" class="nodata_found">
+                    <td *ngIf="(
+                      scanHistory
+                      | orderBy: order:reverse:true
+                      | filter: searchText:'id|date|Time|UID|location|userName|phoneno|userLocation|itemCode|itemName|displayName|batchNo|mfgDate|expDate|packagingInfo|cautionText|mfgBy|regNo|marketedBy|customerCareNo|antidoteStatement|createdAt|updatedAt'
+                      ).length <= 0
+                      " colspan="10">
+                      No Record Found
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body registration" *ngIf="reportType == 2">
+          <div class="table-responsive">
+            <div class="table-responsive">
+              <table class="table table-striped table-hover align-middle " id="dataTables-example">
+                <thead class="pink-gradient">
+                  <tr>
+                    <th>
+                      Sr No.
+                    </th>
+
+                    <th [class.active]="order === 'userName'" (click)="setOrder('userName')">
+                      Username<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'mobileNumber'" (click)="setOrder('mobileNumber')">
+                      Mob-No<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'otp'" (click)="setOrder('otp')">
+                      OTP Generated<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'otpFilled'" (click)="setOrder('otpFilled')">
+                      OTP Filled<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+                    <th [class.active]="order === 'auth_id'" (click)="setOrder('auth_id')">
+                      Authentication Session<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'ipLogger'" (click)="setOrder('ipLogger')">
+                      Iplogger<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'manualLocation'" (click)="setOrder('manualLocation')">
+                      Mannual Filled Location<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'location'" (click)="setOrder('location')">
+                      System Detected Location<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'productID'" (click)="setOrder('productID')">
+                      UID Of The Product<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'status'" (click)="setOrder('status')">
+                      Status Of Registration<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'couponID'" (click)="setOrder('couponID')">
+                      Coupon id<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'scratchResult'" (click)="setOrder('scratchResult')">
+                      Scratch Card Result<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'authTime'" (click)="setOrder('authTime')">
+                      Authentication Session Time<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+                    <th [class.active]="order === 'openingBalance'" (click)="setOrder('openingBalance')">
+                      Opening Balance(won)<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'closingBalance'" (click)="setOrder('closingBalance')">
+                      Closing balance(won)<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'otpSentTime'" (click)="setOrder('otpSentTime')">
+                      Created DateTime (OTP sent)<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'otpEnterTime'" (click)="setOrder('otpEnterTime')">
+                      Updated DateTime (Success/Failure)<span [hidden]="reverse"
+                        class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'registerTime'" (click)="setOrder('registerTime')">
+                      DateTime of Registration(claim)<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span></th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr *ngFor="
+                        let option of this.registration
+                          | orderBy: order:reverse:true
+                          | filter: searchText:'userName|mobileNumber|otp|otpFilled|auth_id|ipLogger|manualLocation|location|productID|status|couponID|scratchResult|authTime|openingBalance|closingBalance|otpSentTime|otpEnterTime|registerTime'
+                          | paginate
+                            : { itemsPerPage: currentLimit, currentPage: p };
+                        let i = index
+                      ">
+                    <td class="text-center">
+                      {{ (p - 1) * currentLimit + i + 1 }}
+                    </td>
+                    <!-- <td>{{option.level == 'p' ? 'pri' : option.level == 's' ? 'se' : }} </td> -->
+                    <!-- <td>{{option.id ? option.id : '-'}} </td> -->
+                    <td>{{option.userName}}</td>
+                    <!-- <td>{{option.url}}</td> -->
+                    <td>{{option.mobileNumber}}</td>
+                    <td>{{option.otp}}</td>
+                    <td>{{option.otpFilled}}</td>
+                    <td>{{option.auth_id}}</td>
+                    <td>{{option.ipLogger}}</td>
+                    <td>{{option.manualLocation}}</td>
+                    <td>{{option.location}}</td>
+                    <td>{{option.productID}}</td>
+                    <td>{{option.status}}</td>
+                    <td>{{option.couponID}}</td>
+                    <td>{{option.scratchResult}}</td>
+                    <td>{{option.authTime}}</td>
+
+                    <td>{{option.openingBalance}}</td>
+                    <td>{{option.closingBalance}}</td>
+                    <td>{{option.otpSentTime}}</td>
+                    <td>{{option.otpEnterTime}}</td>
+                    <td>{{option.registerTime}}</td>
+
+                  </tr>
+                  <tr *ngIf="!loader" class="nodata_found">
+                    <td *ngIf="(
+                      registration
+                      | orderBy: order:reverse:true
+                      | filter: searchText:'userName|mobileNumber|otp|otpFilled|auth_id|ipLogger|manualLocation|location|productID|status|couponID|scratchResult|authTime|openingBalance|closingBalance|otpSentTime|otpEnterTime|registerTime'
+                      ).length <= 0
+                      " colspan="10">
+                      No Record Found
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body disbursement" *ngIf="reportType == 3">
+          <div class="table-responsive">
+            <div class="table-responsive">
+              <table class="table table-striped table-hover align-middle " id="dataTables-example">
+                <thead class="pink-gradient">
+                  <tr>
+                    <th>
+                      Sr No.
+                    </th>
+
+                    <th [class.active]="order === 'userName'" (click)="setOrder('userName')">
+                      Username<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'mobileNo'" (click)="setOrder('mobileNo')">
+                      Mob-No<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'location'" (click)="setOrder('location')">
+                      User filled Location<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'createDate'" (click)="setOrder('createDate')">
+                      Created DateTime<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+                    <th [class.active]="order === 'updateDate'" (click)="setOrder('updateDate')">
+                      Updated DateTime<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'status'" (click)="setOrder('status')">
+                      Status of disbursement<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'authId'" (click)="setOrder('authId')">
+                      Authentication session( registration session to be considered)<span [hidden]="reverse"
+                        class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'productUrl'" (click)="setOrder('productUrl')">
+                      URL of the product scan<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'systemLocation'" (click)="setOrder('systemLocation')">
+                      System detected location<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'productId'" (click)="setOrder('productId')">
+                      UID of the product<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'itemCode'" (click)="setOrder('itemCode')">
+                      Item Code<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'batchNo'" (click)="setOrder('batchNo')">
+                      Batch No.<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'packagingLevel'" (click)="setOrder('packagingLevel')">
+                      Packaging level<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+                    <th [class.active]="order === 'claimedAmount'" (click)="setOrder('claimedAmount')">
+                      Claimed amount<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'unclaimedAmount'" (click)="setOrder('unclaimedAmount')">
+                      Unclaimed amount<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'transactionID'" (click)="setOrder('transactionID')">
+                      Transaction Id<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'paymentStatus'" (click)="setOrder('paymentStatus')">
+                      UPI payment status<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'failureReason'" (click)="setOrder('failureReason')">
+                      Payment failure reason( source or destination end)<span [hidden]="reverse"
+                        class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'openingBalance'" (click)="setOrder('openingBalance')">
+                      Opening balance(credit)<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'acHolderName'" (click)="setOrder('acHolderName')">
+                      a/c holder name<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'acNumber'" (click)="setOrder('acNumber')">
+                      a/c number<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'bankName'" (click)="setOrder('bankName')">
+                      Bank Name<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'vpaID'" (click)="setOrder('vpaID')">
+                      Vpa Id<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'paymentTransferred'" (click)="setOrder('paymentTransferred')">
+                      Payment Transeffered<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span></th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr *ngFor="
+                        let option of this.disbursement
+                          | orderBy: order:reverse:true
+                          | filter: searchText:'userName|mobileNo|location|createDate|updateDate|status|authId|productUrl|systemLocation|productId|itemCode|batchNo|packagingLevel|claimedAmount|unclaimedAmount|transactionID|paymentStatus|failureReason|openingBalance|acHolderName|acNumber|bankName|vpaID|paymentTransferred'
+                          | paginate
+                            : { itemsPerPage: currentLimit, currentPage: p };
+                        let i = index
+                      ">
+                    <td class="text-center">
+                      {{ (p - 1) * currentLimit + i + 1 }}
+                    </td>
+                    <!-- <td>{{option.level == 'p' ? 'pri' : option.level == 's' ? 'se' : }} </td> -->
+                    <!-- <td>{{option.id ? option.id : '-'}} </td> -->
+                    <td>{{option.userName}}</td>
+                    <!-- <td>{{option.url}}</td> -->
+                    <td>{{option.mobileNo}}</td>
+                    <td>{{option.location}}</td>
+                    <td>{{option.createDate}}</td>
+                    <td>{{option.updateDate}}</td>
+                    <td>{{option.status}}</td>
+                    <td>{{option.authId}}</td>
+                    <td>{{option.productUrl}}</td>
+                    <td>{{option.systemLocation}}</td>
+                    <td>{{option.productUID}}</td>
+                    <td>{{option.itemCode}}</td>
+                    <td>{{option.batchNo}}</td>
+                    <td>{{option.packagingLevel}}</td>
+
+                    <td>{{option.claimedAmount}}</td>
+                    <td>{{option.unclaimedAmount}}</td>
+                    <td>{{option.transactionID}}</td>
+
+                    <td>{{option.paymentStatus}}</td>
+                    <td>{{option.failureReason}}</td>
+                    <td>{{option.openingBalance}}</td>
+                    <td>{{option.acHolderName}}</td>
+                    <td>{{option.acNumber}}</td>
+                    <td>{{option.bankName}}</td>
+                    <td>{{option.vpaID}}</td>
+                    <td>{{option.paymentTransferred}}</td>
+
+                  </tr>
+                  <tr *ngIf="!loader" class="nodata_found">
+                    <td *ngIf="(
+                      disbursement
+                      | orderBy: order:reverse:true
+                      | filter: searchText:'userName|mobileNo|location|createDate|updateDate|status|authId|productUrl|systemLocation|productId|itemCode|batchNo|packagingLevel|claimedAmount|unclaimedAmount|transactionID|paymentStatus|failureReason|openingBalance|acHolderName|acNumber|bankName|vpaID|paymentTransferred'
+                      ).length <= 0
+                      " colspan="10">
+                      No Record Found
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="card-body registration" *ngIf="reportType == 4">
+          <div class="table-responsive">
+            <div class="table-responsive">
+              <table class="table table-striped table-hover align-middle " id="dataTables-example">
+                <thead class="pink-gradient">
+                  <tr>
+                    <th>
+                      Sr No.
+                    </th>
+
+                    <th [class.active]="order === 'user_name'" (click)="setOrder('user_name')">
+                      Username<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'mobile_number'" (click)="setOrder('mobile_number')">
+                      Mob-No<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'otp_sent'" (click)="setOrder('otp_sent')">
+                      OTP Generated<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'otp_entered'" (click)="setOrder('otp_entered')">
+                      OTP Filled<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+                    <th [class.active]="order === 'auth_id'" (click)="setOrder('auth_id')">
+                      Authentication Session<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'ip_logger'" (click)="setOrder('ip_logger')">
+                      Iplogger<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'location'" (click)="setOrder('location')">
+                      Mannual Filled Location<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'location'" (click)="setOrder('location')">
+                      System Detected Location<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'uid'" (click)="setOrder('uid')">
+                      UID Of The Product<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'reg_status'" (click)="setOrder('reg_status')">
+                      Status Of Registration<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'scheme_name'" (click)="setOrder('scheme_name')">
+                      Draw Name<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'auth_session_date'" (click)="setOrder('auth_session_date')">
+                      Authentication Session Time<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'otp_created'" (click)="setOrder('otp_created')">
+                      Created DateTime (OTP sent)<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'otp_check_time'" (click)="setOrder('otp_check_time')">
+                      Updated DateTime (Success/Failure)<span [hidden]="reverse"
+                        class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'name'" (click)="setOrder('name')">
+                      Name<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+                    <th [class.active]="order === 'phone'" (click)="setOrder('phone')">
+                      Phone No<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+                    <th [class.active]="order === 'state'" (click)="setOrder('state')">
+                      State<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+                    <th [class.active]="order === 'district'" (click)="setOrder('district')">
+                      District<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'registration_date'" (click)="setOrder('registration_date')">
+                      DateTime of Registration(claim)<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span></th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr *ngFor="
+                        let option of this.luckyDraw
+                          | orderBy: order:reverse:true
+                          | filter:
+                           searchText:
+                           'user_name|mobile_number|otp_sent|otp_entered|auth_id|ip_logger|location|location.latitude|location.longitude|uid|scheme_name|name|phone|state|district'
+                          | paginate
+                            : { itemsPerPage: currentLimit, currentPage: p };
+                        let i = index
+                      ">
+                    <td class="text-center">
+                      {{ (p - 1) * currentLimit + i + 1 }}
+                    </td>
+                    <td>{{option.user_name}}</td>
+                    <td>{{option.mobile_number}}</td>
+                    <td>{{option.otp_sent}}</td>
+                    <td>{{option.otp_entered}}</td>
+                    <td>{{option.auth_id}}</td>
+                    <td>{{option.ip_logger}}</td>
+                    <td>{{option.location}}</td>
+                    <td>{{option.location ? option.latitude + ',' + option.longitude : ''}}</td>
+                    <td>{{option.uid}}</td>
+                    <td>{{option.reg_status?'Success':'Failed'}}</td>
+                    <td>{{option.scheme_name}}</td>
+                    <td>{{option.auth_session_date | date: "dd-MM-yy hh:mm:ss"}}</td>
+                    <td>{{option.otp_created | date: "dd-MM-yy hh:mm:ss"}}</td>
+                    <td>{{option.otp_check_time | date: "dd-MM-yy hh:mm:ss"}}</td>
+                    <td>{{option.name}}</td>
+                    <td>{{option.phone}}</td>
+                    <td>{{option.state}}</td>
+                    <td>{{option.district}}</td>
+                    <td>{{option.registration_date | date: "dd-MM-yy hh:mm:ss"}}</td>
+                  </tr>
+                  <tr *ngIf="!loader" class="nodata_found">
+                    <td *ngIf="(luckyDraw
+                      | orderBy: order:reverse:true
+                      | filter: searchText:
+                      'user_name|mobile_number|otp_sent|otp_entered|auth_id|ip_logger|location|location.latitude|location.longitude|uid|scheme_name|name|phone|state|district'
+                      ).length <= 0
+                      " colspan="10">
+                      No Record Found
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body registration" *ngIf="reportType == 5">
+          <div class="table-responsive">
+            <div class="table-responsive">
+              <table class="table table-striped table-hover align-middle " id="dataTables-example">
+                <thead class="pink-gradient">
+                  <tr>
+                    <th>
+                      Sr No.
+                    </th>
+
+                    <!-- <th [class.active]="order === 'user_name'" (click)="setOrder('user_name')">
+                      Username<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'mobile_number'" (click)="setOrder('mobile_number')">
+                      Mob-No<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'otp_sent'" (click)="setOrder('otp_sent')">
+                      OTP Generated<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'otp_entered'" (click)="setOrder('otp_entered')">
+                      OTP Filled<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+                    <th [class.active]="order === 'auth_id'" (click)="setOrder('auth_id')">
+                      Authentication Session<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'ip_logger'" (click)="setOrder('ip_logger')">
+                      Iplogger<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'location'" (click)="setOrder('location')">
+                      Mannual Filled Location<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'location'" (click)="setOrder('location')">
+                      System Detected Location<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th> -->
+
+                    <th [class.active]="order === 'uid'" (click)="setOrder('uid')">
+                      Product UID<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'uid'" (click)="setOrder('display_name')">
+                      Product Name<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'uid'" (click)="setOrder('batch_no')">
+                      Batch No<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'level'" (click)="setOrder('level')">
+                      Product Level<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'reward_scheme_name'" (click)="setOrder('reward_scheme_name')">
+                      Loyalty Scheme Name<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'point_earn'" (click)="setOrder('point_earn')">
+                      Point Earn<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'balance'" (click)="setOrder('balance')">
+                      Point Balance<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'lucky_draw_name'" (click)="setOrder('lucky_draw_name')">
+                      Lucky Draw Name<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'lucky_draw_earn'" (click)="setOrder('lucky_draw_earn')">
+                      Lucky Draw Coupon Earn<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'lucky_draw_balance'" (click)="setOrder('lucky_draw_balance')">
+                      Lucky Draw Coupons<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <!-- <th [class.active]="order === 'auth_session_date'" (click)="setOrder('auth_session_date')">
+                      Authentication Session Time<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                    </th> -->
+
+                    <!-- <th [class.active]="order === 'otp_created'" (click)="setOrder('otp_created')">
+                      Created DateTime (OTP sent)<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span></th>
+
+                    <th [class.active]="order === 'otp_check_time'" (click)="setOrder('otp_check_time')">
+                      Updated DateTime (Success/Failure)<span [hidden]="reverse"
+                        class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span></th> -->
+
+                    <th [class.active]="order === 'name'" (click)="setOrder('name')">
+                      Name<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+                    <th [class.active]="order === 'name'" (click)="setOrder('name')">
+                      Firm Name<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+                    <th [class.active]="order === 'phone'" (click)="setOrder('phone')">
+                      Phone No<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+                    <th [class.active]="order === 'state'" (click)="setOrder('state')">
+                      State<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+                    <th [class.active]="order === 'district'" (click)="setOrder('district')">
+                      District<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'zipcode'" (click)="setOrder('zipcode')">
+                      Pincode<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+
+
+                    <th [class.active]="order === 'outer_uid'" (click)="setOrder('outer_uid')">
+                      Outer UID<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'dealer_name'" (click)="setOrder('dealer_name')">
+                      Dealer Name<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'remark'" (click)="setOrder('remark')">
+                      Remark<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span [hidden]="!reverse"
+                        class="fas fa-sort-amount-down"></span>
+                    </th>
+
+                    <th [class.active]="order === 'registration_date'" (click)="setOrder('registration_date')">
+                      DateTime of Registration(claim)<span [hidden]="reverse" class="fas fa-sort-amount-up"></span><span
+                        [hidden]="!reverse" class="fas fa-sort-amount-down"></span></th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr *ngFor="
+                        let option of this.loyaltyScheme
+                          | orderBy: order:reverse:true
+                          | filter:
+                           searchText:
+                           'uid|level|reward_scheme_name|name|firm_name|phone|state|district|zipcode|outer_uid|dealer_name'
+                          | paginate
+                            : { itemsPerPage: currentLimit, currentPage: p };
+                        let i = index
+                      ">
+                    <td class="text-center">
+                      {{ (p - 1) * currentLimit + i + 1 }}
+                    </td>
+                    <!-- <td>{{option.user_name}}</td>
+                    <td>{{option.mobile_number}}</td> -->
+                    <!-- <td>{{option.otp_sent}}</td>
+                    <td>{{option.otp_entered}}</td> -->
+                    <!-- <td>{{option.auth_id}}</td> -->
+                    <!-- <td>{{option.ip_logger}}</td> -->
+                    <!-- <td>{{option.location}}</td> -->
+                    <!-- <td>{{option.location ? option.latitude + ',' + option.longitude : ''}}</td> -->
+                    <td>{{option.uid}}</td>
+                    <td>{{option.product_batch.products_info.display_name}}</td>
+                    <td>{{option.product_batch.batch_no}}</td>
+                    <td> {{option.level}}</td>
+                    <!-- <td>{{option.reg_status?'Success':'Failed'}}</td> -->
+                    <td>{{option.reward_scheme_name}}</td>
+                    <td>{{option.remark == "Product already Registered" ? 0 : option.point_earn }}</td>
+                    <!-- <td>{{option.point }}</td>  -->
+
+                    <td>{{option.balance}}</td>
+                    <td>{{option.scheme_name}}</td>
+                    <td>{{option.lucky_draw_earn}}</td>
+                    <td>{{option.lucky_draw_balance}}</td>
+                    <!-- <td>{{option.auth_session_date | date: "dd-MM-yy hh:mm:ss"}}</td>
+                    <td>{{option.otp_created | date: "dd-MM-yy hh:mm:ss"}}</td>
+                    <td>{{option.otp_check_time | date: "dd-MM-yy hh:mm:ss"}}</td> -->
+                    <td>{{option.name}}</td>
+                    <td>{{option.firm_name}}</td>
+                    <td>{{option.phone}}</td>
+                    <td>{{option.state}}</td>
+                    <td>{{option.district}}</td>
+                    <td>{{option.zipcode}}</td>
+                    <td> {{option.outer_code}}</td>
+                    <td> {{option.dealer_name}}</td>
+                    <td> {{option.remark}}</td>
+                    <!-- <td> {{option.outer_uid}}</td>
+                    <td> {{option.outer_uid}}</td> -->
+
+                    <td>{{option.createdAt | date: "dd-MM-yy hh:mm:ss"}}</td>
+
+                    <!-- Outer UID-- NO -->
+
+
+                  </tr>
+                  <tr *ngIf="!loader" class="nodata_found">
+                    <td *ngIf="(loyaltyScheme
+                      | orderBy: order:reverse:true
+                      | filter: searchText:
+                      'uid|level|reward_scheme_name|name|firm_name|phone|state|district|zipcode|outer_uid|dealer_name'
+                      ).length <= 0
+                      " colspan="10">
+                      No Record Found
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="col-sm-12" *ngIf="f['transactionType'].value != '' ">
+          <div class="text-right margin-common">
+            <pagination-controls (pageChange)="p = $event"></pagination-controls>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

@@ -1,0 +1,50 @@
+thead>tr>th {
+    cursor: pointer;
+  }
+  
+  thead th span {
+    visibility: hidden;
+  }
+  
+  thead th.active span {
+    visibility: visible;
+  }
+  
+  .del {
+    color: red;
+    margin-left: 10px;
+  }
+  
+  .del:hover {
+    color: rgb(194, 3, 3);
+  }
+  
+  
+  .editicon {
+    background: -webkit-linear-gradient(45deg, #8226f5 0%, #e625ea 100%);
+    background-clip: inherit;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  
+  .active {
+    background: linear-gradient(90deg,
+        rgba(141, 38, 243, 1) 0%,
+        rgba(182, 38, 240, 1) 50%,
+        rgba(218, 37, 235, 1) 100%);
+    color: white;
+  }
+  
+  .actionBtn {
+    border-radius: 15px;
+    color: rgba(141, 38, 243, 1);
+    padding: 3px 7px !important;
+  }
+  
+  .minWidth {
+    min-width: 160px;
+  }
+  
+  .maxWidth {
+    min-width: 160px;
+  }

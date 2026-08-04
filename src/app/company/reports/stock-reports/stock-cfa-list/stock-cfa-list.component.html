@@ -1,0 +1,223 @@
+<div class="container-fluid bg-light-opac">
+  <div class="row">
+    <div class="container-fluid my-3 main-container">
+      <div class="row align-items-center">
+        <div class="col">
+          <h2 class="content-color-primary page-title">Stock Report</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid mt-4 main-container">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card mb-4 fullscreen">
+        <div class="card-header pb-0">
+          <div class="col-md-12">
+            <!-- <div class="col-4 mb-3 pl-0">
+              <label for="">Select Stock</label>
+              <select
+                name=""
+                class="form-control"
+                id=""
+                (change)="onChangeType($event.target.value)"
+              >
+                <option value="factory" selected>Factory</option>
+                <option value="cfa">CFA</option>
+              </select>
+            </div> -->
+            <div class="pull-left" *ngIf="displayFactoryList">
+              <input
+                [(ngModel)]="searchTextFactory"
+                type="text"
+                value=""
+                name="searchTextFactory"
+                placeholder="Search Factory"
+                class="form-control"
+              />
+            </div>
+
+            <div class="pull-left" *ngIf="!displayFactoryList">
+              <input
+                [value]="searchText"
+                type="text"
+                value=""
+                name="searchText"
+                placeholder="Find CFA"
+                class="form-control"
+              />
+            </div>
+            <div class="form-group pull-right">
+              <div class="row">
+                <span class="col-auto" style="line-height: 36px;">Show</span>
+                <!-- <select
+                  name="currentLimit"
+                 [(ngModel)]="currentLimit"
+                  class="form-control col-auto"
+                  style="width: auto;"
+                > -->
+                <select
+                  name="currentLimit"
+                 [(ngModel)]="currentLimit"
+                  class="form-control col-auto"
+                  style="width: auto;"
+                >
+                  <option
+                    *ngFor="let limit of pageLimits"
+                    value="{{ limit.id }}"
+                    [selected]="currentLimit == limit.id"
+                    >{{ limit.name }}</option
+                  >
+                </select>
+                <span class="col-auto" style="line-height: 36px;">Entries</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-body pt-0">
+          
+          <div class="table-responsive">
+            <table
+              class="table"
+              id="dataTables-example"
+              *ngIf="!displayFactoryList"
+            >
+              <thead class="pink-gradient">
+                <tr>
+                  <th>
+                    Sr No.
+                  </th>
+
+                  <th>
+                    City
+                  </th>
+                  <th>
+                    State
+                  </th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  *ngFor="
+                    let cfa of cfaList
+                      | filter
+                        : searchText
+                        : 'city.name|state.name'
+                      | paginate
+                        : { itemsPerPage: currentLimit, currentPage: p };
+                    let i = index
+                  "
+                >
+                  <td>{{ i + 1 }}</td>
+                  <td>{{ cfa["city.name"] ? cfa["city.name"] : "-" }}</td>
+                  <td>{{ cfa["state.name"] ? cfa["state.name"] : "-" }}</td>
+                  <td style="width: 30px;">
+                    <span
+                      class="material-icons text-primary"
+                      style="cursor: pointer;"
+                      routerLink="/stock-report"
+                      [queryParams]="{ id: cfa['city.id'], i:'cfa' }"
+                    >
+                      remove_red_eye
+                    </span>
+                  </td>
+                </tr>
+                <tr *ngIf="!loader" class="nodata_found">
+                  <td
+                    *ngIf="
+                      (
+                        cfaList
+                        | filter
+                          : searchText
+                          : 'first_name|last_name|email|city.name|mobile_no'
+                      ).length <= 0
+                    "
+                    colspan="9"
+                  >
+                    No Record Found
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <table
+              class="table"
+              id="dataTables-example"
+              *ngIf="displayFactoryList"
+            >
+              <thead class="pink-gradient">
+                <tr>
+                  <th>Sr No.</th>
+                  <th>Factory Name</th>
+                  <th>Factory ID</th>
+                  <th>Mobile No.</th>                
+                  <th>City</th>
+                  <th>State</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  *ngFor="
+                    let factory of factoryList
+                      | filter
+                        : searchTextFactory
+                        : 'name|phone_no|unique_name|state.name|city.name'
+                      | paginate
+                        : { itemsPerPage: currentLimitFactory, currentPage: p1 };
+                    let i = index
+                  "
+                >
+                  <td>{{ i + 1 }}</td>
+                  <td>{{ factory.name}}</td>
+                  <td>{{ factory.unique_name ? factory.unique_name : "-" }}</td>
+                  <td>{{ factory.phone_no ? factory.phone_no : "-" }}</td>                  
+                  <td>{{ factory["city.name"] ? factory["city.name"] : "-" }}</td>
+                  <td>{{ factory["state.name"] ? factory["state.name"] : "-" }}</td>
+                  <td style="width: 30px;">
+                    <span
+                      class="material-icons text-primary"
+                      style="cursor: pointer;"
+                      routerLink="/stock-report"
+                      [queryParams]="{ id: factory['id'], i:'factory' }"
+                    >
+                      remove_red_eye
+                    </span>
+                  </td>
+                </tr>
+                <tr *ngIf="!loader" class="nodata_found">
+                  <td
+                    *ngIf="
+                      (
+                        factoryList
+                        | filter
+                          : searchTextFactory
+                          : 'name|phone_no|unique_name|state.name|city.name'
+                      ).length <= 0
+                    "
+                    colspan="9"
+                  >
+                    No Record Found
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- /.table-responsive -->
+        </div>
+
+        <div class="col-sm-12">
+          <div class="text-right margin-common">
+            <pagination-controls
+              (pageChange)="p = $event"
+            ></pagination-controls>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

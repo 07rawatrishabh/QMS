@@ -1,0 +1,198 @@
+.fw-600 {
+  font-weight: 600;
+}
+
+.savebtn {
+  text-align: right;
+  /* margin: 15px; */
+}
+
+/* Sticky FIRST COLUMN – BODY & HEADER */
+.sticky-col {
+  position: sticky;
+  left: 0;
+  background-color: white;
+  z-index: 10;
+}
+
+/* Higher z-index for header to stay on top of body scroll */
+thead .sticky-col {
+  z-index: 30;
+}
+
+
+.center {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.centerMain {
+  justify-content: center;
+}
+
+/* Custom styles for the privileges grid */
+.table td .form-check {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+  margin: 0;
+  min-height: auto;
+}
+
+.table td .form-check-input {
+  margin: 0;
+  cursor: pointer;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #adb5bd;
+  /* Thicker border */
+  box-shadow: none !important;
+  /* Remove any shadow */
+  outline: none !important;
+}
+
+.table td .form-check-input:focus {
+  box-shadow: none !important;
+  /* Remove focus glow */
+  border-color: #adb5bd;
+  /* Keep border color consistent */
+}
+
+.table th {
+  vertical-align: middle;
+}
+
+/* Restore/Keep borders */
+.table-bordered td,
+.table-bordered th {
+  border: 1px solid #dee2e6 !important;
+  /* Re-enable standard table borders */
+  vertical-align: middle;
+}
+
+/* Alignment classes */
+/* Strict alignment column */
+/* Strict alignment column - TIGHTER PACKING */
+/* Strict alignment column - TIGHTER PACKING */
+.vca-col {
+  width: 20px;
+  /* Reduced from 25px */
+  min-width: 20px;
+  max-width: 20px;
+  display: flex !important;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  margin: 0 4px;
+  /* Force margin so removal of .vca-group doesn't break layout */
+}
+
+/* Flex container group for V C A items */
+.vca-group {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100% !important;
+  /* Force exact same width for header and body group */
+  min-width: 90px !important;
+  /*max-width: 90px !important; */
+  margin: 0 auto;
+  /* Ensure the group itself is centered in the parent cell */
+}
+
+/* Ensure checkbox centers perfectly in this column */
+.vca-col .form-check {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+/* Zebra Striping for rows */
+.table tbody tr:nth-of-type(odd) {
+  background-color: #f9f9f9;
+  /* Light gray */
+}
+
+.table tbody tr:nth-of-type(even) {
+  background-color: #ffffff;
+}
+
+/* Role Group Container - creates separation and a divider line between roles */
+.role-group-cell {
+  padding-right: 15px !important;
+  margin-right: 15px !important;
+  border-right: 1px solid #dee2e6;
+  /* Vertical line separator */
+}
+
+.role-group-cell:last-child {
+  padding-right: 0 !important;
+  margin-right: 0 !important;
+  border-right: none !important;
+  /* No border for the last item */
+}
+
+/* Grouping underline */
+.group-header {
+  border-bottom: 3px solid #663399;
+  padding-bottom: 4px;
+  margin-bottom: 4px;
+  display: block;
+  width: 100%;
+}
+
+/* Scrollable Role Name */
+/* Truncated Role Name */
+.role-name-scroll {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+/* Fixed column width wrapper */
+.role-col-width {
+  width: 140px !important;
+  min-width: 140px !important;
+  max-width: 140px !important;
+}
+/* Dropdown arrow styling */
+.dropdown-wrapper {
+  position: relative;
+  display: block;
+}
+
+.dropdown-wrapper .form-control {
+  padding-right: 40px;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-color: #fff;
+}
+
+.dropdown-arrow {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #666;
+  font-size: 20px;
+  transition: transform 0.2s ease, color 0.2s ease;
+  z-index: 1;
+}
+
+/* Arrow rotates up when dropdown is open */
+.dropdown-arrow.open {
+  transform: translateY(-50%) rotate(180deg);
+  color: #7b61ff;
+}
+
+/* Highlight border when open */
+.dropdown-wrapper:has(.dropdown-arrow.open) .form-control {
+  border-color: #7b61ff;
+  box-shadow: 0 0 0 0.2rem rgba(123, 97, 255, 0.25);
+}

@@ -1,0 +1,219 @@
+<!-- Loader -->
+<div class="loader_wrapper" *ngIf="loader">
+  <div class="form_loader"></div>
+</div>
+
+<!-- Page Header -->
+<div class="container-fluid bg-light-opac">
+  <div class="row">
+    <div class="container-fluid my-3 main-container">
+    <div class="row align-items-center">
+  <!-- Title -->
+  <div class="col">
+    <h2 class="content-color-primary page-title">
+      {{ isEditMode ? 'Update Supplier' : 'Add Supplier' }}
+    </h2>
+  </div>
+
+  <!-- Back Button -->
+  <div class="col-auto ms-auto">
+    <a
+      routerLink="/suppliers"
+      class="btn pink-gradient btn-rounded text-uppercase pe-3"
+    >
+      <i class="fas fa-angle-left"></i>
+      <span class="text-hide-xs"> Back</span>
+    </a>
+  </div>
+</div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Form Section -->
+<div class="container-fluid mt-4 main-container">
+  <div class="row">
+    <div class="col-12">
+      <div class="card mb-4">
+        <div class="card-body">
+          <div class="row justify-content-center">
+            <div class="col-lg-12">
+              <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+                
+
+                <div class="row">
+                  <!-- Supplier ID -->
+                  <div class="col-md-4 mb-3">
+                    <div class="form-group">
+                      <label>Supplier ID <span class="text-danger">*</span></label>
+                      <input type="text" class="form-control" placeholder="Enter Supplier ID"
+                        title="Maximum 20 Characters" formControlName="supplierId"
+                        [ngClass]="{ 'is-invalid': (f.supplierId.touched || submitted) && f.supplierId.invalid }" />
+                      <div *ngIf="(f.supplierId.touched || submitted) && f.supplierId.invalid" class="invalid-feedback">
+                        <div *ngIf="f.supplierId.errors?.required">Supplier ID is required.</div>
+                        <div *ngIf="f.supplierId.errors?.maxlength">Must not have more than 20 characters.</div>
+                        <div *ngIf="f.supplierId.errors?.pattern">Only letters, numbers, and - , _ ,/ are allowed.
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Supplier Name -->
+                  <div class="col-md-4 mb-3">
+                    <div class="form-group">
+                      <label>Supplier Name <span class="text-danger">*</span></label>
+                      <input type="text" class="form-control" placeholder="Enter Supplier Name" formControlName="name"
+                        title="Maximum of 20 Characters"
+                        [ngClass]="{ 'is-invalid': (f.name.touched || submitted) && f.name.invalid }" />
+                      <div *ngIf="(f.name.touched || submitted) && f.name.invalid" class="invalid-feedback">
+                        <div *ngIf="f.name.errors?.required">Supplier Name is required.</div>
+                        <div *ngIf="f.name.errors?.maxlength">Must not have more than 20 characters.</div>
+                        <div *ngIf="f.name.errors?.pattern">Only letters, numbers, and - , _ , / are allowed and no trailing whitespaces</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Contact Number -->
+                  <div class="col-md-4 mb-3">
+                    <div class="form-group">
+                      <label>Contact No. <span class="text-danger">*</span></label>
+                      <input type="text" class="form-control" placeholder="Enter Contact Number"
+                        title="Enter Valid Phone Number" formControlName="contactNum" maxlength="10"
+                        (keypress)="onlyNumberKey($event)"
+                        [ngClass]="{ 'is-invalid': (f.contactNum.touched || submitted) && f.contactNum.invalid }" />
+                      <div *ngIf="(f.contactNum.touched || submitted) && f.contactNum.invalid" class="invalid-feedback">
+                        <div *ngIf="f.contactNum.errors?.required">Contact Number is required.</div>
+                        <div *ngIf="f.contactNum.errors?.pattern">Provide a valid 10-digit Contact Number.</div>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+
+
+                <!-- Row 2 -->
+                <!-- Row 2: Country, State, District -->
+                <div class="row">
+                  <!-- Country -->
+                  <div class="col-md-4 mb-3">
+                    <div class="form-group">
+                      <label>Primary Address <span class="text-danger">*</span></label>
+                      <input type="text" class="form-control" placeholder="Enter Primary Address"
+                        title="Maximum of 20 Characters" formControlName="address"
+                        [ngClass]="{ 'is-invalid': (f.address.touched || submitted) && f.address.invalid }" />
+                      <div *ngIf="(f.address.touched || submitted) && f.address.invalid" class="invalid-feedback">
+                        <div *ngIf="f.address.errors?.required">Primary Address is required.</div>
+                        <div *ngIf="f.address.errors?.maxlength">Must be less than 255 characters.</div>
+                        <div *ngIf="f.address.errors?.pattern">Only letters, numbers, and - , _ , . , / are allowed.</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- <div class="col-md-4 mb-3">
+                    <div class="form-group">
+                      <label>Country <span class="text-danger">*</span></label>
+                      <app-ng-multiselect-dropdown [placeholder]="'-- Select Country --'"
+                        [settings]="dropdownSettingsLocation" [data]="countryList" formControlName="country"
+                        class="singleselect" (onSelect)="onCountryChange($event)"
+                        [ngClass]="{ 'is-invalid': submitted && f.country.errors }">
+                      </app-ng-multiselect-dropdown>
+                      <div *ngIf="submitted && f.country.errors" class="invalid-feedback d-block">
+                        <div *ngIf="f.country.errors?.required">Country is required</div>
+                      </div>
+                    </div>
+                  </div> -->
+
+                  <!-- State -->
+                  <div class="col-md-4 mb-3">
+                    <div class="form-group">
+                      <label>State <span class="text-danger">*</span></label>
+                      <app-ng-multiselect-dropdown [placeholder]="'-- Select State --'"
+                        [settings]="dropdownSettingsLocation" [data]="stateList" formControlName="state"
+                        class="singleselect" (onSelect)="onStateChange($event)"
+                        [ngClass]="{ 'is-invalid': submitted && f.state.errors }">
+                      </app-ng-multiselect-dropdown>
+                      <div *ngIf="submitted && f.state.errors" class="invalid-feedback d-block">
+                        <div *ngIf="f.state.errors?.required">State is required</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- District -->
+                  <div class="col-md-4 mb-3">
+                    <div class="form-group">
+                      <label>District <span class="text-danger">*</span></label>
+                      <app-ng-multiselect-dropdown [placeholder]="'-- Select District --'"
+                        [settings]="dropdownSettingsLocation" [data]="districtList" formControlName="district"
+                        class="singleselect" (onSelect)="onDistrictChange($event)"
+                        [ngClass]="{ 'is-invalid': submitted && f.district.errors }">
+                      </app-ng-multiselect-dropdown>
+                      <div *ngIf="submitted && f.district.errors" class="invalid-feedback d-block">
+                        <div *ngIf="f.district.errors?.required">District is required</div>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Taluka -->
+                  <div class="col-md-4 mb-3">
+                    <div class="form-group">
+                      <label>Taluka <span class="text-danger">*</span></label>
+                      <app-ng-multiselect-dropdown [placeholder]="'-- Select Taluka --'"
+                        [settings]="dropdownSettingsLocation" [data]="talukaList" formControlName="taluka"
+                        class="singleselect" (onSelect)="onTalukaChange($event)"
+                        [ngClass]="{ 'is-invalid': submitted && f.taluka.errors }">
+                      </app-ng-multiselect-dropdown>
+                      <div *ngIf="submitted && f.taluka.errors" class="invalid-feedback d-block">
+                        <div *ngIf="f.taluka.errors?.required">Taluka is required</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- city -->
+                  <div class="col-md-4 mb-3">
+                    <div class="form-group">
+                      <label>City/ Village <span class="text-danger">*</span></label>
+                      <app-ng-multiselect-dropdown [placeholder]="'-- Select City --'" [settings]="dropdownSettingsLocation"
+                        [data]="cityList" formControlName="city" class="singleselect"
+                        [ngClass]="{ 'is-invalid': submitted && f.city.errors }">
+                      </app-ng-multiselect-dropdown>
+                      <div *ngIf="submitted && f.city.errors" class="invalid-feedback d-block">
+                        <div *ngIf="f.city.errors?.required">City is required</div>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+
+
+
+
+
+
+
+                <!-- Buttons -->
+                <div class="row col-12">
+                  <div class="col-md-12 card-footer border-top mt-1">
+                    <input type="submit" [value]="this.isEditMode ? 'Update' : 'Add'"
+                      class="btn pink-gradient float-right nextlink" />
+                    <input type="button" value="Reset" (click)="onRegisterFormReset()"
+                      class="btn btn-secondary float-right nextlink mr-2" />
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- ---------------------------------------Signature Form------------------------------------ -->
+<app-e-sign [signData]="signData" (closed)="onModalClosed($event)" *ngIf="signData" [class]="signData?'':'d-none'">
+</app-e-sign>
+
+
+
+

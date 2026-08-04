@@ -1,0 +1,7 @@
+{
+  "production": true,
+  "appName": "TrustTags QMS",
+  "apiBaseUrl": "https://api.example.com",
+  "authTokenStorageKey": "qms_token",
+  "requestTimeoutMs": 60000
+}

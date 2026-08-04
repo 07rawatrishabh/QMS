@@ -1,0 +1,62 @@
+<div class="page-container master-page">
+    <section class="hero-card">
+      <div>
+        <span class="hero-pill">Master Data Service</span>
+        <h1>Template Master</h1>
+        <p>Maintain controlled SOP and execution templates with ownership, review timing, training need, and controlled-copy requirements.</p>
+        <div class="hero-actions">
+          <a class="hero-link" routerLink="/qms/sops">Open SOPs</a>
+          <a class="hero-link hero-link--ghost" routerLink="/qms/curricula">Curricula</a>
+          <a class="hero-link hero-link--ghost" routerLink="/qms/courses">Courses</a>
+        </div>
+      </div>
+      <div class="metric-panel">
+        <div class="metric-box"><span>SOPs</span><strong>{{ sops.length }}</strong></div>
+        <div class="metric-box"><span>Execution Templates</span><strong>{{ executionTemplates }}</strong></div>
+        <div class="metric-box"><span>Training Required</span><strong>{{ trainingRequired }}</strong></div>
+        <div class="metric-box"><span>Review Due</span><strong>{{ reviewDueSoon }}</strong></div>
+      </div>
+    </section>
+
+    <section class="summary-grid">
+      <mat-card>
+        <mat-card-content>
+          <div class="section-header">
+            <div><h2>Controlled Templates</h2><p>Latest controlled SOP and execution records.</p></div>
+            <div class="section-actions">
+              <a mat-raised-button color="primary" routerLink="/qms/sops/new"><i class="material-icons">add</i> New</a>
+              <a mat-button routerLink="/qms/sops">View All</a>
+            </div>
+          </div>
+          <div class="record-list">
+            @for (sop of sops.slice(0, 8); track sop.id) {
+              <a class="record-row" [routerLink]="['/qms/sops', sop.id]">
+                <div>
+                  <strong>{{ sop.title }}</strong>
+                  <small>{{ sop.document_type || 'SOP' }} - {{ sop.department_name || 'No department' }}</small>
+                </div>
+                <span class="status-chip {{ sop.status }}">{{ sop.status }}</span>
+              </a>
+            } @empty {
+              <div class="empty-state">No controlled templates available yet.</div>
+            }
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card>
+        <mat-card-content>
+          <div class="section-header">
+            <div><h2>Learning Assets</h2><p>Related master content supporting training and execution readiness.</p></div>
+          </div>
+          <div class="insight-list">
+            <div class="insight-row"><strong>{{ curricula.length }}</strong><span>curricula configured for role-based learning</span></div>
+            <div class="insight-row"><strong>{{ courses.length }}</strong><span>courses linked to controlled learning content</span></div>
+            <div class="insight-row"><strong>{{ controlledCopyCount }}</strong><span>SOPs requiring controlled copy issue</span></div>
+            <div class="insight-row"><strong>{{ printIssueCount }}</strong><span>SOPs tracked through print / issue log</span></div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </section>
+  </div>
+

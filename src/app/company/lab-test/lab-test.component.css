@@ -1,0 +1,25 @@
+.lab-card {
+  background: linear-gradient(45deg, #8226f5 0%, #e625ea 100%);
+  border-radius: 12px;
+  padding: 20px 16px;
+  height: 130px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+  color: white;
+}
+
+.lab-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+  text-decoration: none;
+}
+
+.lab-icon {
+  font-size: 34px;
+  margin-bottom: 8px;
+}
+
+.lab-text {
+  font-size: 18px;
+  font-weight: 600;
+}

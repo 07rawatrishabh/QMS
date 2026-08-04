@@ -1,0 +1,462 @@
+<div class="loader_wrapper" *ngIf="loading">
+  <div class="form_loader"></div>
+</div>
+
+<div class="container-fluid bg-light-opac">
+  <div class="row">
+    <div class="container-fluid my-3 main-container">
+      <div class="row align-items-center">
+        <div class="col">
+          <h2 class="content-color-primary page-title">{{ isEdit ? 'Update Process Master' : 'Add Process Master' }}</h2>
+        </div>
+        <div class="col-auto">
+          <a routerLink="/qms/processes" class="btn btn-rounded pink-gradient text-uppercase pr-3">
+            <i class="fas fa-angle-left"></i>
+            <span class="text-hide-xs"> Back</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid mt-4 main-container">
+  <form [formGroup]="form" (ngSubmit)="submit()">
+
+    <!-- Section 1: Process Identification -->
+    <div class="card mb-4">
+      <div class="card-body">
+        <h6 class="mb-3">1. Process Identification</h6>
+        <div class="row">
+         
+          <div class="col-md-3 col-lg-4">
+            <div class="form-group custom_height">
+              <label>Process Type <span style="color: orangered !important">*</span></label>
+              <select class="form-control" formControlName="process_type"
+                [ngClass]="{'is-invalid': isInvalid('process_type')}">
+                <option value="">-- Select Type --</option>
+                <option *ngFor="let t of processTypes" [value]="t">{{ t }}</option>
+              </select>
+              <div *ngIf="isInvalid('process_type')" class="invalid-feedback">Process Type is required</div>
+            </div>
+          </div>
+           <div class="col-md-3 col-lg-4">
+            <div class="form-group custom_height">
+              <label>Process Name <span style="color: orangered !important">*</span></label>
+              <input type="text" class="form-control" placeholder="e.g. Wet Granulation" formControlName="name"
+                [ngClass]="{'is-invalid': isInvalid('name')}" />
+              <div *ngIf="isInvalid('name')" class="invalid-feedback">Process Name is required</div>
+            </div>
+          </div>
+          <div class="col-md-3 col-lg-4">
+            <div class="form-group custom_height">
+              <label>Process Phase / Stage</label>
+              <select class="form-control" formControlName="process_phase">
+                <option value="">-- Select Phase --</option>
+                <option *ngFor="let p of processPhases" [value]="p">{{ p }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-md-12">
+            <div class="form-group">
+              <label>Description <span style="color: orangered !important">*</span></label>
+              <textarea class="form-control" rows="3" formControlName="description"
+                placeholder="Brief description of what this process involves"
+                [ngClass]="{'is-invalid': isInvalid('description')}"></textarea>
+              <div *ngIf="isInvalid('description')" class="invalid-feedback">Description is required</div>
+            </div>
+          </div>
+          <div class="col-md-12">
+            <div class="form-group">
+              <label>Objective</label>
+              <textarea class="form-control" rows="2" formControlName="objective"
+                placeholder="Purpose and intended outcome of this process"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Regulatory & Quality Classification -->
+    <div class="card mb-4">
+      <div class="card-body">
+        <h6 class="mb-3">2. Regulatory & Quality Classification</h6>
+        <div class="row">
+          <div class="col-md-3 col-lg-3">
+            <div class="form-group custom_height">
+              <label>Regulatory Classification</label>
+              <select class="form-control" formControlName="regulatory_classification">
+                <option value="">-- Select --</option>
+                <option *ngFor="let r of regulatoryClassifications" [value]="r">{{ r }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-md-3 col-lg-3">
+            <div class="form-group custom_height">
+              <label>Risk Level</label>
+              <select class="form-control" formControlName="risk_level">
+                <option value="">-- Select --</option>
+                <option *ngFor="let r of riskLevels" [value]="r">{{ r }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-md-3 col-lg-3">
+            <div class="form-group custom_height">
+              <label>Validation Status</label>
+              <select class="form-control" formControlName="validation_status">
+                <option value="">-- Select --</option>
+                <option *ngFor="let v of validationStatuses" [value]="v">{{ v }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-md-3 col-lg-3">
+            <div class="form-group custom_height">
+              <label>GMP Applicable</label>
+              <select class="form-control" formControlName="gmp_applicable">
+                <option [ngValue]="true">Yes</option>
+                <option [ngValue]="false">No</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-md-3 col-lg-6">
+            <div class="form-group custom_height">
+              <label>Regulatory Reference</label>
+              <input type="text" class="form-control" formControlName="regulatory_ref"
+                placeholder="e.g. 21 CFR Part 211.100" />
+            </div>
+          </div>
+          <div class="col-md-3 col-lg-3">
+            <div class="form-group custom_height">
+              <label>Status</label>
+              <select class="form-control" formControlName="status">
+                <option *ngFor="let s of statusOptions" [value]="s">{{ s }}</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3: Facility & Environment -->
+    <div class="card mb-4">
+      <div class="card-body">
+        <h6 class="mb-3">3. Facility & Environmental Requirements</h6>
+        <div class="row">
+          <div class="col-md-3 col-lg-4">
+            <div class="form-group custom_height">
+              <label>Manufacturing Area / Room</label>
+              <input type="text" class="form-control" formControlName="manufacturing_area"
+                placeholder="e.g. Granulation Suite – Block B" />
+            </div>
+          </div>
+          <div class="col-md-3 col-lg-4">
+            <div class="form-group custom_height">
+              <label>Environmental Classification</label>
+              <select class="form-control" formControlName="environmental_class">
+                <option value="">-- Select --</option>
+                <option *ngFor="let e of envClasses" [value]="e">{{ e }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-md-3 col-lg-4"></div>
+          <div class="col-md-3 col-lg-3">
+            <div class="form-group custom_height">
+              <label>Temp Min (°C)</label>
+              <input type="number" class="form-control" formControlName="temperature_min" placeholder="15" />
+            </div>
+          </div>
+          <div class="col-md-3 col-lg-3">
+            <div class="form-group custom_height">
+              <label>Temp Max (°C)</label>
+              <input type="number" class="form-control" formControlName="temperature_max" placeholder="25" />
+            </div>
+          </div>
+          <div class="col-md-3 col-lg-3">
+            <div class="form-group custom_height">
+              <label>Humidity Min (%RH)</label>
+              <input type="number" class="form-control" formControlName="humidity_min" placeholder="30" />
+            </div>
+          </div>
+          <div class="col-md-3 col-lg-3">
+            <div class="form-group custom_height">
+              <label>Humidity Max (%RH)</label>
+              <input type="number" class="form-control" formControlName="humidity_max" placeholder="60" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 4: Process Parameters & Yield -->
+    <div class="card mb-4">
+      <div class="card-body">
+        <h6 class="mb-3">4. Process Parameters & Yield</h6>
+        <div class="row">
+          <div class="col-md-3 col-lg-3">
+            <div class="form-group custom_height">
+              <label>Standard Batch Size</label>
+              <input type="text" class="form-control" formControlName="standard_batch_size" placeholder="e.g. 100" />
+            </div>
+          </div>
+          <div class="col-md-3 col-lg-2">
+            <div class="form-group custom_height">
+              <label>UOM</label>
+              <select class="form-control" formControlName="batch_size_uom">
+                <option *ngFor="let u of batchSizeUoms" [value]="u">{{ u }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-md-3 col-lg-3">
+            <div class="form-group custom_height">
+              <label>Process Duration</label>
+              <input type="text" class="form-control" formControlName="process_duration" placeholder="e.g. 2–4 hours" />
+            </div>
+          </div>
+          <div class="col-md-3 col-lg-2">
+            <div class="form-group custom_height">
+              <label>Yield Target (%)</label>
+              <input type="number" class="form-control" formControlName="yield_target" placeholder="98" />
+            </div>
+          </div>
+          <div class="col-md-3 col-lg-2">
+            <div class="form-group custom_height">
+              <label>Yield Tolerance (±%)</label>
+              <input type="number" class="form-control" formControlName="yield_tolerance" placeholder="2" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 5: Critical Process Parameters (CPPs) -->
+    <div class="card mb-4">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="mb-0">5. Critical Process Parameters (CPPs)</h6>
+          <button type="button" class="btn btn-rounded pink-gradient text-uppercase pr-3" style="font-size:12px;padding:4px 12px;" (click)="addCpp()">
+            <i class="material-icons" style="font-size:14px;vertical-align:middle;">add</i> Add CPP
+          </button>
+        </div>
+        <p *ngIf="cpps.length === 0" class="text-muted small">No CPPs added yet. Click "Add CPP" to add rows.</p>
+        <div formArrayName="critical_process_params">
+          <div *ngFor="let row of cpps.controls; let i = index" [formGroupName]="i" class="row align-items-end mb-2">
+            <div class="col-md-3">
+              <div class="form-group custom_height">
+                <label>Parameter</label>
+                <input type="text" class="form-control" formControlName="parameter" placeholder="e.g. Mixing Speed" />
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="form-group custom_height">
+                <label>Target Value</label>
+                <input type="text" class="form-control" formControlName="target" placeholder="e.g. 300 RPM" />
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="form-group custom_height">
+                <label>Acceptable Range</label>
+                <input type="text" class="form-control" formControlName="range" placeholder="e.g. 280–320 RPM" />
+              </div>
+            </div>
+            <div class="col-md-2">
+              <div class="form-group custom_height">
+                <label>UOM</label>
+                <input type="text" class="form-control" formControlName="uom" placeholder="RPM" />
+              </div>
+            </div>
+            <div class="col-md-1 mb-3">
+              <button type="button" class="btn btn-danger" style="padding:4px 8px;font-size:12px;" (click)="removeCpp(i)">
+                <i class="fa fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 6: Critical Quality Attributes (CQAs) -->
+    <div class="card mb-4">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="mb-0">6. Critical Quality Attributes (CQAs)</h6>
+          <button type="button" class="btn btn-rounded pink-gradient text-uppercase pr-3" style="font-size:12px;padding:4px 12px;" (click)="addCqa()">
+            <i class="material-icons" style="font-size:14px;vertical-align:middle;">add</i> Add CQA
+          </button>
+        </div>
+        <p *ngIf="cqas.length === 0" class="text-muted small">No CQAs added yet. Click "Add CQA" to add rows.</p>
+        <div formArrayName="critical_quality_attrs">
+          <div *ngFor="let row of cqas.controls; let i = index" [formGroupName]="i" class="row align-items-end mb-2">
+            <div class="col-md-4">
+              <div class="form-group custom_height">
+                <label>Attribute</label>
+                <input type="text" class="form-control" formControlName="attribute" placeholder="e.g. Moisture Content" />
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-group custom_height">
+                <label>Specification / Limit</label>
+                <input type="text" class="form-control" formControlName="specification" placeholder="e.g. NMT 2.0%" />
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="form-group custom_height">
+                <label>Test Method</label>
+                <input type="text" class="form-control" formControlName="test_method" placeholder="e.g. LOD" />
+              </div>
+            </div>
+            <div class="col-md-1 mb-3">
+              <button type="button" class="btn btn-danger" style="padding:4px 8px;font-size:12px;" (click)="removeCqa(i)">
+                <i class="fa fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 7: In-Process Controls (IPCs) -->
+    <div class="card mb-4">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="mb-0">7. In-Process Controls (IPCs)</h6>
+          <button type="button" class="btn btn-rounded pink-gradient text-uppercase pr-3" style="font-size:12px;padding:4px 12px;" (click)="addIpc()">
+            <i class="material-icons" style="font-size:14px;vertical-align:middle;">add</i> Add IPC
+          </button>
+        </div>
+        <p *ngIf="ipcs.length === 0" class="text-muted small">No IPCs added yet. Click "Add IPC" to add rows.</p>
+        <div formArrayName="in_process_controls">
+          <div *ngFor="let row of ipcs.controls; let i = index" [formGroupName]="i" class="row align-items-end mb-2">
+            <div class="col-md-3">
+              <div class="form-group custom_height">
+                <label>Control Point</label>
+                <input type="text" class="form-control" formControlName="control_point" placeholder="e.g. Post-Compression" />
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="form-group custom_height">
+                <label>Test</label>
+                <input type="text" class="form-control" formControlName="test" placeholder="e.g. Weight Variation" />
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="form-group custom_height">
+                <label>Acceptance Criteria</label>
+                <input type="text" class="form-control" formControlName="acceptance_criteria" placeholder="e.g. ±5%" />
+              </div>
+            </div>
+            <div class="col-md-2">
+              <div class="form-group custom_height">
+                <label>Frequency</label>
+                <input type="text" class="form-control" formControlName="frequency" placeholder="e.g. Every 30 min" />
+              </div>
+            </div>
+            <div class="col-md-1 mb-3">
+              <button type="button" class="btn btn-danger" style="padding:4px 8px;font-size:12px;" (click)="removeIpc(i)">
+                <i class="fa fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 8: Equipment & Document References -->
+    <div class="card mb-4">
+      <div class="card-body">
+        <h6 class="mb-3">8. Equipment & Document References</h6>
+        <div class="row">
+          <div class="col-md-12">
+            <div class="form-group">
+              <label>Required Equipment</label>
+              <textarea class="form-control" rows="2" formControlName="required_equipment"
+                placeholder="e.g. High Shear Mixer, Fluid Bed Dryer"></textarea>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-group custom_height">
+              <label>SOP References</label>
+              <app-ng-multiselect-dropdown
+                [placeholder]="'-- Select SOPs --'"
+                [settings]="sopDropdownSettings"
+                [data]="sopsList"
+                formControlName="sop_references"
+                class="singleselect">
+              </app-ng-multiselect-dropdown>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 9: Version Control & Authorship -->
+    <div class="card mb-4">
+      <div class="card-body">
+        <h6 class="mb-3">9. Version Control & Authorship</h6>
+        <div class="row">
+          <div class="col-md-3 col-lg-3">
+            <div class="form-group custom_height">
+              <label>Effective Date</label>
+              <input type="date" class="form-control" formControlName="effective_date" />
+            </div>
+          </div>
+          <div class="col-md-3 col-lg-3">
+            <div class="form-group custom_height">
+              <label>Review Due Date</label>
+              <input type="date" class="form-control" formControlName="review_due_date" />
+            </div>
+          </div>
+          <div class="col-md-3 col-lg-3">
+            <div class="form-group custom_height">
+              <label>Prepared By</label>
+              <input type="text" class="form-control" formControlName="prepared_by" placeholder="Name / Employee ID" />
+            </div>
+          </div>
+          <div class="col-md-3 col-lg-3">
+            <div class="form-group custom_height">
+              <label>Reviewed By</label>
+              <input type="text" class="form-control" formControlName="reviewed_by" placeholder="Name / Employee ID" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 10: Special Instructions & Remarks -->
+    <div class="card mb-4">
+      <div class="card-body">
+        <h6 class="mb-3">10. Special Instructions & Remarks</h6>
+        <div class="row">
+          <div class="col-md-12">
+            <div class="form-group">
+              <label>Special Instructions / Precautions</label>
+              <textarea class="form-control" rows="3" formControlName="special_instructions"
+                placeholder="e.g. Operator must wear full PPE."></textarea>
+            </div>
+          </div>
+          <div class="col-md-12">
+            <div class="form-group">
+              <label>Remarks</label>
+              <textarea class="form-control" rows="2" formControlName="remarks"
+                placeholder="Any additional notes"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="card mb-4">
+      <div class="card-body">
+        <div class="d-flex justify-content-end">
+          <a routerLink="/qms/processes" class="btn btn-secondary mr-2">Cancel</a>
+          <button type="submit" class="btn pink-gradient" [disabled]="loading">
+            <i class="fa fa-spinner fa-spin" *ngIf="loading"></i>
+            <i class="material-icons" style="font-size:16px;vertical-align:middle;" *ngIf="!loading">save</i>
+            {{ loading ? 'Saving...' : (isEdit ? 'Update Process' : 'Save Process') }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </form>
+</div>

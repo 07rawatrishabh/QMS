@@ -1,0 +1,20 @@
+// Reduce height and width of filter fields for a more compact look
+.tt-field-block.search {
+  flex: 1;
+  max-width: 300px; // Limit width
+}
+
+.tt-field-block.compact {
+  width: 150px; // Smaller width
+}
+
+.tt-control, .tt-select {
+  height: 36px; // Reduce height from default
+  font-size: 14px;
+  padding: 8px 12px;
+}
+
+// Ensure consistent spacing
+.tt-filter-row {
+  gap: 12px; // Reduce gap if too much space
+}

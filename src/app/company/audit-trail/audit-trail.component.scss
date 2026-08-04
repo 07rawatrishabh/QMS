@@ -1,0 +1,162 @@
+.page-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 16px 20px;
+  box-sizing: border-box;
+}
+
+.action-toolbar {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+
+  h2 { font-size: 20px; font-weight: 600; color: #1a1a2e; }
+}
+
+.record-count {
+  font-size: 13px;
+  color: #757575;
+}
+
+/* ── Filters ─────────────────────────────────────────────── */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  margin-bottom: 14px;
+
+  ::ng-deep .mat-mdc-form-field-subscript-wrapper { display: none; }
+  ::ng-deep .mat-mdc-text-field-wrapper { height: 42px; }
+  ::ng-deep .mat-mdc-form-field-infix { padding-top: 9px !important; padding-bottom: 9px !important; min-height: unset; }
+}
+
+.filter-field         { flex: 1 1 220px; min-width: 180px; }
+.filter-field--sm     { flex: 0 1 150px; min-width: 130px; }
+.filter-field--date   { flex: 0 1 150px; min-width: 130px; }
+
+/* ── Loading ─────────────────────────────────────────────── */
+.loading-center {
+  display: flex;
+  justify-content: center;
+  padding: 60px 0;
+}
+
+/* ── Table ───────────────────────────────────────────────── */
+.table-container {
+  flex: 1;
+  overflow: auto;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px 6px 0 0;
+  background: #fff;
+}
+
+table {
+  width: 100%;
+}
+
+th.mat-header-cell {
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+  background: #fafafa;
+  white-space: nowrap;
+}
+
+td.mat-cell {
+  font-size: 13px;
+  color: #212121;
+  vertical-align: middle;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+/* Timestamp */
+.ts-cell {
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+  min-width: 110px;
+}
+.ts-date { font-weight: 500; font-size: 13px; }
+.ts-time { font-size: 11px; color: #757575; }
+
+/* User */
+.user-name  { display: block; font-weight: 500; font-size: 13px; }
+.user-email { display: block; font-size: 11px; color: #757575; }
+
+/* Action chip */
+.action-chip {
+  display: inline-block;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  padding: 3px 9px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+
+/* Module */
+.module-cell {
+  font-weight: 500;
+  color: #1565c0;
+  white-space: nowrap;
+}
+
+/* Record */
+.record-cell {
+  font-family: monospace;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* Description */
+.desc-cell {
+  max-width: 320px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* IP */
+.ip-cell {
+  font-family: monospace;
+  font-size: 12px;
+  color: #757575;
+  white-space: nowrap;
+}
+
+/* Alternating rows */
+tr.mat-row:nth-child(even) { background: #f9fafe; }
+tr.mat-row:hover { background: #e8f0fe; }
+
+/* Empty state */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60px 0;
+  color: #bdbdbd;
+
+  mat-icon { font-size: 48px; width: 48px; height: 48px; margin-bottom: 12px; }
+  p { font-size: 14px; margin: 0; }
+}
+
+/* Paginator sits below the table border */
+::ng-deep .mat-mdc-paginator {
+  border: 1px solid #e0e0e0;
+  border-top: none;
+  border-radius: 0 0 6px 6px;
+}
+
+@media (max-width: 768px) {
+  .page-container { padding: 12px; }
+  .filter-bar { flex-direction: column; align-items: stretch; }
+  .filter-field, .filter-field--sm, .filter-field--date { flex: 1 1 100%; }
+}

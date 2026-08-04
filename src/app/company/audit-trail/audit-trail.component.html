@@ -1,0 +1,128 @@
+<div class="page-container">
+  <div class="action-toolbar">
+    <h2 style="margin:0">Audit Trail</h2>
+    <span class="spacer"></span>
+    <span class="record-count">{{ total | number }} records</span>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="filter-bar">
+    <mat-form-field appearance="outline" class="filter-field">
+      <mat-label>Search user / record / description</mat-label>
+      <input matInput [(ngModel)]="search" (keyup.enter)="applyFilters()">
+      <i class="material-icons" matSuffix>search</i>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filter-field filter-field--sm">
+      <mat-label>Module</mat-label>
+      <mat-select [(ngModel)]="module">
+        <mat-option value="">All</mat-option>
+        @for (m of modules; track m) {
+          <mat-option [value]="m">{{ m }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filter-field filter-field--sm">
+      <mat-label>Action</mat-label>
+      <mat-select [(ngModel)]="action">
+        <mat-option value="">All</mat-option>
+        @for (a of actions; track a) {
+          <mat-option [value]="a">{{ a }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filter-field filter-field--date">
+      <mat-label>From</mat-label>
+      <input matInput type="date" [(ngModel)]="dateFrom">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filter-field filter-field--date">
+      <mat-label>To</mat-label>
+      <input matInput type="date" [(ngModel)]="dateTo">
+    </mat-form-field>
+
+    <button mat-raised-button color="primary" (click)="applyFilters()">Filter</button>
+    <button mat-stroked-button (click)="reset()">Reset</button>
+  </div>
+
+  <!-- Table -->
+  @if (loading) {
+    <div class="loading-center"><mat-spinner diameter="40"></mat-spinner></div>
+  } @else {
+    <div class="table-container">
+      <table mat-table [dataSource]="items">
+
+        <!-- Timestamp -->
+        <ng-container matColumnDef="created_at">
+          <th mat-header-cell *matHeaderCellDef>Timestamp</th>
+          <td mat-cell *matCellDef="let r" class="ts-cell">
+            <span class="ts-date">{{ r.created_at | date:'dd MMM yyyy' }}</span>
+            <span class="ts-time">{{ r.created_at | date:'HH:mm:ss' }}</span>
+          </td>
+        </ng-container>
+
+        <!-- User -->
+        <ng-container matColumnDef="user">
+          <th mat-header-cell *matHeaderCellDef>User</th>
+          <td mat-cell *matCellDef="let r">
+            <span class="user-name">{{ r.user_name || '—' }}</span>
+            <span class="user-email">{{ r.user_email }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Action -->
+        <ng-container matColumnDef="action">
+          <th mat-header-cell *matHeaderCellDef>Action</th>
+          <td mat-cell *matCellDef="let r">
+            <span class="action-chip" [style.background]="actionColor(r.action)">{{ r.action }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Module -->
+        <ng-container matColumnDef="module">
+          <th mat-header-cell *matHeaderCellDef>Module</th>
+          <td mat-cell *matCellDef="let r" class="module-cell">{{ r.module }}</td>
+        </ng-container>
+
+        <!-- Record -->
+        <ng-container matColumnDef="record">
+          <th mat-header-cell *matHeaderCellDef>Record</th>
+          <td mat-cell *matCellDef="let r" class="record-cell">
+            {{ r.record_identifier || (r.record_id ? '#' + r.record_id : '—') }}
+          </td>
+        </ng-container>
+
+        <!-- Description -->
+        <ng-container matColumnDef="description">
+          <th mat-header-cell *matHeaderCellDef>Description</th>
+          <td mat-cell *matCellDef="let r" class="desc-cell">{{ r.description || '—' }}</td>
+        </ng-container>
+
+        <!-- IP -->
+        <ng-container matColumnDef="ip_address">
+          <th mat-header-cell *matHeaderCellDef>IP Address</th>
+          <td mat-cell *matCellDef="let r" class="ip-cell">{{ r.ip_address || '—' }}</td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="cols"></tr>
+        <tr mat-row *matRowDef="let row; columns: cols;"></tr>
+      </table>
+
+      @if (items.length === 0) {
+        <div class="empty-state">
+          <i class="material-icons">history</i>
+          <p>No audit log entries found.</p>
+        </div>
+      }
+    </div>
+
+    <app-pagination
+      [length]="total"
+      [pageSize]="pageSize"
+      [page]="page"
+      (pageChange)="onPage($event)" />
+  }
+</div>
+

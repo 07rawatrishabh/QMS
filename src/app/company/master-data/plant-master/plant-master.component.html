@@ -1,0 +1,188 @@
+<div class="page-container plant-page">
+    <section class="plant-hero">
+      <div class="hero-copy">
+        <span class="hero-pill">Master Data Service</span>
+        <h1>Plant Master</h1>
+        <p>Operate plant structure from one page. This view brings together organizations, sites, and departments so manufacturing ownership is visible before transaction and QMS workflows begin.</p>
+
+        <div class="hero-actions">
+          <a class="hero-link" routerLink="/qms/organizations">Open Organizations</a>
+          <a class="hero-link hero-link--ghost" routerLink="/qms/sites">Open Sites</a>
+          <a class="hero-link hero-link--ghost" routerLink="/qms/departments">Open Departments</a>
+        </div>
+      </div>
+
+      <div class="hero-panel">
+        <div class="hero-metric">
+          <span>Organizations</span>
+          <strong>{{ organizations.length }}</strong>
+        </div>
+        <div class="hero-metric">
+          <span>Sites</span>
+          <strong>{{ sites.length }}</strong>
+        </div>
+        <div class="hero-metric">
+          <span>Departments</span>
+          <strong>{{ departments.length }}</strong>
+        </div>
+        <div class="hero-metric">
+          <span>Unmapped Sites</span>
+          <strong>{{ unmappedSites }}</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="summary-grid">
+      @for (card of summaryCards; track card.label) {
+        <mat-card class="summary-card">
+          <mat-card-content>
+            <div class="summary-icon" [style.background]="card.color">
+              <i class="material-icons">{{ card.icon }}</i>
+            </div>
+            <div>
+              <div class="summary-value">{{ card.value }}</div>
+              <div class="summary-label">{{ card.label }}</div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      }
+    </section>
+
+    <section class="workspace-grid">
+      <mat-card class="workspace-card">
+        <mat-card-content>
+          <div class="section-header">
+            <div>
+              <h2>Organizations</h2>
+              <p>Top-level plant ownership and legal structure.</p>
+            </div>
+            <div class="section-actions">
+              
+                <a mat-raised-button color="primary" routerLink="/qms/organizations/new"><i class="material-icons">add</i> New</a>
+              
+              <a mat-button routerLink="/qms/organizations">View All</a>
+            </div>
+          </div>
+
+          <div class="record-list">
+            @for (item of organizations.slice(0, 6); track item.id) {
+              <a class="record-row" [routerLink]="['/qms/organizations', item.id]">
+                <div>
+                  <strong>{{ item.name }}</strong>
+                  <small>{{ item.organization_id }}{{ item.country ? ' - ' + item.country : '' }}</small>
+                </div>
+                <i class="material-icons">chevron_right</i>
+              </a>
+            } @empty {
+              <div class="empty-state">No organizations added yet.</div>
+            }
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="workspace-card">
+        <mat-card-content>
+          <div class="section-header">
+            <div>
+              <h2>Sites</h2>
+              <p>Manufacturing and operational locations.</p>
+            </div>
+            <div class="section-actions">
+              
+                <a mat-raised-button color="primary" routerLink="/qms/sites/new"><i class="material-icons">add</i> New</a>
+              
+              <a mat-button routerLink="/qms/sites">View All</a>
+            </div>
+          </div>
+
+          <div class="record-list">
+            @for (item of sites.slice(0, 6); track item.id) {
+              <a class="record-row" [routerLink]="['/qms/sites', item.id]">
+                <div>
+                  <strong>{{ item.name }}</strong>
+                  <small>{{ item.organization_name || 'No organization linked' }}</small>
+                </div>
+                <i class="material-icons">chevron_right</i>
+              </a>
+            } @empty {
+              <div class="empty-state">No sites added yet.</div>
+            }
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="workspace-card">
+        <mat-card-content>
+          <div class="section-header">
+            <div>
+              <h2>Departments</h2>
+              <p>Functional ownership for plant operations.</p>
+            </div>
+            <div class="section-actions">
+              
+                <a mat-raised-button color="primary" routerLink="/qms/departments/new"><i class="material-icons">add</i> New</a>
+              
+              <a mat-button routerLink="/qms/departments">View All</a>
+            </div>
+          </div>
+
+          <div class="record-list">
+            @for (item of departments.slice(0, 6); track item.id) {
+              <a class="record-row" [routerLink]="['/qms/departments', item.id]">
+                <div>
+                  <strong>{{ item.name }}</strong>
+                  <small>{{ item.head || 'Head not assigned' }}</small>
+                </div>
+                <i class="material-icons">chevron_right</i>
+              </a>
+            } @empty {
+              <div class="empty-state">No departments added yet.</div>
+            }
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </section>
+
+    <mat-card>
+      <mat-card-content>
+        <div class="section-header">
+          <div>
+            <h2>Governance Checks</h2>
+            <p>Quick operational signals to keep plant structure clean.</p>
+          </div>
+        </div>
+
+        <div class="check-grid">
+          <div class="check-item">
+            <i class="material-icons">task_alt</i>
+            <div>
+              <strong>{{ organizations.length ? 'Configured' : 'Missing' }}</strong>
+              <span>Organization hierarchy is {{ organizations.length ? 'available' : 'not configured yet' }}.</span>
+            </div>
+          </div>
+          <div class="check-item">
+            <i class="material-icons">domain</i>
+            <div>
+              <strong>{{ unmappedSites }}</strong>
+              <span>Sites currently have no organization mapping.</span>
+            </div>
+          </div>
+          <div class="check-item">
+            <i class="material-icons">manage_accounts</i>
+            <div>
+              <strong>{{ departmentsWithoutHead }}</strong>
+              <span>Departments currently have no head assigned.</span>
+            </div>
+          </div>
+          <div class="check-item">
+            <i class="material-icons">layers</i>
+            <div>
+              <strong>{{ averageSitesPerOrganization }}</strong>
+              <span>Average sites mapped per organization.</span>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+

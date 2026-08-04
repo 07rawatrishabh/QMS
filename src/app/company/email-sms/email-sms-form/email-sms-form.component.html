@@ -1,0 +1,210 @@
+<div class="page-container">
+  <div class="tt-page-band">
+    <div class="tt-main-container">
+      <div class="tt-page-row">
+        <div class="col">
+          <h2 class="tt-page-title">{{ isEdit ? 'Update Notification' : 'Add Notification Rule' }}</h2>
+        </div>
+        <a class="tt-btn tt-btn-gradient" routerLink="/qms/email-sms">
+          <mat-icon>arrow_back</mat-icon>
+          <span>Back</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="tt-card">
+    <div class="tt-card-body">
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="tt-form-grid">
+          <div class="tt-col-12">
+            <div class="tt-form-section">Notification Configuration</div>
+          </div>
+
+          <!-- Row 1: Aligned Column 1, 2, 3 -->
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Notification ID</label>
+            <input class="tt-control" formControlName="ems_id" readonly />
+          </div>
+
+          <div class="tt-field-block tt-col-4" [ngClass]="{ 'tt-field-invalid': isFieldInvalid('event_name') }">
+            <label class="tt-label">Event Name <span class="tt-req">*</span></label>
+            <input class="tt-control" formControlName="event_name" placeholder="Example: Deviation Alert" />
+          </div>
+
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Module</label>
+            <app-ng-multiselect-dropdown
+              [placeholder]="'-- Select Module --'"
+              [settings]="singleDropdownSettings"
+              [data]="moduleList"
+              formControlName="module"
+              class="singleselect tt-multiselect">
+            </app-ng-multiselect-dropdown>
+          </div>
+
+          <!-- Row 2: Aligned Column 1, 2, 3 -->
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Recipient Group</label>
+            <app-ng-multiselect-dropdown
+              [placeholder]="'-- Select Recipient Group --'"
+              [settings]="singleDropdownSettings"
+              [data]="recipientGroupList"
+              formControlName="recipient_group"
+              class="singleselect tt-multiselect">
+            </app-ng-multiselect-dropdown>
+          </div>
+
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Priority</label>
+            <div class="tt-radio-group">
+              <input type="radio" id="prio-critical" formControlName="priority" value="Critical" class="tt-radio-option">
+              <label for="prio-critical" class="tt-radio-label opt-critical">Critical</label>
+
+              <input type="radio" id="prio-high" formControlName="priority" value="High" class="tt-radio-option">
+              <label for="prio-high" class="tt-radio-label opt-high">High</label>
+
+              <input type="radio" id="prio-medium" formControlName="priority" value="Medium" class="tt-radio-option">
+              <label for="prio-medium" class="tt-radio-label opt-medium">Medium</label>
+
+              <input type="radio" id="prio-low" formControlName="priority" value="Low" class="tt-radio-option">
+              <label for="prio-low" class="tt-radio-label opt-low">Low</label>
+            </div>
+          </div>
+
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Channel</label>
+            <div class="tt-radio-group">
+              <input type="radio" id="chan-email" formControlName="channel" value="Email" class="tt-radio-option">
+              <label for="chan-email" class="tt-radio-label">Email</label>
+
+              <input type="radio" id="chan-sms" formControlName="channel" value="SMS" class="tt-radio-option">
+              <label for="chan-sms" class="tt-radio-label">SMS</label>
+
+              <input type="radio" id="chan-both" formControlName="channel" value="Both" class="tt-radio-option">
+              <label for="chan-both" class="tt-radio-label">Both</label>
+            </div>
+          </div>
+
+          <!-- Row 3: Aligned Boundary at Column 4 -->
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Trigger Condition</label>
+            <div class="tt-radio-group">
+              <input type="radio" id="trig-create" formControlName="trigger_condition" value="On Create" class="tt-radio-option">
+              <label for="trig-create" class="tt-radio-label">On Create</label>
+
+              <input type="radio" id="trig-approve" formControlName="trigger_condition" value="On Approval" class="tt-radio-option">
+              <label for="trig-approve" class="tt-radio-label">On Approval</label>
+
+              <input type="radio" id="trig-overdue" formControlName="trigger_condition" value="On Overdue" class="tt-radio-option">
+              <label for="trig-overdue" class="tt-radio-label">On Overdue</label>
+            </div>
+          </div>
+
+          <div class="tt-field-block tt-col-8">
+            <label class="tt-label">Current Status</label>
+            <div class="tt-radio-group">
+              <input type="radio" id="stat-active" formControlName="status" value="Active" class="tt-radio-option">
+              <label for="stat-active" class="tt-radio-label">Active</label>
+
+              <input type="radio" id="stat-inactive" formControlName="status" value="Inactive" class="tt-radio-option">
+              <label for="stat-inactive" class="tt-radio-label">Inactive</label>
+            </div>
+          </div>
+
+          <!-- Message Template (Full Width) -->
+          <div class="tt-field-block tt-col-12 mt-2" [ngClass]="{ 'tt-field-invalid': isFieldInvalid('template') }">
+            <label class="tt-label">Message Template / Subject <span class="tt-req">*</span></label>
+            <textarea class="tt-textarea" formControlName="template" rows="3"
+              placeholder="Enter message template and subject details..."></textarea>
+          </div>
+
+          <!-- Advanced Settings Section (3 Columns) -->
+          <div class="tt-col-12 mt-4">
+            <div class="tt-form-section">Advanced Settings</div>
+          </div>
+
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Regulatory Reference <span class="tt-req">*</span></label>
+            <app-ng-multiselect-dropdown
+              [placeholder]="'-- Select Reference --'"
+              [settings]="singleDropdownSettings"
+              [data]="regList"
+              formControlName="regulatory_reference"
+              class="singleselect tt-multiselect">
+            </app-ng-multiselect-dropdown>
+          </div>
+
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Schedule / Frequency <span class="tt-req">*</span></label>
+            <app-ng-multiselect-dropdown
+              [placeholder]="'-- Select Frequency --'"
+              [settings]="singleDropdownSettings"
+              [data]="frequencyList"
+              formControlName="frequency"
+              class="singleselect tt-multiselect">
+            </app-ng-multiselect-dropdown>
+          </div>
+
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">Auto-attach Document</label>
+            <app-ng-multiselect-dropdown
+              [placeholder]="'-- Select Document --'"
+              [settings]="singleDropdownSettings"
+              [data]="autoAttachList"
+              formControlName="auto_attach"
+              class="singleselect tt-multiselect">
+            </app-ng-multiselect-dropdown>
+          </div>
+
+          <!-- Final Row: Attachments and Approval -->
+          <div class="tt-field-block tt-col-4">
+            <label class="tt-label">File Attachments</label>
+            <div class="tt-file-upload-wrap">
+              <div class="tt-file-upload">
+                <input type="file" id="file-input" (change)="onFileSelected($event)" hidden accept=".pdf,.docx,.xlsx" />
+                <label for="file-input" class="tt-btn-upload">
+                  <mat-icon>cloud_upload</mat-icon>
+                  <span>Upload File</span>
+                </label>
+                <div class="tt-file-status" *ngIf="selectedFile">
+                  <span class="tt-file-name">{{selectedFile.name}}</span>
+                  <button type="button" class="tt-file-remove" (click)="removeFile()">
+                    <mat-icon>close</mat-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tt-field-block tt-col-8">
+            <label class="tt-label">Approval Required? <span class="tt-req">*</span></label>
+            <div class="tt-radio-group">
+              <input type="radio" id="app-yes" [formControlName]="'approval_required'" [value]="true" class="tt-radio-option">
+              <label for="app-yes" class="tt-radio-label">Yes</label>
+
+              <input type="radio" id="app-no" [formControlName]="'approval_required'" [value]="false" class="tt-radio-option">
+              <label for="app-no" class="tt-radio-label">No</label>
+            </div>
+            <div class="tt-hint" *ngIf="form.get('approval_required')?.value === true">Rule will go to QA Head for manual verification.</div>
+          </div>
+
+          <div class="tt-col-12" *ngIf="form.get('approval_required')?.value === true">
+            <div class="tt-banner tt-banner-blue smaller" style="margin-top: -10px;">
+              <mat-icon>info</mat-icon>
+              <span>Rule status will be set to "Pending Approval" until QA Head authorizes it.</span>
+            </div>
+          </div>
+
+          <div class="tt-col-12">
+            <!-- Action Buttons -->
+            <div class="tt-actions">
+              <a class="tt-btn tt-btn-secondary" routerLink="/qms/email-sms">Cancel</a>
+              <button class="tt-btn tt-btn-gradient" type="submit" [disabled]="loading">Save</button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

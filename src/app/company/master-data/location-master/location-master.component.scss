@@ -1,0 +1,54 @@
+.master-page { display: grid; gap: 24px; }
+    .hero-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+      gap: 24px;
+      padding: 28px;
+      border-radius: 28px;
+      border: 1px solid var(--tt-border);
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.1), rgba(244, 63, 94, 0.05)), #fff;
+      box-shadow: var(--tt-shadow);
+    }
+    .hero-pill {
+      display: inline-flex;
+      min-height: 30px;
+      align-items: center;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: rgba(124, 58, 237, 0.12);
+      color: var(--tt-primary-deep);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .hero-card h1 { margin: 18px 0 10px; font-size: clamp(30px, 4vw, 44px); line-height: 1.05; }
+    .hero-card p { margin: 0; color: var(--tt-muted); line-height: 1.6; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
+    .hero-link {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px;
+      border-radius: 999px; text-decoration: none; color: #fff; font-weight: 600; background: var(--tt-gradient);
+    }
+    .hero-link--ghost { background: #fff; color: var(--tt-primary-deep); border: 1px solid rgba(123, 97, 255, 0.22); }
+    .metric-panel, .summary-grid { display: grid; gap: 16px; }
+    .metric-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .metric-box {
+      padding: 18px; border-radius: 20px; background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(123, 97, 255, 0.12);
+    }
+    .metric-box span, .record-row small, .insight-row span, .section-header p { color: var(--tt-muted); }
+    .metric-box strong { display: block; margin-top: 6px; font-size: 28px; color: var(--tt-text); }
+    .summary-grid { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+    .section-header { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 16px; }
+    .section-header h2 { margin: 0 0 6px; }
+    .section-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .record-list, .insight-list { display: grid; gap: 10px; }
+    .record-row, .insight-row {
+      display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 14px 16px;
+      border-radius: 18px; background: var(--tt-surface-alt); border: 1px solid rgba(123, 97, 255, 0.1); color: inherit; text-decoration: none;
+    }
+    .record-row strong { display: block; color: var(--tt-text); }
+    .empty-state {
+      padding: 18px; border-radius: 18px; border: 1px dashed rgba(123, 97, 255, 0.18); color: var(--tt-muted); background: var(--tt-surface-alt);
+    }
+    @media (max-width: 960px) {
+      .hero-card { grid-template-columns: 1fr; }
+    }

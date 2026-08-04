@@ -1,0 +1,25 @@
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+<div class="container-fluid bg-light-opac">
+  <div class="row">
+    <div class="col">
+      <h4 class="content-color-primary page-title my-3">Lab Tests</h4>
+    </div>
+  </div>
+
+  <div class="row">
+    <div 
+      class="col-lg-4 col-md-4 col-sm-6 col-12 mb-4"
+      *ngFor="let test of tests"
+    >
+      <a
+        [routerLink]="test.route"
+        class="lab-card text-white text-center d-flex flex-column align-items-center justify-content-center text-decoration-none"
+      >
+        <i class="material-icons lab-icon">{{ test.icon }}</i>
+        <span class="lab-text">{{ test.name }}</span>
+      </a>
+    </div>
+  </div>
+</div>
+

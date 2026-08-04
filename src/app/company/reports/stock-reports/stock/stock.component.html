@@ -1,0 +1,158 @@
+<div class="loader_wrapper" *ngIf="loader">
+  <div class="form_loader"></div>
+</div>
+
+<div class="container-fluid bg-light-opac">
+  <div class="row">
+    <div class="container-fluid my-3 main-container">
+      <div class="row align-items-center">
+        <div class="col">
+          <h2 class="content-color-primary page-title">Stock Report</h2>
+        </div>
+        <div class="col-auto" *ngIf="backButtonVisible">
+          <button class="btn btn-rounded primary-gradient ml-3" routerLink="/stock-report/locations-list">
+            <span class="material-icons">
+              keyboard_arrow_left
+            </span>
+            Back
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid mt-4 main-container">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card mb-4 fullscreen">
+        <div class="card-header pb-0">
+
+
+          <div class="col-md-12 mb-4">
+            <b>Location :</b> {{location_name}}
+          </div>
+          <form [formGroup]="registerForm">
+            <div class="row mb-4">
+
+              <div class="col-md-3 col-lg-3">
+                <label>Item Code<span class="text-danger">*</span></label>
+                <app-ng-multiselect-dropdown [placeholder]="'--Select--'" [settings]="dropdownSettings"
+                  [data]="dropdownListSKU" formControlName="productId" class="singleselect item-code-dropdown"
+                  [ngClass]="{'is-invalid': submitted && f.productId.errors}"
+                  (onSelect)="itemChanged($event.item_id,$event.item_text)">
+                </app-ng-multiselect-dropdown>
+                <div *ngIf="submitted && f.productId.errors" class="invalid-feedback">
+                  <div *ngIf="f.productId.errors.required">
+                    Item code is required
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-3 col-lg-3">
+                <label>Batch No.<span class="text-danger">*</span></label>
+                <app-ng-multiselect-dropdown [placeholder]="'--Select--'" [settings]="dropdownSettings"
+                  [data]="dropdownListBatch" formControlName="batchId" class="singleselect"
+                  [ngClass]="{'is-invalid': submitted && f.batchId.errors}" (onSelect)="batchSelected($event.item_id)">
+                </app-ng-multiselect-dropdown>
+                <div *ngIf="submitted && f.batchId.errors" class="invalid-feedback">
+                  <div *ngIf="f.batchId.errors.required">
+                    Batch No. is required
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-1 col-lg-1">
+                <label class="text-hide">Submit</label> <br>
+                <input type="submit" value="Apply" (click)="getStockReport()" class="btn pink-gradient mt-1" />
+              </div>
+
+              <div class="col-md-1 col-lg-1">
+                <label class="text-hide">Submit</label> <br>
+                <input type="submit" value="Download" (click)="getReport()" class="btn pink-gradient mt-1"
+                  [disabled]="disableButton" />
+              </div>
+
+            </div>
+          </form>
+
+
+          <div class="col-md-12" *ngIf="this.stockList.length>0">
+            <!-- <div class="pull-left">
+              <input [(ngModel)]="searchText" type="text" value="" name="searchText" placeholder="Search Product ID"
+                class="form-control" />
+            </div> -->
+            <div class="form-group pull-right">
+              <div class="row">
+                <span class="col-auto" style="line-height: 36px;">Show</span>
+                <select name="currentLimit" [(ngModel)]="currentLimit" class="form-control col-auto" style="width: auto;">
+                  <option *ngFor="let limit of pageLimits;" value="{{limit.id}}" [selected]="currentLimit == limit.id">
+                    {{ limit.name }}</option>
+                </select>
+                <span class="col-auto" style="line-height: 36px;">Entries</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body pt-0" *ngIf="this.stockList.length>0">
+
+          <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle " id="dataTables-example">
+              <thead class="pink-gradient">
+                <tr>
+                  <th> Sr No. </th>
+                  <th> Item Code</th>
+                  <th> Batch No </th>
+                  <th> Packaging Level </th>
+                  <!-- <th> Bin </th> -->
+                  <th> Units </th>
+                  <!-- <th>Action</th> -->
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="
+                  let stock of stockList
+                    | filter: searchText:'qty|bin.name'
+                    | paginate
+                      : { itemsPerPage: currentLimit, currentPage: p };
+                  let i = index
+                ">
+                  <td>{{(p - 1) * currentLimit + i + 1}}</td>
+                  <td>{{itemCode}}</td>
+                  <td>{{currentBatch.item_text}}</td>
+                  <td>
+                    <span *ngIf="stock.packaging_level=='P'"> Primary </span>
+                    <span *ngIf="stock.packaging_level=='S'"> Secondary </span>
+                    <span *ngIf="stock.packaging_level=='T'"> Tertiary </span>
+                    <span *ngIf="stock.packaging_level=='O'"> Outer </span>
+                  </td>
+                  <!-- <td>{{stock.bin.name}}</td> -->
+                  <td>{{stock.qty}}</td>
+
+                  <!-- <td>
+                    <a href="javascript:void(0);" (click)="export(stock.packaging_level,stock.bin.id)"
+                      class="edit text-success text-center"><i class="fa fa-file-excel-o"
+                        title="Download Excel"></i></a>
+                  </td> -->
+                </tr>
+                <tr *ngIf="!loader" class="nodata_found">
+                  <td *ngIf="(stockList | filter : searchText : 'sku|units|storagebin.name').length <=0" colspan="9">No
+                    Record Found</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- /.table-responsive -->
+        </div>
+
+        <div class="col-sm-12" *ngIf="this.stockList.length>0">
+          <div class="text-right margin-common">
+            <pagination-controls (pageChange)="p = $event"></pagination-controls>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

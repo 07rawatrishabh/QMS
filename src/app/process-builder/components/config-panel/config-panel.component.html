@@ -1,0 +1,564 @@
+<!-- ═══════════════════════════════════════════════════════
+     MBR MODE: Operation step editor
+════════════════════════════════════════════════════════ -->
+<div class="config-panel mbr-step-panel" *ngIf="node && isMbrMode; else genericPanel">
+  <div class="panel-header">
+    <div class="panel-title">
+      <span>{{ node.label }}</span>
+      <small>Operation Steps</small>
+    </div>
+    <button mat-icon-button type="button" class="close-btn" (click)="close()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="panel-body mbr-body">
+
+    <!-- Loading -->
+    <div *ngIf="loadingSteps" class="text-center p-3">
+      <mat-spinner diameter="28"></mat-spinner>
+    </div>
+
+    <!-- No operation ID warning -->
+    <div *ngIf="!loadingSteps && !selectedOperationId" class="mbr-hint">
+      <mat-icon>info</mat-icon>
+      This node was not saved to the MBR yet. Save the process builder first, then re-select the node.
+    </div>
+
+    <!-- Step list -->
+    <ng-container *ngIf="!loadingSteps && selectedOperationId">
+
+      <div class="mbr-steps-header">
+        <span>{{ mbrSteps.length }} step{{ mbrSteps.length !== 1 ? 's' : '' }}</span>
+        <button mat-stroked-button class="add-step-btn" (click)="openAddStep()" *ngIf="!showAddStep">
+          <mat-icon>add</mat-icon> Add Step
+        </button>
+      </div>
+
+      <!-- Add / Edit form -->
+      <div class="step-form-card" *ngIf="showAddStep" [formGroup]="stepForm">
+        <div class="step-form-title">{{ editingStep ? 'Edit Step' : 'New Step' }}</div>
+
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Step Name</mat-label>
+          <input matInput formControlName="step_name" placeholder="e.g. Line Clearance Checklist" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Step Type</mat-label>
+          <mat-select formControlName="step_type">
+            <mat-option *ngFor="let t of STEP_TYPES" [value]="t">
+              <mat-icon style="font-size:16px;vertical-align:middle;margin-right:6px;">{{ stepTypeIcon(t) }}</mat-icon>
+              {{ t | titlecase }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Instructions (optional)</mat-label>
+          <textarea matInput formControlName="instructions" rows="2"></textarea>
+        </mat-form-field>
+
+        <div class="step-form-checks">
+          <mat-checkbox formControlName="is_mandatory" color="primary">Mandatory</mat-checkbox>
+          <mat-checkbox formControlName="allow_skip" color="warn">Allow Skip</mat-checkbox>
+        </div>
+
+        <div class="step-form-actions">
+          <button mat-stroked-button (click)="cancelStepEdit()">Cancel</button>
+          <button mat-flat-button color="primary" (click)="saveStep()" [disabled]="savingStep">
+            {{ savingStep ? 'Saving…' : 'Save Step' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Steps list -->
+      @for (step of mbrSteps; track step.id) {
+        <div class="mbr-step-row">
+          <mat-icon class="step-type-icon">{{ stepTypeIcon(step.step_type) }}</mat-icon>
+          <div class="step-info">
+            <span class="step-name">{{ step.step_name }}</span>
+            <span class="step-type-chip">{{ step.step_type }}</span>
+            <span class="step-mandatory-chip" *ngIf="step.is_mandatory">Required</span>
+          </div>
+          <div class="step-actions">
+            <button mat-icon-button (click)="openEditStep(step)" matTooltip="Edit step">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" (click)="deleteStep(step)" matTooltip="Delete step">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </div>
+      }
+
+      @if (!mbrSteps.length && !showAddStep) {
+        <div class="mbr-empty">
+          No steps yet. Click <strong>Add Step</strong> to define the first phase.
+        </div>
+      }
+
+    </ng-container>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     GENERIC (standalone process-builder) panel
+════════════════════════════════════════════════════════ -->
+<ng-template #genericPanel>
+<div class="config-panel" *ngIf="node; else emptyState">
+  <div class="panel-header">
+    <div class="panel-title">
+      <span>Configure: {{ node.id }}</span>
+      <small>{{ NODE_TYPE_LABELS[node.type] }}</small>
+    </div>
+    <button mat-icon-button type="button" class="close-btn" (click)="close()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="panel-body" [formGroup]="form">
+
+    <!-- ══════════════════════════════════════════════════
+         INSTRUCTION
+    ══════════════════════════════════════════════════ -->
+    <ng-container *ngIf="node.type === 'instruction'">
+      <mat-form-field appearance="outline">
+        <mat-label>Step Title</mat-label>
+        <input matInput formControlName="title" placeholder="e.g. Clean mixing vessel"/>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Detailed Instructions</mat-label>
+        <textarea matInput formControlName="description" rows="4"
+          placeholder="Describe exactly what the operator must do…"></textarea>
+      </mat-form-field>
+
+      <!-- Role: shown from right-click assignment -->
+      <div class="role-info-row" *ngIf="node.assignedRole">
+        <mat-icon>badge</mat-icon>
+        <span>Performed by: <strong>{{ node.assignedRole.name }}</strong></span>
+      </div>
+      <div class="role-hint" *ngIf="!node.assignedRole">
+        <mat-icon>info</mat-icon>
+        Right-click this node on the canvas to assign a role
+      </div>
+
+      <mat-checkbox formControlName="critical" color="warn" class="mt-8">
+        Critical Step (requires extra verification)
+      </mat-checkbox>
+    </ng-container>
+
+    <!-- ══════════════════════════════════════════════════
+         MEASURE VALUE
+    ══════════════════════════════════════════════════ -->
+    <ng-container *ngIf="node.type === 'measure'">
+      <mat-form-field appearance="outline">
+        <mat-label>Parameter Name</mat-label>
+        <input matInput formControlName="paramName" placeholder="e.g. Temperature, pH, Weight"/>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Unit of Measurement</mat-label>
+        <input matInput formControlName="unit" placeholder="°C, pH, kg, NTU…"/>
+      </mat-form-field>
+      <div class="row-fields">
+        <mat-form-field appearance="outline">
+          <mat-label>Min</mat-label>
+          <input matInput type="number" formControlName="min"/>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Target</mat-label>
+          <input matInput type="number" formControlName="target"/>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Max</mat-label>
+          <input matInput type="number" formControlName="max"/>
+        </mat-form-field>
+      </div>
+      <mat-form-field appearance="outline">
+        <mat-label>Measurement Method / Instrument</mat-label>
+        <input matInput formControlName="method" placeholder="e.g. Calibrated thermometer, HPLC"/>
+      </mat-form-field>
+    </ng-container>
+
+    <!-- ══════════════════════════════════════════════════
+         CALCULATE VALUE
+    ══════════════════════════════════════════════════ -->
+    <ng-container *ngIf="node.type === 'calculate'">
+      <mat-form-field appearance="outline">
+        <mat-label>Formula</mat-label>
+        <input matInput formControlName="formula" placeholder="e.g. (A + B) / C * 100"/>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Input Variables (comma-separated)</mat-label>
+        <input matInput formControlName="inputs" placeholder="A, B, C"/>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Output Variable Name</mat-label>
+        <input matInput formControlName="outputVar" placeholder="e.g. yield_pct"/>
+      </mat-form-field>
+    </ng-container>
+
+    <!-- ══════════════════════════════════════════════════
+         GET TEXT
+    ══════════════════════════════════════════════════ -->
+    <ng-container *ngIf="node.type === 'gettext'">
+      <mat-form-field appearance="outline">
+        <mat-label>Field Label</mat-label>
+        <input matInput formControlName="label" placeholder="e.g. Batch Number, Operator Comment"/>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Placeholder Text</mat-label>
+        <input matInput formControlName="placeholder"/>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Validation Rules</mat-label>
+        <input matInput formControlName="validation" placeholder="e.g. max 100 chars, alphanumeric"/>
+      </mat-form-field>
+      <mat-checkbox formControlName="required" color="primary">Required Field</mat-checkbox>
+    </ng-container>
+
+    <!-- ══════════════════════════════════════════════════
+         CHECKLIST (was: List)
+    ══════════════════════════════════════════════════ -->
+    <ng-container *ngIf="node.type === 'list'">
+      <mat-form-field appearance="outline">
+        <mat-label>Checklist Title</mat-label>
+        <input matInput formControlName="title" placeholder="e.g. Pre-cleaning checklist"/>
+      </mat-form-field>
+      <div class="array-section">
+        <div class="array-label">
+          Checklist Items
+          <button mat-icon-button type="button" (click)="addCheckItem()" matTooltip="Add item">
+            <mat-icon>add</mat-icon>
+          </button>
+        </div>
+        <div formArrayName="items">
+          <div *ngFor="let ctrl of checkItems.controls; let i = index" class="array-row">
+            <mat-form-field appearance="outline">
+              <input matInput [formControlName]="i" placeholder="Item {{ i + 1 }}"/>
+            </mat-form-field>
+            <button type="button" class="remove-btn" (click)="removeCheckItem(i)">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+      <mat-checkbox formControlName="allRequired" color="primary">
+        All items must be checked to proceed
+      </mat-checkbox>
+    </ng-container>
+
+    <!-- ══════════════════════════════════════════════════
+         GET DATE
+    ══════════════════════════════════════════════════ -->
+    <ng-container *ngIf="node.type === 'getdate'">
+      <mat-form-field appearance="outline">
+        <mat-label>Field Label</mat-label>
+        <input matInput formControlName="label" placeholder="e.g. Manufacturing Date, Expiry Date"/>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Validation Rule</mat-label>
+        <input matInput formControlName="validationRule" placeholder="e.g. must be today or earlier"/>
+      </mat-form-field>
+      <div class="checkbox-row">
+        <mat-checkbox formControlName="includeTime" color="primary">Include Time</mat-checkbox>
+        <mat-checkbox formControlName="required" color="primary">Required</mat-checkbox>
+      </div>
+    </ng-container>
+
+    <!-- ══════════════════════════════════════════════════
+         MATERIAL CHECK  (linked to Materials master data)
+    ══════════════════════════════════════════════════ -->
+    <ng-container *ngIf="node.type === 'matcheck'">
+      <div class="master-link-section">
+        <mat-icon class="link-icon">inventory_2</mat-icon>
+        <span>Link to a Material from master data</span>
+      </div>
+
+      <div *ngIf="loadingMaterials" class="loading-hint">
+        <mat-spinner diameter="16"></mat-spinner> Loading materials…
+      </div>
+      <mat-form-field appearance="outline" *ngIf="!loadingMaterials">
+        <mat-label>Select Material</mat-label>
+        <mat-select (selectionChange)="onMaterialSelect($event.value)">
+          <mat-option [value]="null">— Select from master data —</mat-option>
+          <mat-option *ngFor="let m of materials" [value]="m">
+            {{ m.label }}<span *ngIf="m.meta" class="opt-meta"> · {{ m.meta }}</span>
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+      <div class="selected-hint" *ngIf="form.value.materialName">
+        <mat-icon>check_circle</mat-icon> {{ form.value.materialName }}
+      </div>
+
+      <div class="row-fields">
+        <mat-form-field appearance="outline">
+          <mat-label>Required Quantity</mat-label>
+          <input matInput type="number" formControlName="quantity"/>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Unit</mat-label>
+          <input matInput formControlName="unit" placeholder="kg, L, Units…"/>
+        </mat-form-field>
+      </div>
+      <div class="checkbox-row">
+        <mat-checkbox formControlName="lotRequired" color="primary">Lot Number Required</mat-checkbox>
+        <mat-checkbox formControlName="storageCheck" color="primary">Verify Storage Condition</mat-checkbox>
+      </div>
+      <mat-form-field appearance="outline" style="margin-top:8px">
+        <mat-label>Additional Checklist Items</mat-label>
+        <textarea matInput formControlName="checklist" rows="2"
+          placeholder="e.g. Check label, Verify expiry date (comma-separated)"></textarea>
+      </mat-form-field>
+    </ng-container>
+
+    <!-- ══════════════════════════════════════════════════
+         MATERIAL RETURN
+    ══════════════════════════════════════════════════ -->
+    <ng-container *ngIf="node.type === 'matreturn'">
+      <div class="master-link-section">
+        <mat-icon class="link-icon">inventory_2</mat-icon>
+        <span>Link returned material to master data</span>
+      </div>
+
+      <div *ngIf="loadingMaterials" class="loading-hint">
+        <mat-spinner diameter="16"></mat-spinner> Loading materials…
+      </div>
+      <mat-form-field appearance="outline" *ngIf="!loadingMaterials">
+        <mat-label>Select Material</mat-label>
+        <mat-select (selectionChange)="onMaterialSelect($event.value)">
+          <mat-option [value]="null">— Select from master data —</mat-option>
+          <mat-option *ngFor="let m of materials" [value]="m">
+            {{ m.label }}<span *ngIf="m.meta" class="opt-meta"> · {{ m.meta }}</span>
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+      <div class="selected-hint" *ngIf="form.value.materialName">
+        <mat-icon>check_circle</mat-icon> {{ form.value.materialName }}
+      </div>
+
+      <div class="row-fields">
+        <mat-form-field appearance="outline">
+          <mat-label>Returned Quantity</mat-label>
+          <input matInput type="number" formControlName="quantity"/>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Unit</mat-label>
+          <input matInput formControlName="unit" placeholder="kg, L…"/>
+        </mat-form-field>
+      </div>
+      <mat-form-field appearance="outline">
+        <mat-label>Reason for Return</mat-label>
+        <input matInput formControlName="reason" placeholder="e.g. Excess after dispensing"/>
+      </mat-form-field>
+    </ng-container>
+
+    <!-- ══════════════════════════════════════════════════
+         EQUIPMENT / ASSET  (linked to Asset master data)
+    ══════════════════════════════════════════════════ -->
+    <ng-container *ngIf="node.type === 'equipment'">
+      <div class="master-link-section">
+        <mat-icon class="link-icon">precision_manufacturing</mat-icon>
+        <span>Link to Equipment / Asset from master data</span>
+      </div>
+
+      <div *ngIf="loadingAssets" class="loading-hint">
+        <mat-spinner diameter="16"></mat-spinner> Loading assets…
+      </div>
+      <mat-form-field appearance="outline" *ngIf="!loadingAssets">
+        <mat-label>Select Equipment / Asset</mat-label>
+        <mat-select (selectionChange)="onAssetSelect($event.value)">
+          <mat-option [value]="null">— Select from asset registry —</mat-option>
+          <mat-option *ngFor="let a of assets" [value]="a">
+            {{ a.label }}<span *ngIf="a.meta" class="opt-meta"> · {{ a.meta }}</span>
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+      <div class="selected-hint" *ngIf="form.value.assetName">
+        <mat-icon>check_circle</mat-icon> {{ form.value.assetName }}
+      </div>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Action on Equipment</mat-label>
+        <mat-select formControlName="action">
+          <mat-option value="use">Use / Operate</mat-option>
+          <mat-option value="clean">Clean / CIP</mat-option>
+          <mat-option value="calibrate">Calibrate</mat-option>
+          <mat-option value="inspect">Inspect</mat-option>
+          <mat-option value="maintain">Maintenance</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <div class="checkbox-row">
+        <mat-checkbox formControlName="checkCal" color="primary">Verify Calibration Status</mat-checkbox>
+        <mat-checkbox formControlName="checkMaint" color="primary">Verify Maintenance Status</mat-checkbox>
+      </div>
+      <mat-form-field appearance="outline" style="margin-top:8px">
+        <mat-label>Notes</mat-label>
+        <textarea matInput formControlName="notes" rows="2"></textarea>
+      </mat-form-field>
+    </ng-container>
+
+    <!-- ══════════════════════════════════════════════════
+         SOP REFERENCE  (linked to SOP master data)
+    ══════════════════════════════════════════════════ -->
+    <ng-container *ngIf="node.type === 'sop'">
+      <div class="master-link-section">
+        <mat-icon class="link-icon">menu_book</mat-icon>
+        <span>Reference an approved SOP</span>
+      </div>
+
+      <div *ngIf="loadingSops" class="loading-hint">
+        <mat-spinner diameter="16"></mat-spinner> Loading SOPs…
+      </div>
+      <mat-form-field appearance="outline" *ngIf="!loadingSops">
+        <mat-label>Select SOP</mat-label>
+        <mat-select (selectionChange)="onSopSelect($event.value)">
+          <mat-option [value]="null">— Select SOP from document system —</mat-option>
+          <mat-option *ngFor="let s of sops" [value]="s">
+            {{ s.label }}<span *ngIf="s.meta" class="opt-meta"> {{ s.meta }}</span>
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+      <div class="selected-hint" *ngIf="form.value.sopName">
+        <mat-icon>check_circle</mat-icon> {{ form.value.sopName }}
+      </div>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Relevant Section / Clause</mat-label>
+        <input matInput formControlName="section" placeholder="e.g. Section 4.2, Appendix A"/>
+      </mat-form-field>
+      <mat-checkbox formControlName="mandatory" color="warn">
+        Reading this SOP is mandatory before proceeding
+      </mat-checkbox>
+    </ng-container>
+
+    <!-- ══════════════════════════════════════════════════
+         DOCUMENT / RECORD
+    ══════════════════════════════════════════════════ -->
+    <ng-container *ngIf="node.type === 'document'">
+      <mat-form-field appearance="outline">
+        <mat-label>Document Type</mat-label>
+        <mat-select formControlName="docType">
+          <mat-option value="batch-record">Batch Record</mat-option>
+          <mat-option value="logbook">Logbook Entry</mat-option>
+          <mat-option value="form">Fill-in Form</mat-option>
+          <mat-option value="label">Label Verification</mat-option>
+          <mat-option value="certificate">Certificate of Analysis</mat-option>
+          <mat-option value="deviation-report">Deviation Report</mat-option>
+          <mat-option value="other">Other</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Document Title / Reference</mat-label>
+        <input matInput formControlName="docTitle" placeholder="e.g. BMR-001, QC Logbook"/>
+      </mat-form-field>
+      <div class="checkbox-row">
+        <mat-checkbox formControlName="fillRequired" color="primary">Must Be Filled</mat-checkbox>
+        <mat-checkbox formControlName="signRequired" color="warn">Signature Required</mat-checkbox>
+      </div>
+      <mat-form-field appearance="outline" style="margin-top:8px">
+        <mat-label>Notes</mat-label>
+        <textarea matInput formControlName="notes" rows="2"></textarea>
+      </mat-form-field>
+    </ng-container>
+
+    <!-- ══════════════════════════════════════════════════
+         DECISION
+    ══════════════════════════════════════════════════ -->
+    <ng-container *ngIf="node.type === 'decision'">
+      <mat-form-field appearance="outline">
+        <mat-label>Condition Label</mat-label>
+        <input matInput formControlName="conditionLabel" placeholder="e.g. Is the room clean?"/>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Condition Expression</mat-label>
+        <input matInput formControlName="condition" placeholder="e.g. room_clean == true"/>
+      </mat-form-field>
+      <div class="array-section">
+        <div class="array-label">
+          Branches
+          <button mat-icon-button type="button" (click)="addBranch()" matTooltip="Add branch">
+            <mat-icon>add</mat-icon>
+          </button>
+        </div>
+        <div formArrayName="branches">
+          <div *ngFor="let b of branches.controls; let i = index" class="array-row">
+            <mat-form-field appearance="outline">
+              <input matInput [formControlName]="i" placeholder="Branch {{ i + 1 }}"/>
+            </mat-form-field>
+            <button type="button" class="remove-btn" (click)="removeBranch(i)">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ══════════════════════════════════════════════════
+         PARALLEL FLOW
+    ══════════════════════════════════════════════════ -->
+    <ng-container *ngIf="node.type === 'parallel'">
+      <mat-form-field appearance="outline">
+        <mat-label>Sync Strategy</mat-label>
+        <mat-select formControlName="syncStrategy">
+          <mat-option value="wait-all">Wait for All Lanes</mat-option>
+          <mat-option value="wait-any">Continue on First Completion</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <div class="array-section">
+        <div class="array-label">
+          Lanes
+          <button mat-icon-button type="button" (click)="addLane()" matTooltip="Add lane">
+            <mat-icon>add</mat-icon>
+          </button>
+        </div>
+        <div formArrayName="lanes">
+          <div *ngFor="let l of lanes.controls; let i = index" class="array-row">
+            <mat-form-field appearance="outline">
+              <input matInput [formControlName]="i" placeholder="Lane name"/>
+            </mat-form-field>
+            <button type="button" class="remove-btn" (click)="removeLane(i)">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ══════════════════════════════════════════════════
+         LOOP
+    ══════════════════════════════════════════════════ -->
+    <ng-container *ngIf="node.type === 'loop'">
+      <mat-form-field appearance="outline">
+        <mat-label>Loop Condition</mat-label>
+        <input matInput formControlName="loopCondition" placeholder="e.g. sample_pass == false"/>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Max Iterations</mat-label>
+        <input matInput type="number" formControlName="maxIterations"/>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Exit Condition</mat-label>
+        <input matInput formControlName="exitCondition" placeholder="e.g. sample_pass == true"/>
+      </mat-form-field>
+    </ng-container>
+
+  </div><!-- /panel-body -->
+
+  <div class="panel-footer">
+    <button mat-stroked-button (click)="close()">Cancel</button>
+    <button mat-flat-button color="primary" (click)="save()">
+      <mat-icon>check</mat-icon> Save & Configure
+    </button>
+  </div>
+</div>
+</ng-template><!-- end #genericPanel -->
+
+<ng-template #emptyState>
+  <div class="config-panel">
+    <div class="empty-state">
+      <mat-icon>touch_app</mat-icon>
+      <p>Click a node on the canvas to configure it</p>
+    </div>
+  </div>
+</ng-template>

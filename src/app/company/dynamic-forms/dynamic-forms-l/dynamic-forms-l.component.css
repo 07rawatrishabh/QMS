@@ -1,0 +1,10 @@
+.table th.active {
+  color: #fff;
+  font-weight: bold;
+}
+
+.nodata_found {
+  text-align: center;
+  font-weight: 500;
+  padding: 15px;
+}

@@ -1,0 +1,41 @@
+<div class="toolbox-wrapper" [class.collapsed]="isCollapsed">
+  <!-- Toggle Button -->
+  <button class="toolbox-toggle" (click)="toggleSidebar()" matTooltip="{{ isCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar' }}" matTooltipPosition="right">
+    <mat-icon>{{ isCollapsed ? 'chevron_right' : 'chevron_left' }}</mat-icon>
+  </button>
+
+  <div class="toolbox">
+    <div class="toolbox-header">
+      <mat-icon>account_tree</mat-icon>
+      <span>Phases</span>
+    </div>
+
+    <ng-template #itemTpl let-item="item">
+      <div
+        class="toolbox-item"
+        [class.disabled]="isItemDisabled(item)"
+        [attr.draggable]="!isItemDisabled(item)"
+        [attr.aria-disabled]="isItemDisabled(item)"
+        [matTooltip]="isItemDisabled(item) ? 'Already added to canvas' : item.description"
+        matTooltipPosition="right"
+        (dragstart)="onDragStartItem($event, item)"
+        (dragend)="onDragEndItem($event)">
+        <div class="item-icon-wrap">
+          <mat-icon>{{ item.icon }}</mat-icon>
+        </div>
+        <span>{{ item.label }}</span>
+      </div>
+    </ng-template>
+
+    <div class="toolbox-section">
+      <ng-container *ngFor="let item of processItems; trackBy: trackByLabel">
+        <ng-container *ngTemplateOutlet="itemTpl; context: {item: item}"></ng-container>
+      </ng-container>
+    </div>
+
+    <div class="toolbox-hint">
+      <mat-icon>info</mat-icon>
+      <span>Drag a process onto the canvas, then connect it into the required sequence.</span>
+    </div>
+  </div>
+</div>

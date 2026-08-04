@@ -1,0 +1,76 @@
+<div
+  class="node-inner"
+  (click)="onCardClick($event)"
+  (dblclick)="startEditLabel($event)"
+  (mouseup)="onCardMouseUp($event)"
+  (contextmenu)="onContextMenu($event)">
+
+  <!-- Header: icon + editable label -->
+  <div class="node-header">
+    <mat-icon class="node-icon">{{ icon }}</mat-icon>
+    <span class="node-label" *ngIf="!editingLabel">{{ node.label }}</span>
+    <input
+      *ngIf="editingLabel"
+      #labelInput
+      class="node-label-input"
+      [(ngModel)]="editLabel"
+      (blur)="saveLabel()"
+      (keydown.enter)="saveLabel()"
+      (click)="$event.stopPropagation()"
+    />
+  </div>
+
+  <!-- Node ID -->
+  <div class="node-id">{{ displayNodeId }}</div>
+
+  <!-- Configured status -->
+  <div class="node-status" [class.configured]="node.configured">
+    <mat-icon>{{ node.configured ? 'check_circle' : 'warning' }}</mat-icon>
+    <span>{{ node.configured ? 'Configured' : 'Needs configuration' }}</span>
+  </div>
+
+  <!-- Assigned role pill (visible when set via right-click) -->
+  <div class="assigned-role" *ngIf="node.assignedRole">
+    <mat-icon>badge</mat-icon>
+    <span>{{ node.assignedRole.name }}</span>
+  </div>
+
+  <div class="assigned-role" *ngIf="node.config?.['recipeName']">
+    <mat-icon>restaurant_menu</mat-icon>
+    <span>{{ node.config?.['recipeName'] }}</span>
+  </div>
+
+  <div class="assigned-role" *ngIf="node.config?.['sopName']">
+    <mat-icon>menu_book</mat-icon>
+    <span>{{ node.config?.['sopName'] }}</span>
+  </div>
+
+  <!-- Product assignment pill is intentionally parked for later use.
+  <div class="assigned-role" *ngIf="node.config?.['productName']">
+    <mat-icon>inventory_2</mat-icon>
+    <span>{{ node.config?.['productName'] }}</span>
+  </div>
+  -->
+
+  <!-- Decision branch labels -->
+  <div *ngIf="node.type === 'decision' && node.config['branches']?.length" class="branch-labels">
+    <span *ngFor="let b of node.config['branches']" class="branch-chip">{{ b }}</span>
+  </div>
+
+  <!-- Parallel flow lanes -->
+  <div *ngIf="node.type === 'parallel' && node.config['lanes']?.length" class="parallel-lanes">
+    <div *ngFor="let lane of node.config['lanes']" class="lane">{{ lane }}</div>
+  </div>
+
+  <!-- Type badge -->
+  <div class="type-badge">{{ badge }}</div>
+</div>
+
+<!-- Connection ports (shown on hover via CSS) -->
+<div
+  *ngFor="let port of PORTS"
+  class="port port-{{ port }}"
+  [matTooltip]="'Connect from ' + port"
+  (mousedown)="onPortMouseDown($event, port)"
+  (mouseup)="onPortMouseUp($event, port)">
+</div>

@@ -1,0 +1,225 @@
+<!-- Angular HTML Template for Material Type Mapping & Storage Rules -->
+
+<!-- Loader (optional) -->
+<!-- <div class="loader_wrapper" *ngIf="loader">
+  <div class="form_loader"></div>
+</div> -->
+
+<!-- Header and Navigation -->
+<div class="row">
+  <div class="container-fluid main-container">
+    <div class="row">
+      <div class="col">
+        <h2 class="content-color-primary page-title">
+          Material Category & Storage Rules
+        </h2>
+      </div>
+
+      <div class="col-auto">
+        <a routerLink="/add-material" class="btn btn-rounded pink-gradient text-uppercase pr-3">
+          <i class="material-icons">add</i>
+          <span class="text-hide-xs">Add Material</span>
+        </a>
+      </div>
+
+      <div class="col-auto">
+        <a routerLink="/bulk-upload" class="btn btn-rounded pink-gradient text-uppercase pr-3">
+          <span class="text-hide-xs">Bulk Upload (CSV)</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Form Section -->
+  <div class="container-fluid m-1 p-0 main-container">
+    <div class="row">
+      <!-- Material Type Mapping Form -->
+      <div class="col">
+        <div class="form-card">
+          
+             <label>Material Category ID</label>
+          <input type="text" class="form-control" />
+          
+          <label>Material Category </label>
+          <select class="form-control">
+            <option value="">Select</option>
+            <option>Seeds</option>
+            <option>Packaging</option>
+            <option>Chemical</option>
+            <option>SFG</option>
+            <option>FG</option>
+          </select>
+         
+
+          <div class="row mt-2">
+            <div class="col">
+              <label class="switch">
+                <input type="checkbox" />
+                <span class="slider round"></span>
+              </label>
+              <span>Batch Controlled</span>
+            </div>
+
+            <div class="col">
+              <label class="switch">
+                <input type="checkbox" />
+                <span class="slider round"></span>
+              </label>
+              <span>Requires Quality Check</span>
+            </div>
+          </div>
+
+          <div class="row mt-2">
+            <div class="col">
+              <label>Label Type</label>
+              <select class="form-control">
+                <option value="">Select</option>
+                <option>OR Code</option>
+                <option>Barcode</option>
+              </select>
+            </div>
+
+            <div class="col">
+              <label>Packing Unit</label>
+              <select class="form-control">
+                <option value="">Select</option>
+                <option>Bag</option>
+                <option>Box</option>
+              </select>
+            </div>
+          </div>
+
+          <label>Storage Condition Tag</label>
+          <div class="chip-group">
+            <button type="button" class="chip">Cold</button>
+            <button type="button" class="chip">Dry</button>
+            <button type="button" class="chip">Ventilated</button>
+             <button type="button" class="chip">Flammable</button>
+             <button type="button" class="chip">Corrisive</button>
+              <button type="button" class="chip">Edible</button>
+             <!-- <button type="button" class="chip">Fertilizer</button>
+              <button type="button" class="chip">Chemical</button>   -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Storage Rules Assignment Form -->
+      <div class="col">
+        <div class="form-card">
+
+          <!-- <div class="row">
+            <div class="col">
+              <label>Zone Type</label>
+              <select class="form-control">
+                <option value="">Select</option>
+                <option>Dry Zone</option>
+                <option>Cold Zone</option>
+                <option>Wet Zone</option>
+              </select>
+            </div>
+            <div class="col">
+              <label>Max Stack Height</label>
+              <input type="text" class="form-control" placeholder="e.g., 3 Pallets high" />
+            </div>
+          </div> -->
+
+          <label>FIFO / FEFO</label>
+          <select class="form-control">
+            <option value="">Select</option>
+            <option>FIFO</option>
+            <option>FEFO</option>
+          </select>
+
+          <label>Weight Restriction (kg)</label>
+          <input type="text" class="form-control" placeholder="e.g., 1000" />
+
+
+           <div class="row mt-2">
+            <div class="col">
+              <label class="switch">
+                <input type="checkbox" />
+                <span class="slider round"></span>
+              </label>
+              <span>Palletization Required</span>
+            </div>
+
+            <div class="col">
+              <label class="switch">
+                <input type="checkbox" />
+                <span class="slider round"></span>
+              </label>
+              <span>Bin Allowed</span>
+            </div>
+          </div>
+
+          <!-- <div class="row">
+            <div class="col">
+              <label>Palletization Required</label>
+              <select class="form-control">
+                <option value="">Select</option>
+                <option>Yes</option>
+                <option>No</option>
+              </select>
+            </div>
+            <div class="col">
+              <label>Bin Allowed</label>
+              <select class="form-control">
+                <option value="">Select</option>
+                <option>Yes</option>
+                <option>No</option>
+              </select>
+            </div>
+          </div> -->
+
+          <div class="row">
+            <div class="col">
+              <label>Allowed Shelf Levels</label>
+              <!-- <select class="form-control">
+                <option value="">Select</option>
+                <option>Lt, LZ, L3</option>
+                <option>L1, L2, L3</option>
+              </select> -->
+              <input type="text" class="form-control" />
+            </div>
+            <div class="col">
+              <label>Auto Allocation Rule</label>
+              <select class="form-control">
+                <option value="">Select</option>
+                <option>Proximity</option>
+                <option>Priority</option>
+              </select>
+            </div>
+          </div>
+
+          <button class="save-button mt-3"> Save Mapping & Assign Rule</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Data Table -->
+<!-- <div class="table-card mt-4">
+  <h3>Material-Storage Rule Matrix</h3>
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Material Type</th>
+        <th>Zone Allowed</th>
+        <th>Max Stack</th>
+        <th>FIFO Rule</th>
+        <th>Requires QC</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Seeds</td>
+        <td>Dry Zone 1</td>
+        <td>2</td>
+        <td>FIFO</td>
+        <td>Yes</td>
+      </tr>
+    </tbody>
+  </table>
+</div> -->
+

@@ -1,0 +1,65 @@
+<div class="page-container master-page">
+    <section class="hero-card">
+      <div>
+        <span class="hero-pill">Master Data Service</span>
+        <h1>Location Master</h1>
+        <p>Control physical storage and execution locations with plant, department, environmental, and quarantine context for pharma operations.</p>
+        <div class="hero-actions">
+          <a class="hero-link" routerLink="/qms/locations">Open Locations</a>
+          <a class="hero-link hero-link--ghost" routerLink="/qms/sites">Sites</a>
+          <a class="hero-link hero-link--ghost" routerLink="/qms/departments">Departments</a>
+        </div>
+      </div>
+
+      <div class="metric-panel">
+        <div class="metric-box"><span>Total Locations</span><strong>{{ locations.length }}</strong></div>
+        <div class="metric-box"><span>Quarantine</span><strong>{{ quarantineCount }}</strong></div>
+        <div class="metric-box"><span>Temp Controlled</span><strong>{{ conditionedCount }}</strong></div>
+        <div class="metric-box"><span>Inactive</span><strong>{{ inactiveCount }}</strong></div>
+      </div>
+    </section>
+
+    <section class="summary-grid">
+      <mat-card>
+        <mat-card-content>
+          <div class="section-header">
+            <div><h2>Recent Locations</h2><p>Latest defined operational and storage areas.</p></div>
+            <div class="section-actions">
+              
+                <a mat-raised-button color="primary" routerLink="/qms/locations/new"><i class="material-icons">add</i> New</a>
+              
+              <a mat-button routerLink="/qms/locations">View All</a>
+            </div>
+          </div>
+          <div class="record-list">
+            @for (location of locations.slice(0, 8); track location.id) {
+              <a class="record-row" [routerLink]="['/qms/locations', location.id]">
+                <div>
+                  <strong>{{ location.name }}</strong>
+                  <small>{{ location.site_name || 'No site' }} - {{ location.location_type || 'Unclassified' }}</small>
+                </div>
+                <span class="status-chip {{ location.status }}">{{ location.status }}</span>
+              </a>
+            } @empty {
+              <div class="empty-state">No locations configured yet.</div>
+            }
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card>
+        <mat-card-content>
+          <div class="section-header">
+            <div><h2>Coverage</h2><p>Master-data completeness across plant structure.</p></div>
+          </div>
+          <div class="insight-list">
+            <div class="insight-row"><strong>{{ sites.length }}</strong><span>sites available for location assignment</span></div>
+            <div class="insight-row"><strong>{{ departments.length }}</strong><span>departments available for ownership mapping</span></div>
+            <div class="insight-row"><strong>{{ locationsWithoutDepartment }}</strong><span>locations without department ownership</span></div>
+            <div class="insight-row"><strong>{{ topLevelLocations }}</strong><span>top-level locations</span></div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </section>
+  </div>
+

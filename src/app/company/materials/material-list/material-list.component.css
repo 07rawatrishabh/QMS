@@ -1,0 +1,12 @@
+thead > tr > th { cursor: pointer; }
+thead th span { visibility: hidden; }
+thead th.active span { visibility: visible; }
+
+.successBadge {
+  background-color: #c2ffcc;
+  color: #0a8a2a;
+}
+
+/* Consistent pagination gap */
+.card-body { padding-bottom: 0; }
+.card-footer { padding: 0 0.95em 0.75em; }

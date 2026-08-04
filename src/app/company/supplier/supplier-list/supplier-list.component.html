@@ -1,0 +1,220 @@
+<div class="loader_wrapper" *ngIf="loader">
+  <div class="form_loader"></div>
+</div>
+
+<div class="container-fluid bg-light-opac">
+  <div class="row">
+    <div class="container-fluid my-3 main-container">
+      <div class="row align-items-center">
+        <div class="col">
+          <h2 class="content-color-primary page-title">Suppliers</h2>
+        </div>
+        <div class="col-auto">
+          <a *ngIf="createAccess" href="javascript:void(0);" routerLink="/add-supplier"
+            class="btn btn-rounded pink-gradient text-uppercase pr-3"><i class="material-icons">add</i>
+            <span class="text-hide-xs">Add</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid mt-4 main-container">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card mb-4 fullscreen">
+        <div class="card-header pb-0">
+          <div class="col-md-12">
+            <div class="pull-left">
+              <!-- <label class="text-dark"></label> -->
+              <input type="text" name="searchText" [(ngModel)]="searchText" placeholder="Search" class="form-control"
+                maxlength="15" />
+
+            </div>
+            <div class="form-group pull-right">
+              <div class="row">
+                <!-- <div class="form-check approve-filter"> -->
+                <!-- <span class="col-auto" style="line-height: 36px;" *ngIf="hasEsignModule(7)">E-Sign Status</span>
+                <select name="filter" [(ngModel)]="isChecked" *ngIf="hasEsignModule(7)" class="form-control col-auto" style="width: auto;"
+                  (change)="FilterApproverData(isChecked)">
+                  <option value="">All</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Approved">Approved</option>
+
+                </select> -->
+                <!-- <input class="form-check-input" type="checkbox" id="flexCheckDefault" [(ngModel)]="isChecked"
+                    (click)="FilterApproverData($event)">
+                  <label class="form-check-label" for="flexCheckDefault">
+                    Get Only Approver Request
+                  </label> -->
+                <!-- </div> -->
+
+                <!-- <span class="col-auto" style="line-height: 36px;">Show</span>
+                <select name="currentLimit"[(ngModel)]="currentLimit" class="form-control col-auto"
+                  style="width: auto;">
+                  <option *ngFor="let limit of pageLimits" value="{{ limit.id }}" [selected]="currentLimit == limit.id">
+                    {{ limit.name }}
+                  </option>
+                </select>
+                <span class="col-auto" style="line-height: 36px;">Entries</span> -->
+              </div>
+            </div>
+            <div class="form-group pull-right">
+              <div class="row">
+                <span class="col-auto" style="line-height: 36px">Show</span>
+                <select name="currentLimit" [(ngModel)]="currentLimit" class="form-control col-auto"
+                  style="width: auto;">
+                  <option *ngFor="let limit of pageLimits" value="{{ limit.id }}" [selected]="currentLimit == limit.id">
+                    {{ limit.name }}
+                  </option>
+                </select>
+                <span class="col-auto" style="line-height: 36px">Entries</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body pt-2">
+          <div class="table-responsive">
+            <table class="table table-striped align-middle table-hover" id="dataTables-example">
+              <thead class="pink-gradient">
+                <tr>
+                  <th>Sr No.</th>
+                  <th [class.active]="order === 'supplier_id'" (click)="setOrder('supplier_id')">
+                    Supplier Id
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span>
+                    <span [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="order === 'name'" (click)="setOrder('name')">
+                    Supplier Name
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span>
+                    <span [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="order === 'contact_no'" (click)="setOrder('contact_no')">
+                    Contact No.
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span>
+                    <span [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="order === 'country'" (click)="setOrder('country')">
+                    Country
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span>
+                    <span [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="order === 'state'" (click)="setOrder('state')">
+                    State
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span>
+                    <span [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="order === 'district'" (click)="setOrder('district')">
+                    District
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span>
+                    <span [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="order === 'taluka'" (click)="setOrder('taluka')">
+                    Taluka
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span>
+                    <span [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th [class.active]="order === 'city'" (click)="setOrder('city')">
+                    City / Village
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span>
+                    <span [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th (click)="setOrder('address')" [class.active]="order === 'address'">
+                    Address
+                    <span *ngIf="order === 'address'">
+                      <i *ngIf="!reverse" class="fas fa-sort-amount-up ml-1"></i>
+                      <i *ngIf="reverse" class="fas fa-sort-amount-down ml-1"></i>
+                    </span>
+                  </th>
+                  <th [class.active]="order === 'createdAt'" (click)="setOrder('createdAt')">
+                    Created At
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span>
+                    <span [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                  </th>
+
+                  <th [class.active]="order === 'updatedAt'" (click)="setOrder('updatedAt')">
+                    Updated At
+                    <span [hidden]="reverse" class="fas fa-sort-amount-up"></span>
+                    <span [hidden]="!reverse" class="fas fa-sort-amount-down"></span>
+                  </th>
+                  <th>Action</th>
+                  <th class="text-center" *ngIf="hasEsignModule(7)">E-Sign Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="
+                    let supplier of supplierList
+                    | orderBy: order :'case-insensitive'
+                    | filter: searchText: 'supplier_id|name|contact_no|country|state|district|taluka|city|createdAt'
+                    | paginate: { itemsPerPage: currentLimit, currentPage: p };
+                    let i = index">
+                  <td>{{ (p - 1) * currentLimit + i + 1 }}</td>
+                  <td>{{ supplier.supplier_id }}</td>
+                  <td>{{ supplier.name }}</td>
+                  <td>{{ supplier.contact_no }}</td>
+                  <td>{{ supplier.country }}</td>
+                  <td>{{ supplier.state }}</td>
+                  <td>{{ supplier.district }}</td>
+                  <td>{{ supplier.taluka }}</td>
+                  <td>{{ supplier.city }}</td>
+                  <td>{{ supplier.address }}</td>
+                  <td>{{ supplier.createdAt | date: "dd-MM-yyyy hh:mm a" }}</td>
+                  <td>{{ supplier.updatedAt | date: "dd-MM-yyyy hh:mm a" }}</td>
+                  <td>
+                    <a *ngIf="createAccess" href="javascript:void(0);" (click)="editSupplier(supplier)"
+                      class="edit text-primary text-center mr-1" data-toggle="tooltip" data-placement="top"
+                      title="Update Supplier"><i class="fa fa-edit"></i></a>
+
+                    <a href="javascript:void(0);" (click)="history(supplier.id)"
+                      class="history text-primary text-center mr-1" data-toggle="tooltip" data-placement="top"
+                      title=" Supplier History"><i class="fa fa-history"></i></a>
+
+                  </td>
+                  <!-- <td class="text-center" *ngIf="hasEsignModule(7)">
+                    <span class="badge badge-pill p-2 successBadge" *ngIf="supplier.esign_status==2"><i class="fa fa-check"
+                        aria-hidden="true"></i> Approved</span>
+                    <button *ngIf="supplier.esign_status==1" class="btn btn-sm btn-success"
+                      (click)="getPendingSignatureDetails(supplier.history_id)"><i class="fas fa-file-signature"
+                        style='font-size:12px'></i>
+                      E-Sign</button>
+                  </td> -->
+                  <td class="text-center" *ngIf="hasEsignModule(7)">
+                    <span class="badge badge-pill p-2 successBadge"
+                      *ngIf="supplier.esign_status==2 && supplier.pending_esign ==false"><i class="fa fa-check"
+                        aria-hidden="true"></i> Approved</span>
+                    <button *ngIf="supplier.pending_esign==true" class="btn btn-sm btn-success"
+                      (click)="getPendingSignatureDetails(supplier.pendingesignId)"><i class="fas fa-file-signature"
+                        style='font-size:12px'></i>
+                      E-Sign</button>
+                  </td>
+                </tr>
+                <tr *ngIf="!loader" class="nodata_found">
+                  <td colspan="11" *ngIf="(supplierList
+                        | orderBy: order:reverse:'case-insensitive'
+                        | filter: searchText: 'supplier_id|name|contact_no|country|state|district|taluka|city|address|createdAt'
+                      ).length <= 0">
+                    No Record Found
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Pagination — inside card-footer, consistent gap with other listing pages -->
+        <div class="card-footer border-0 bg-transparent pt-0">
+          <div class="text-right margin-common">
+            <pagination-controls (pageChange)="p = $event"></pagination-controls>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Sign -->
+<app-e-sign [signData]="signData" (closed)="onModalClosed($event)" *ngIf="signData" [class]="signData?'':'d-none'">
+</app-e-sign>
+

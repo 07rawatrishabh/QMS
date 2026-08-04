@@ -1,0 +1,174 @@
+.tt-checkbox-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 18px;
+}
+
+.tt-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  background: #fff;
+  color: #1f2937;
+  box-sizing: border-box;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.tt-check input {
+  margin: 0;
+  accent-color: #3b82f6;
+}
+
+.tt-file-input {
+  width: 100%;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  background: #fff;
+  color: #1f2937;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  display: flex;
+  align-items: center ;
+  
+  &:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+    outline: none;
+  }
+}
+
+/* Global Form Style Consistency */
+.tt-form-grid {
+  gap: 16px 20px;
+}
+
+.tt-field-block {
+  margin-bottom: 0;
+}
+
+.tt-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.tt-control, .tt-select {
+  height: 38px;
+  background: #fff;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 13px;
+  padding: 0 10px;
+  color: #1f2937;
+  width: 100%;
+  box-sizing: border-box;
+  
+  &:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+    outline: none;
+  }
+  
+  &::placeholder {
+    color: #9ca3af;
+  }
+}
+
+.tt-textarea {
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  padding: 8px 10px;
+  font-size: 13px;
+  width: 100%;
+  background: #fff;
+  color: #1f2937;
+  box-sizing: border-box;
+  font-family: inherit;
+  
+  &:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+    outline: none;
+  }
+  
+  &::placeholder {
+    color: #9ca3af;
+  }
+}
+
+/* Validation Styles */
+.tt-field-invalid, .is-invalid {
+  .tt-control, .tt-select, .tt-file-input, .tt-textarea, &.tt-control, &.tt-select, &.tt-textarea {
+    border-color: #dc3545 !important;
+    background-color: #fff5f5 !important;
+    
+    &:focus {
+      box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.2) !important;
+    }
+  }
+
+  /* Support for ng-multiselect-dropdown within invalid block */
+  ::ng-deep .multiselect-dropdown .dropdown-btn {
+    border-color: #dc3545 !important;
+    background-color: #fff5f5 !important;
+  }
+}
+
+.tt-multiselect.is-invalid {
+  ::ng-deep .multiselect-dropdown .dropdown-btn {
+    border-color: #dc3545 !important;
+    background-color: #fff5f5 !important;
+  }
+}
+
+.invalid-feedback, .tt-error-message {
+  color: #dc3545;
+  font-size: 12px;
+  margin-top: 4px;
+  font-weight: 400;
+  display: block;
+}
+
+/* Hide number input spinners */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  appearance: textfield;
+}
+
+/* Utility classes */
+.mt-4 {
+  margin-top: 1.5rem;
+}
+
+.mb-4 {
+  margin-bottom: 1.5rem;
+}
+
+@media (max-width: 900px) {
+  .tt-checkbox-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* Fix z-index for ng-multiselect dropdown to prevent overlap with header */
+::ng-deep {
+  .tt-page-band {
+    z-index: 1000 !important;
+  }
+}

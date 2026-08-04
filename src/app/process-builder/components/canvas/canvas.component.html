@@ -1,0 +1,73 @@
+<div
+  class="canvas-outer"
+  #canvasEl
+  (mousedown)="onMouseDown($event)"
+  (wheel)="onWheel($event)"
+  [class.panning]="isPanningPublic">
+
+  <!-- Dot-grid background (absolute inside canvas-outer only) -->
+  <svg class="canvas-bg" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="pb-canvas-dots" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse"
+               [attr.patternTransform]="'scale('+zoom+')'">
+        <circle cx="1" cy="1" r="1" fill="#c8c2df"/>
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#pb-canvas-dots)"/>
+  </svg>
+
+  <!-- Large scrollable canvas surface -->
+  <div class="canvas-scroll-area">
+    <div
+      class="canvas-content"
+      [style.transform]="'scale('+zoom+')'">
+
+      <app-pb-connection-layer [flow]="flow" [zoom]="zoom" [panX]="0" [panY]="0"></app-pb-connection-layer>
+
+      <app-pb-node-card
+        *ngFor="let node of flow.nodes; trackBy: trackById"
+        [node]="node"
+        [selected]="selectedNodeId === node.id"
+        (mousedown)="startNodeDrag($event, node)">
+      </app-pb-node-card>
+    </div>
+  </div>
+
+  <!-- Floating HUD: undo/redo + zoom controls -->
+  <div class="canvas-hud">
+    <div class="hud-save-row">
+      <button class="btn-hud-save" (click)="saveTriggered.emit()" [disabled]="saving">
+        <mat-icon>{{ saving ? 'hourglass_empty' : 'save' }}</mat-icon>
+        <span>{{ saving ? 'Saving…' : 'Save' }}</span>
+      </button>
+    </div>
+    <div class="hud-row-sep"></div>
+    <div class="hud-undo-row">
+      <button class="hud-btn" (click)="undoAction()" [disabled]="!canUndo" matTooltip="Undo (Ctrl+Z)">
+        <mat-icon>undo</mat-icon>
+      </button>
+      <button class="hud-btn" (click)="redoAction()" [disabled]="!canRedo" matTooltip="Redo (Ctrl+Y)">
+        <mat-icon>redo</mat-icon>
+      </button>
+    </div>
+    <div class="hud-row-sep"></div>
+    <div class="hud-zoom-row">
+      <button class="hud-btn" (click)="zoomOut()" matTooltip="Zoom out (Ctrl+scroll)">
+        <mat-icon>remove</mat-icon>
+      </button>
+      <span class="hud-zoom">{{ zoomPercent }}%</span>
+      <button class="hud-btn" (click)="zoomIn()" matTooltip="Zoom in (Ctrl+scroll)">
+        <mat-icon>add</mat-icon>
+      </button>
+      <div class="hud-sep"></div>
+      <button class="hud-btn" (click)="fitToScreen()" matTooltip="Reset view">
+        <mat-icon>center_focus_strong</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Pan hint when space is held -->
+  <div class="pan-hint" *ngIf="isPanningPublic">
+    <mat-icon>pan_tool</mat-icon> Panning…
+  </div>
+</div>

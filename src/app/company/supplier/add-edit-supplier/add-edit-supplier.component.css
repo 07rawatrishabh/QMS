@@ -1,0 +1,32 @@
+thead > tr > th {
+  cursor: pointer;
+}
+thead th span {
+  visibility: hidden;
+}
+thead th.active span {
+  visibility: visible;
+}
+td {
+  vertical-align: middle;
+}
+
+.caution-logo {
+  cursor: pointer;
+}
+
+.bg-dark {
+  background-image: -webkit-linear-gradient(45deg, #8226f5 0%, #e625ea 100%) !important;
+}
+
+input[type="radio"] {
+  transform: scale(1.5);
+}
+
+input[type="checkbox"] {
+  transform: scale(1.5);
+}
+
+.pointer {
+  cursor: pointer;
+}

@@ -1,0 +1,202 @@
+<div class="loader_wrapper" *ngIf="loader">
+  <div class="form_loader"></div>
+</div>
+
+<div class="container-fluid bg-light-opac">
+  <div class="row">
+    <div class="container-fluid my-3 main-container">
+      <div class="row align-items-center">
+        <div class="col">
+          <h2 class="content-color-primary page-title">Supply Chain Report</h2>
+        </div>
+        <div class="col-auto">
+          <a href="javascript:void(0);" routerLink="/trackandtrace"
+            class="btn btn-rounded pink-gradient text-uppercase pr-3"><i class="fas fa-angle-left"></i>
+            <span class="text-hide-xs"> Back</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid mt-4 main-container">
+  <div class="row">
+    <div class="col-12 col-md-12">
+      <div class="card mb-4">
+        <div class="card-body">
+          <div class="row justify-content-center">
+            <div class="col-lg-12">
+
+              <form [formGroup]="reportForm">
+                <div class="row">
+                  <div class="col-md-3 col-lg-3">
+                    <label>Transaction Type<span class="text-danger">*</span></label>
+                    <app-ng-multiselect-dropdown [placeholder]="'-- Select --'" [settings]="transactionTypeSettings"
+                      [data]="transactionTypes" formControlName="transactionType" [(ngModel)]="selectedTransactionType"
+                      (onSelect)="onTransactionTypeSelect($event)"
+                      [ngClass]="{'is-invalid': submitted && f.transactionType.errors}">
+                    </app-ng-multiselect-dropdown>
+                    <div *ngIf="submitted && f.transactionType.errors" class="invalid-feedback">
+                      <div *ngIf="f.transactionType.errors.required">
+                        Transaction Type is required
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-3 col-lg-3" [hidden]="isDisplayed3">
+                    <div class="form-group custom_height">
+                      <label>From Date<span class="text-danger">*</span></label>
+                      <input type="date" class="form-control" placeholder="" formControlName="fromDate"
+                        [ngClass]="{'is-invalid': submitted && f.fromDate.errors }" />
+
+                      <div *ngIf="submitted && f.fromDate.errors" class="invalid-feedback">
+                        <div *ngIf="f.fromDate.errors.required">
+                          From Date is required
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-3 col-lg-3" [hidden]="isDisplayed3">
+                    <div class="form-group custom_height">
+                      <label>To Date<span class="text-danger">*</span></label>
+                      <input type="date" class="form-control" placeholder="" formControlName="toDate"
+                        [ngClass]="{'is-invalid': submitted && f.toDate.errors }" />
+
+                      <div *ngIf="submitted && f.toDate.errors" class="invalid-feedback">
+                        <div *ngIf="f.toDate.errors.required">
+                          To Date is required
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-3 col-lg-3"
+                    [hidden]="(isDisplayed1 || isDisplayed2) || (isDisplayed && !isDisplayed4) || (!isDisplayed && isDisplayed4) || (!isDisplayed && isDisplayed3)">
+                    <label>Location ID<span class="text-danger">*</span></label>
+                    <app-ng-multiselect-dropdown [placeholder]="'--Select--'" [settings]="dropdownSettingsMultiSelect"
+                      [data]="dropdownListLocations" formControlName="locationId" class="singleselect"
+                      [ngClass]="{'is-invalid': submitted && f.locationId.errors}">
+                    </app-ng-multiselect-dropdown>
+
+                    <div *ngIf="submitted && f.locationId.errors" class="invalid-feedback">
+                      <div *ngIf="f.locationId.errors.required">
+                        Location ID is required
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-3 col-lg-3"
+                    [hidden]="(isDisplayed1 || isDisplayed2) || (!isDisplayed  && !isDisplayed4  && !isDisplayed3)">
+                    <label>Location ID<span class="text-danger">*</span></label>
+                    <app-ng-multiselect-dropdown [placeholder]="'--Select--'" [settings]="dropdownSettingsMultiSelect"
+                      [data]="dropdownListLocations" formControlName="locationId" class="singleselect"
+                      [ngClass]="{'is-invalid': submitted && f.locationId.errors}">
+                    </app-ng-multiselect-dropdown>
+
+                    <div *ngIf="submitted && f.locationId.errors" class="invalid-feedback">
+                      <div *ngIf="f.locationId.errors.required">
+                        Location ID is required
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-3 col-lg-3" [hidden]="(!isDisplayed1 && !isDisplayed2) || isDisplayed2">
+                    <label>From Location<span class="text-danger">*</span></label>
+                    <app-ng-multiselect-dropdown [placeholder]="'--Select--'" [settings]="dropdownSettings"
+                      [data]="dropdownListFromLocations" formControlName="fromLocationId" class="singleselect"
+                      [ngClass]="{'is-invalid': submitted && f.fromLocationId.errors}">
+                    </app-ng-multiselect-dropdown>
+
+                    <div *ngIf="submitted && f.fromLocationId.errors" class="invalid-feedback">
+                      <div *ngIf="f.fromLocationId.errors.required">
+                        From Location is required
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-3 col-lg-3" [hidden]="(!isDisplayed1 && !isDisplayed2) || isDisplayed1">
+                    <label>From Location<span class="text-danger">*</span></label>
+                    <app-ng-multiselect-dropdown [placeholder]="'--Select--'" [settings]="dropdownSettingsMultiSelect"
+                      [data]="dropdownListFromLocations" formControlName="fromLocationId" class="singleselect"
+                      [ngClass]="{'is-invalid': submitted && f.fromLocationId.errors}">
+                    </app-ng-multiselect-dropdown>
+
+                    <div *ngIf="submitted && f.fromLocationId.errors" class="invalid-feedback">
+                      <div *ngIf="f.fromLocationId.errors.required">
+                        From Location is required
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-3 col-lg-3" [hidden]="(!isDisplayed1 && !isDisplayed2) || isDisplayed1">
+                    <label>To Location<span class="text-danger">*</span></label>
+                    <app-ng-multiselect-dropdown [placeholder]="'--Select--'" [settings]="dropdownSettings"
+                      [data]="dropdownListToLocations" formControlName="toLocationId" class="singleselect"
+                      [ngClass]="{'is-invalid': submitted && f.toLocationId.errors}">
+                    </app-ng-multiselect-dropdown>
+
+                    <div *ngIf="submitted && f.toLocationId.errors" class="invalid-feedback">
+                      <div *ngIf="f.toLocationId.errors.required">
+                        To Location is required
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-3 col-lg-3" [hidden]="(!isDisplayed1 && !isDisplayed2) || isDisplayed2">
+                    <label>To Location<span class="text-danger">*</span></label>
+                    <app-ng-multiselect-dropdown [placeholder]="'--Select--'" [settings]="dropdownSettingsMultiSelect"
+                      [data]="dropdownListToLocations" formControlName="toLocationId" class="singleselect"
+                      [ngClass]="{'is-invalid': submitted && f.toLocationId.errors}">
+                    </app-ng-multiselect-dropdown>
+
+                    <div *ngIf="submitted && f.toLocationId.errors" class="invalid-feedback">
+                      <div *ngIf="f.toLocationId.errors.required">
+                        To Location is required
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-3 col-lg-3" [hidden]="!isDisplayed4">
+                    <label>Style ID<span class="text-danger">*</span></label>
+                    <app-ng-multiselect-dropdown [placeholder]="'--Select--'" [settings]="dropdownSettingsMultiSelect"
+                      [data]="dropdownList" formControlName="productId" class="singleselect"
+                      [ngClass]="{'is-invalid': submitted && f.productId.errors}" (onSelect)="itemChanged($event)">
+                    </app-ng-multiselect-dropdown>
+                    <div *ngIf="submitted && f.productId.errors" class="invalid-feedback">
+                      <div *ngIf="f.productId.errors.required">
+                        Style ID is required
+                      </div>
+                    </div>
+                  </div>
+                  <!-- <div class="col-md-3 col-lg-3" [hidden]="!isDisplayed4 && (!isDisplayed3 || !isDisplayed2 || !isDisplayed1 || !isDisplayed)">
+                                        <label>Style ID<span class="text-danger">*</span></label>
+                                        <app-ng-multiselect-dropdown [placeholder]="'--Select--'"
+                                            [settings]="dropdownSettingsMultiSelect" [data]="dropdownList"
+                                            formControlName="productId" class="singleselect"
+                                            [ngClass]="{'is-invalid': submitted && f.productId.errors}"
+                                            (onSelect)="itemChanged($event)">
+                                        </app-ng-multiselect-dropdown>
+                                        <div *ngIf="submitted && f.productId.errors" class="invalid-feedback">
+                                            <div *ngIf="f.productId.errors.required">
+                                                Style ID is required
+                                            </div>
+                                        </div>
+                                    </div> -->
+                </div>
+                <div class="row mt-4">
+                  <div class="col-12 card-footer border-top mt-1">
+
+                    <button type="submit" (click)="exportReport()" class="btn pink-gradient float-right nextlink ml-2">
+                      <i class='fas fa-file-export'></i> Export
+                    </button>
+
+                    <button type="reset" class="btn btn-secondary float-right ml-2" (click)="onReportFormReset()">
+                      <span class="material-icons" style="font-size: large;">
+                        replay
+                      </span>
+                      Reset
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

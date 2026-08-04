@@ -1,0 +1,61 @@
+<svg class="connection-svg" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrowhead" markerWidth="8" markerHeight="6"
+            refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#7b61ff"/>
+    </marker>
+    <marker id="arrowhead-selected" markerWidth="8" markerHeight="6"
+            refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#e625ea"/>
+    </marker>
+  </defs>
+
+  <!-- Existing connections -->
+  <g *ngFor="let conn of flow.connections; trackBy: trackById">
+    <path
+      class="connection-path"
+      [class.selected]="selectedConnectionId === conn.id"
+      [attr.d]="bezierPath(conn)"
+      [attr.marker-end]="selectedConnectionId === conn.id ? 'url(#arrowhead-selected)' : 'url(#arrowhead)'"
+      (click)="selectConnection(conn.id)">
+    </path>
+    <!-- Clickable wider transparent path for easier selection -->
+    <path
+      class="connection-hit"
+      [attr.d]="bezierPath(conn)"
+      (click)="selectConnection(conn.id)">
+    </path>
+    <!-- Connection label -->
+    <text
+      *ngIf="conn.label"
+      class="connection-label"
+      [attr.x]="labelPos(conn).x"
+      [attr.y]="labelPos(conn).y">
+      {{ conn.label }}
+    </text>
+
+    <foreignObject
+      *ngIf="selectedConnectionId === conn.id"
+      class="connection-delete-wrap"
+      [attr.x]="labelPos(conn).x - 14"
+      [attr.y]="labelPos(conn).y - 14"
+      width="28"
+      height="28">
+      <button
+        xmlns="http://www.w3.org/1999/xhtml"
+        type="button"
+        class="connection-delete-btn"
+        title="Delete connection"
+        (click)="deleteConnection($event, conn.id)">
+        ×
+      </button>
+    </foreignObject>
+  </g>
+
+  <!-- Draft connection (being drawn) -->
+  <path
+    *ngIf="draft"
+    class="draft-path"
+    [attr.d]="draftPath()">
+  </path>
+</svg>

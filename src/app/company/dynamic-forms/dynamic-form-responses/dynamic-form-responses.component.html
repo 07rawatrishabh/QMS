@@ -1,0 +1,76 @@
+<div class="loader_wrapper" *ngIf="loader">
+  <div class="form_loader"></div>
+</div>
+
+<div class="container-fluid bg-light-opac">
+  <div class="row">
+    <div class="container-fluid my-3 main-container">
+      <div class="row align-items-center">
+        <div class="col">
+          <h2 class="content-color-primary page-title">Form Responses {{formName ? '- ' + formName : ''}}</h2>
+        </div>
+        <div class="col-auto">
+          <button class="btn btn-rounded pink-gradient text-uppercase pr-3" (click)="getResponses()">
+            <i class="fa fa-refresh"></i> Refresh
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid mt-4 main-container">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card mb-4 fullscreen">
+        <div class="card-header pb-0">
+          <div class="col-md-12">
+            <div class="form-group pull-right">
+              <div class="row">
+                <span class="col-auto" style="line-height: 36px">Show</span>
+                <select name="currentLimit"[(ngModel)]="currentLimit" class="form-control col-auto"
+                  style="width: auto">
+                  <option *ngFor="let limit of pageLimits" [value]="limit.id">{{ limit.name }}</option>
+                </select>
+                <span class="col-auto" style="line-height: 36px">Entries</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body pt-2">
+          <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle ">
+              <thead class="pink-gradient">
+                <tr>
+                  <th>Sr No.</th>
+                  <th>Submitted At</th>
+                  <th>Submitted By</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  *ngFor="let response of responses | paginate: { itemsPerPage: currentLimit, currentPage: p }; let i = index">
+                  <td>{{ (p - 1) * currentLimit + i + 1 }}</td>
+                  <td>{{ response.createdAt | date: 'dd-MM-yyyy hh:mm a' }}</td>
+                  <td>{{ response.submitted_by || 'Anonymous' }}</td>
+                  <td>
+                    <button class="btn btn-sm btn-primary" (click)="viewResponse(response)">View</button>
+                  </td>
+                </tr>
+                <tr *ngIf="!loader && filteredEmpty">
+                  <td colspan="4" class="text-center">No Record Found</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="col-sm-12 text-right margin-common">
+            <pagination-controls (pageChange)="p = $event"></pagination-controls>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

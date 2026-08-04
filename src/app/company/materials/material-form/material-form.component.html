@@ -1,0 +1,232 @@
+<div class="loader_wrapper" *ngIf="loading">
+  <div class="form_loader"></div>
+</div>
+
+<div class="page-container material-form">
+  <div class="tt-page-band">
+    <div class="tt-main-container">
+      <div class="tt-page-row">
+        <div class="col">
+          <h2 class="tt-page-title">{{ isEdit ? 'Update Material' : 'Add Material' }}</h2>
+        </div>
+        <a class="tt-btn tt-btn-gradient" routerLink="/qms/materials">
+          <i class="material-icons">arrow_back</i>
+          <span>Back</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="tt-card material-card">
+    <div class="tt-card-body">
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <section class="form-section">
+          <div class="section-heading">
+            <span class="section-index">1</span>
+            <div>
+              <h3>Basic Information</h3>
+              <p>Material identity, classification, ownership, and linked master data.</p>
+            </div>
+          </div>
+
+          <div class="tt-form-grid">
+            <div class="tt-field-block tt-col-3" [class.tt-field-invalid]="(f.material_id.dirty || f.material_id.touched || submitted) && f.material_id.invalid">
+              <label class="tt-label">Material ID <span class="tt-req">*</span></label>
+              <input class="tt-control" formControlName="material_id" placeholder="e.g. API-001" />
+              <div class="tt-error-message" *ngIf="(f.material_id.dirty || f.material_id.touched || submitted) && f.material_id.invalid">
+                <span *ngIf="f.material_id.errors?.required">Material ID is required.</span>
+                <span *ngIf="f.material_id.errors?.maxlength">Must not have more than 20 characters.</span>
+                <span *ngIf="f.material_id.errors?.pattern">Only capital letters, numbers, hyphen, and slash are allowed.</span>
+              </div>
+            </div>
+
+            <div class="tt-field-block tt-col-3" [class.tt-field-invalid]="(f.name.dirty || f.name.touched || submitted) && f.name.invalid">
+              <label class="tt-label">Material Name <span class="tt-req">*</span></label>
+              <input class="tt-control" formControlName="name" placeholder="Enter material name" />
+              <div class="tt-error-message" *ngIf="(f.name.dirty || f.name.touched || submitted) && f.name.invalid">
+                <span *ngIf="f.name.errors?.required">Material name is required.</span>
+                <span *ngIf="f.name.errors?.maxlength">Must not have more than 100 characters.</span>
+              </div>
+            </div>
+
+            <div class="tt-field-block tt-col-3" [class.tt-field-invalid]="(f.material_type.dirty || f.material_type.touched || submitted) && f.material_type.invalid">
+              <label class="tt-label">Material Type <span class="tt-req">*</span></label>
+              <app-ng-multiselect-dropdown [placeholder]="'-- Select Material Type --'" [settings]="dropdownSettings"
+                [data]="materialTypeList" formControlName="material_type" class="singleselect tt-multiselect"></app-ng-multiselect-dropdown>
+              <div class="tt-error-message" *ngIf="(f.material_type.dirty || f.material_type.touched || submitted) && f.material_type.invalid">Material type is required.</div>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Material Group</label>
+              <input class="tt-control" formControlName="material_group" placeholder="e.g. Excipients, APIs" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Supplier</label>
+              <app-ng-multiselect-dropdown [placeholder]="'-- Select Supplier --'" [settings]="dropdownSettings"
+                [data]="supplierList" formControlName="supplier_id" class="singleselect tt-multiselect"></app-ng-multiselect-dropdown>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Linked Process</label>
+              <app-ng-multiselect-dropdown [placeholder]="'-- Select Process --'" [settings]="dropdownSettings"
+                [data]="processList" formControlName="process_id" class="singleselect tt-multiselect"></app-ng-multiselect-dropdown>
+            </div>
+
+            <div class="tt-field-block tt-col-3" [class.tt-field-invalid]="(f.base_uom.dirty || f.base_uom.touched || submitted) && f.base_uom.invalid">
+              <label class="tt-label">Base UOM <span class="tt-req">*</span></label>
+              <app-ng-multiselect-dropdown [placeholder]="'-- Select Base UOM --'" [settings]="dropdownSettings"
+                [data]="uomDropdownList" formControlName="base_uom" class="singleselect tt-multiselect"></app-ng-multiselect-dropdown>
+              <div class="tt-error-message" *ngIf="(f.base_uom.dirty || f.base_uom.touched || submitted) && f.base_uom.invalid">Base UOM is required.</div>
+            </div>
+
+            <div class="tt-field-block tt-col-12" [class.tt-field-invalid]="(f.description.dirty || f.description.touched || submitted) && f.description.invalid">
+              <label class="tt-label">Description <span class="tt-req">*</span></label>
+              <textarea class="tt-textarea" formControlName="description" placeholder="Enter material description"></textarea>
+              <div class="tt-error-message" *ngIf="(f.description.dirty || f.description.touched || submitted) && f.description.invalid">
+                <span *ngIf="f.description.errors?.required">Description is required.</span>
+                <span *ngIf="f.description.errors?.maxlength">Must not have more than 500 characters.</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <div class="section-heading">
+            <span class="section-index">2</span>
+            <div>
+              <h3>Inventory & Storage</h3>
+              <p>Unit of measure, batch control, storage conditions, and physical handling rules.</p>
+            </div>
+          </div>
+
+          <div class="tt-form-grid">
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Purchase UOM</label>
+              <app-ng-multiselect-dropdown [placeholder]="'-- Select Purchase UOM --'" [settings]="dropdownSettings"
+                [data]="uomDropdownList" formControlName="purchase_uom" class="singleselect tt-multiselect"></app-ng-multiselect-dropdown>
+            </div>
+
+            <div class="tt-field-block tt-col-3" [class.tt-field-invalid]="(f.storage_condition.dirty || f.storage_condition.touched || submitted) && f.storage_condition.invalid">
+              <label class="tt-label">Storage Condition <span class="tt-req">*</span></label>
+              <app-ng-multiselect-dropdown [placeholder]="'-- Select Storage Condition --'" [settings]="dropdownSettings"
+                [data]="storageConditionList" formControlName="storage_condition" class="singleselect tt-multiselect"></app-ng-multiselect-dropdown>
+              <div class="tt-error-message" *ngIf="(f.storage_condition.dirty || f.storage_condition.touched || submitted) && f.storage_condition.invalid">Storage condition is required.</div>
+            </div>
+
+            <div class="tt-field-block tt-col-3" [class.tt-field-invalid]="(f.storage_type.dirty || f.storage_type.touched || submitted) && f.storage_type.invalid">
+              <label class="tt-label">Storage Type <span class="tt-req">*</span></label>
+              <app-ng-multiselect-dropdown [placeholder]="'-- Select Storage Type --'" [settings]="dropdownSettings"
+                [data]="storageTypeList" formControlName="storage_type" class="singleselect tt-multiselect"></app-ng-multiselect-dropdown>
+              <div class="tt-error-message" *ngIf="(f.storage_type.dirty || f.storage_type.touched || submitted) && f.storage_type.invalid">Storage type is required.</div>
+            </div>
+
+            <div class="tt-field-block tt-col-3" [class.tt-field-invalid]="(f.shelf_life_days.dirty || f.shelf_life_days.touched || submitted) && f.shelf_life_days.invalid">
+              <label class="tt-label">Shelf Life (Days) <span class="tt-req">*</span></label>
+              <input class="tt-control" type="number" min="1" formControlName="shelf_life_days" placeholder="e.g. 730" />
+              <div class="tt-error-message" *ngIf="(f.shelf_life_days.dirty || f.shelf_life_days.touched || submitted) && f.shelf_life_days.invalid">
+                <span *ngIf="f.shelf_life_days.errors?.required">Shelf life is required.</span>
+                <span *ngIf="f.shelf_life_days.errors?.min">Must be at least 1 day.</span>
+              </div>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Size (L x B x H in cm)</label>
+              <input class="tt-control" formControlName="dimensions" placeholder="e.g. 10x20x30" />
+              <div class="tt-error-message" *ngIf="(f.dimensions.dirty || f.dimensions.touched || submitted) && f.dimensions.invalid">Use format LxBxH, e.g. 10x20x30.</div>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Stackable Height (m)</label>
+              <input class="tt-control" formControlName="stackable_height" placeholder="e.g. 2.5" (input)="onStackableHeightInput($event)" />
+              <div class="tt-error-message" *ngIf="(f.stackable_height.dirty || f.stackable_height.touched || submitted) && f.stackable_height.invalid">Maximum 9.99, up to 2 decimal places.</div>
+            </div>
+
+            <div class="tt-field-block tt-col-3" [class.tt-field-invalid]="(f.is_palletized.dirty || f.is_palletized.touched || submitted) && f.is_palletized.invalid">
+              <label class="tt-label">Is Palletized <span class="tt-req">*</span></label>
+              <app-ng-multiselect-dropdown [placeholder]="'-- Select Palletization --'" [settings]="dropdownSettings"
+                [data]="palletizeList" formControlName="is_palletized" class="singleselect tt-multiselect"></app-ng-multiselect-dropdown>
+              <div class="tt-error-message" *ngIf="(f.is_palletized.dirty || f.is_palletized.touched || submitted) && f.is_palletized.invalid">Palletization is required.</div>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-check">
+                <input type="checkbox" formControlName="batch_managed" />
+                <span>Batch Managed</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <div class="section-heading">
+            <span class="section-index">3</span>
+            <div>
+              <h3>Quality & Compliance</h3>
+              <p>Specification, grade, pharmacopoeia, hazard, and GMP classification.</p>
+            </div>
+          </div>
+
+          <div class="tt-form-grid">
+            <div class="tt-field-block tt-col-3" [class.tt-field-invalid]="(f.specification_no.dirty || f.specification_no.touched || submitted) && f.specification_no.invalid">
+              <label class="tt-label">Specification No. <span class="tt-req">*</span></label>
+              <input class="tt-control" formControlName="specification_no" placeholder="e.g. SPEC-API-001" />
+              <div class="tt-error-message" *ngIf="(f.specification_no.dirty || f.specification_no.touched || submitted) && f.specification_no.invalid">Specification no. is required.</div>
+            </div>
+
+            <div class="tt-field-block tt-col-3" [class.tt-field-invalid]="(f.potency.dirty || f.potency.touched || submitted) && f.potency.invalid">
+              <label class="tt-label">Potency / Grade <span class="tt-req">*</span></label>
+              <input class="tt-control" formControlName="potency" placeholder="e.g. 99.5%, IP Grade" />
+              <div class="tt-error-message" *ngIf="(f.potency.dirty || f.potency.touched || submitted) && f.potency.invalid">Potency / grade is required.</div>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Pharmacopoeia Standard</label>
+              <app-ng-multiselect-dropdown [placeholder]="'-- Select Standard --'" [settings]="dropdownSettings"
+                [data]="pharmacopoeiaList" formControlName="pharmacopoeia" class="singleselect tt-multiselect"></app-ng-multiselect-dropdown>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">CAS Number</label>
+              <input class="tt-control" formControlName="cas_number" placeholder="e.g. 50-78-2" />
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Retest Period (Days)</label>
+              <input class="tt-control" type="number" min="1" formControlName="retest_period_days" placeholder="e.g. 365" />
+              <div class="tt-error-message" *ngIf="(f.retest_period_days.dirty || f.retest_period_days.touched || submitted) && f.retest_period_days.invalid">Must be at least 1 day.</div>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Hazard Classification</label>
+              <app-ng-multiselect-dropdown [placeholder]="'-- Select Hazard --'" [settings]="dropdownSettings"
+                [data]="hazardClassList" formControlName="hazard_classification" class="singleselect tt-multiselect"></app-ng-multiselect-dropdown>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-check">
+                <input type="checkbox" formControlName="is_controlled" />
+                <span>Controlled Substance</span>
+              </label>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-check">
+                <input type="checkbox" formControlName="gmp_compliant" />
+                <span>GMP Compliant</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <div class="tt-actions">
+          <button type="button" class="tt-btn tt-btn-secondary" (click)="onReset()">Reset</button>
+          <button type="submit" class="tt-btn tt-btn-gradient" [disabled]="loading">
+            <i class="material-icons">save</i>
+            <span>{{ loading ? 'Saving...' : (isEdit ? 'Update Material' : 'Add Material') }}</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,324 @@
+<div class="pb-root">
+
+  <!-- ── TOP TOOLBAR ── -->
+  <div class="pb-toolbar">
+    <div class="toolbar-left">
+      <mat-icon class="pb-logo">account_tree</mat-icon>
+      <span class="pb-toolbar-title">Process Builder</span>
+    </div>
+
+    <div class="toolbar-center">
+      <ng-container *ngIf="mbrMode; else standaloneNameInput">
+        <div class="mbr-title-chip" *ngIf="mbrTitle">
+          <mat-icon class="mbr-chip-icon">description</mat-icon>
+          <span class="mbr-chip-text">{{ mbrTitle }}</span>
+          <span *ngIf="mbrEffectiveFrom || mbrEffectiveTo" class="mbr-chip-dates">
+            {{ mbrEffectiveFrom || '—' }} &rarr; {{ mbrEffectiveTo || '—' }}
+          </span>
+          <span class="mbr-mode-badge" [attr.data-status]="mbrStatus">{{ mbrStatus | titlecase }}</span>
+        </div>
+      </ng-container>
+      <ng-template #standaloneNameInput>
+        <input
+          class="process-name-input"
+          [value]="flow?.name"
+          (change)="updateName($event)"
+          placeholder="Process name…"
+        />
+      </ng-template>
+    </div>
+
+    <div class="toolbar-right">
+      <button mat-icon-button matTooltip="Undo (Ctrl+Z)" (click)="undo()" [disabled]="!canUndo">
+        <mat-icon>undo</mat-icon>
+      </button>
+      <button mat-icon-button matTooltip="Redo (Ctrl+Y)" (click)="redo()" [disabled]="!canRedo">
+        <mat-icon>redo</mat-icon>
+      </button>
+      <button type="button" class="btn pink-gradient btn-rounded text-uppercase pe-3" (click)="back()">
+        <i class="fas fa-angle-left"></i>
+        <span> Back</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ── MAIN LAYOUT ── -->
+  <div class="pb-body">
+    <app-pb-toolbox></app-pb-toolbox>
+    <app-pb-canvas [saving]="saving" (saveTriggered)="openSaveDialog()"></app-pb-canvas>
+  </div>
+
+  <!-- ── CONTEXT MENU (rendered here to escape canvas CSS transform) ── -->
+  <div
+    *ngIf="ctxMenu"
+    class="pb-ctx-menu"
+    [style.left.px]="ctxMenu.x"
+    [style.top.px]="ctxMenu.y"
+    (click)="$event.stopPropagation()">
+
+    <ng-container *ngIf="!ctxShowRoleOverlay && !ctxShowRecipeOverlay && !ctxShowProductOverlay && !ctxShowSopOverlay">
+      <!-- Configure action hidden from node options.
+      <button class="ctx-item" (click)="ctxConfigure($event)">
+        <mat-icon>settings</mat-icon> Configure
+      </button>
+      -->
+      <!-- Product assignment is intentionally parked for later use.
+      <button class="ctx-item" *ngIf="ctxCanAssignProduct" (click)="ctxAssignProduct($event)">
+        <mat-icon>inventory_2</mat-icon>
+        {{ ctxNode?.config?.['productId'] ? 'Change Product' : 'Assign Product' }}
+        <mat-icon class="ctx-arrow">chevron_right</mat-icon>
+      </button>
+      -->
+      <button class="ctx-item" *ngIf="ctxCanAssignRecipe" (click)="ctxAssignRecipe($event)">
+        <mat-icon>restaurant_menu</mat-icon>
+        {{ ctxNode?.config?.['recipeId'] ? 'Change Recipe' : 'Assign Recipe' }}
+        <mat-icon class="ctx-arrow">chevron_right</mat-icon>
+      </button>
+      <button class="ctx-item" *ngIf="ctxCanAttachSop" (click)="ctxAttachSop($event)">
+        <mat-icon>menu_book</mat-icon>
+        {{ ctxNode?.config?.['sopId'] ? 'Change SOP' : 'Attach SOP' }}
+        <mat-icon class="ctx-arrow">chevron_right</mat-icon>
+      </button>
+      <button class="ctx-item" (click)="ctxAssignRole($event)">
+        <mat-icon>badge</mat-icon>
+        {{ ctxNode?.assignedRole ? 'Change Role' : 'Assign Role' }}
+        <mat-icon class="ctx-arrow">chevron_right</mat-icon>
+      </button>
+      <!-- Duplicate action hidden from node options.
+      <button class="ctx-item" (click)="ctxDuplicate($event)">
+        <mat-icon>content_copy</mat-icon> Duplicate
+      </button>
+      -->
+      <div class="ctx-divider" *ngIf="ctxCanDelete"></div>
+      <button class="ctx-item ctx-danger" *ngIf="ctxCanDelete" (click)="ctxDelete($event)">
+        <mat-icon>delete_outline</mat-icon> Delete
+      </button>
+    </ng-container>
+
+    <ng-container *ngIf="ctxShowRoleOverlay">
+      <div class="ctx-role-header">
+        <button class="ctx-back" (click)="ctxShowRoleOverlay = false; $event.stopPropagation()">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+        Assign Role
+      </div>
+      <div *ngIf="ctxLoadingRoles" class="ctx-loading">
+        <mat-spinner diameter="16"></mat-spinner> Loading…
+      </div>
+      <div *ngIf="!ctxLoadingRoles" class="ctx-role-search">
+        <input
+          [(ngModel)]="ctxRoleSearch"
+          placeholder="Search roles…"
+          (click)="$event.stopPropagation()"
+        />
+      </div>
+      <div class="ctx-role-list" *ngIf="!ctxLoadingRoles">
+        <button
+          *ngFor="let r of ctxFilteredRoles"
+          class="ctx-item ctx-role-item"
+          [class.active]="ctxNode?.assignedRole?.id === r.id"
+          (click)="ctxSelectRole(r)">
+          <mat-icon>badge</mat-icon>
+          <span>
+            {{ r.label }}
+            <small *ngIf="r.meta">{{ r.meta }}</small>
+          </span>
+          <mat-icon *ngIf="ctxNode?.assignedRole?.id === r.id" class="ctx-check">check</mat-icon>
+        </button>
+        <div *ngIf="ctxFilteredRoles.length === 0" class="ctx-empty">No roles found</div>
+      </div>
+      <div class="ctx-divider" *ngIf="ctxNode?.assignedRole && !ctxLoadingRoles"></div>
+      <button class="ctx-item ctx-danger" *ngIf="ctxNode?.assignedRole && !ctxLoadingRoles" (click)="ctxClearRole($event)">
+        <mat-icon>person_remove</mat-icon> Remove Role
+      </button>
+    </ng-container>
+
+    <ng-container *ngIf="ctxShowRecipeOverlay">
+      <div class="ctx-role-header">
+        <button class="ctx-back" (click)="ctxShowRecipeOverlay = false; $event.stopPropagation()">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+        Assign Recipe
+      </div>
+      <div *ngIf="ctxLoadingRecipes" class="ctx-loading">
+        <mat-spinner diameter="16"></mat-spinner> Loading...
+      </div>
+      <div *ngIf="!ctxLoadingRecipes" class="ctx-role-search">
+        <input
+          [(ngModel)]="ctxRecipeSearch"
+          placeholder="Search recipes..."
+          (click)="$event.stopPropagation()"
+        />
+      </div>
+      <div class="ctx-role-list" *ngIf="!ctxLoadingRecipes">
+        <button
+          *ngFor="let recipe of ctxFilteredRecipes"
+          class="ctx-item ctx-role-item"
+          [class.active]="ctxNode?.config?.['recipeId'] === recipe.id"
+          (click)="ctxSelectRecipe(recipe)">
+          <mat-icon>restaurant_menu</mat-icon>
+          <span>
+            {{ recipe.displayName }}
+            <small *ngIf="recipe.expected_yield">Expected Yield: {{ recipe.expected_yield }}</small>
+          </span>
+          <mat-icon *ngIf="ctxNode?.config?.['recipeId'] === recipe.id" class="ctx-check">check</mat-icon>
+        </button>
+        <div *ngIf="ctxFilteredRecipes.length === 0" class="ctx-empty">No recipes found</div>
+      </div>
+      <div class="ctx-divider" *ngIf="ctxNode?.config?.['recipeId'] && !ctxLoadingRecipes"></div>
+      <button class="ctx-item ctx-danger" *ngIf="ctxNode?.config?.['recipeId'] && !ctxLoadingRecipes" (click)="ctxClearRecipe($event)">
+        <mat-icon>playlist_remove</mat-icon> Remove Recipe
+      </button>
+    </ng-container>
+
+    <ng-container *ngIf="ctxShowSopOverlay">
+      <div class="ctx-role-header">
+        <button class="ctx-back" (click)="ctxShowSopOverlay = false; $event.stopPropagation()">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+        Attach SOP
+      </div>
+      <div *ngIf="ctxLoadingSops" class="ctx-loading">
+        <mat-spinner diameter="16"></mat-spinner> Loading...
+      </div>
+      <div *ngIf="!ctxLoadingSops" class="ctx-role-search">
+        <input
+          [(ngModel)]="ctxSopSearch"
+          placeholder="Search SOPs..."
+          (click)="$event.stopPropagation()"
+        />
+      </div>
+      <div class="ctx-role-list" *ngIf="!ctxLoadingSops">
+        <button
+          *ngFor="let sop of ctxFilteredSops"
+          class="ctx-item ctx-role-item"
+          [class.active]="ctxNode?.config?.['sopId'] === sop.id"
+          (click)="ctxSelectSop(sop)">
+          <mat-icon>menu_book</mat-icon>
+          <span>
+            {{ sop.label }}
+            <small *ngIf="sop.meta">{{ sop.meta }}</small>
+          </span>
+          <mat-icon *ngIf="ctxNode?.config?.['sopId'] === sop.id" class="ctx-check">check</mat-icon>
+        </button>
+        <div *ngIf="ctxFilteredSops.length === 0" class="ctx-empty">No SOPs found</div>
+      </div>
+      <div class="ctx-divider" *ngIf="ctxNode?.config?.['sopId'] && !ctxLoadingSops"></div>
+      <button class="ctx-item ctx-danger" *ngIf="ctxNode?.config?.['sopId'] && !ctxLoadingSops" (click)="ctxClearSop($event)">
+        <mat-icon>playlist_remove</mat-icon> Remove SOP
+      </button>
+    </ng-container>
+
+    <!-- Product assignment overlay is intentionally parked for later use.
+    <ng-container *ngIf="ctxShowProductOverlay">
+      ...
+    </ng-container>
+    -->
+  </div>
+
+  <!-- ── SAVE DIALOG OVERLAY ── -->
+  <div class="save-dialog-overlay" *ngIf="showSaveDialog" (click)="closeSaveDialog()">
+    <div class="save-dialog-card" (click)="$event.stopPropagation()">
+
+      <!-- Header -->
+      <div class="save-dialog-header">
+        <div class="save-dialog-header-icon">
+          <mat-icon>save</mat-icon>
+        </div>
+        <div>
+          <h2 class="save-dialog-title">Save MBR</h2>
+          <p class="save-dialog-subtitle">Review details before saving</p>
+        </div>
+        <button class="save-dialog-close" (click)="closeSaveDialog()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <!-- Fields -->
+      <div class="save-dialog-body">
+
+        <div class="sdlg-field">
+          <label class="sdlg-label">
+            <mat-icon>description</mat-icon>
+            MBR Name <span class="sdlg-required">*</span>
+          </label>
+          <input
+            class="sdlg-input"
+            [(ngModel)]="dlgTitle"
+            placeholder="Enter MBR name…"
+            autofocus
+          />
+        </div>
+
+        <div class="sdlg-row">
+          <div class="sdlg-field">
+            <label class="sdlg-label">
+              <mat-icon>event</mat-icon>
+              Effective From
+            </label>
+            <input
+              class="sdlg-input"
+              type="date"
+              [(ngModel)]="dlgEffectiveFrom"
+            />
+          </div>
+          <div class="sdlg-field">
+            <label class="sdlg-label">
+              <mat-icon>event_available</mat-icon>
+              Effective To
+            </label>
+            <input
+              class="sdlg-input"
+              type="date"
+              [(ngModel)]="dlgEffectiveTo"
+            />
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer actions -->
+      <div class="save-dialog-footer">
+        <button class="sdlg-btn sdlg-cancel" (click)="closeSaveDialog()">Cancel</button>
+        <button class="sdlg-btn sdlg-save" (click)="confirmSave()" [disabled]="!dlgTitle.trim() || saving">
+          <mat-icon>{{ saving ? 'hourglass_empty' : 'save' }}</mat-icon>
+          {{ saving ? 'Saving…' : 'Save MBR' }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── VALIDATION OVERLAY ── -->
+  <div class="validation-overlay" *ngIf="showValidation && validationResult">
+    <div class="validation-panel">
+      <div class="val-header">
+        <span>Validation Results</span>
+        <button
+          mat-icon-button
+          type="button"
+          class="val-close-btn"
+          aria-label="Close validation results"
+          (click)="closeValidation()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <div class="val-summary" [class.pass]="validationResult.valid" [class.fail]="!validationResult.valid">
+        <mat-icon>{{ validationResult.valid ? 'check_circle' : 'cancel' }}</mat-icon>
+        <span>{{ validationResult.valid ? 'All checks passed!' : validationResult.errors.length + ' issue(s) found' }}</span>
+      </div>
+
+      <div class="val-errors" *ngIf="!validationResult.valid">
+        <div class="val-error" *ngFor="let err of validationResult.errors">
+          <mat-icon>warning</mat-icon>
+          <div>
+            <span class="err-rule">{{ err.rule }}</span>
+            <p>{{ err.message }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

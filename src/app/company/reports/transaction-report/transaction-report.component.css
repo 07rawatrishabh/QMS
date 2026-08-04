@@ -1,0 +1,46 @@
+thead > tr > th {
+  cursor: pointer;
+}
+
+thead th span {
+  visibility: hidden;
+}
+
+thead th.active span {
+  visibility: visible;
+}
+
+/* Item Code Dropdown - Multi-line display */
+::ng-deep .item-code-dropdown .multiselect-item-checkbox .option-text {
+  white-space: normal !important;
+  word-wrap: break-word !important;
+  overflow-wrap: break-word !important;
+  line-height: 1.3 !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  margin: 0 !important;
+}
+
+::ng-deep .item-code-dropdown .multiselect-item-checkbox {
+  white-space: normal !important;
+  height: auto !important;
+  min-height: auto !important;
+  padding: 4px 8px !important;
+}
+
+::ng-deep .item-code-dropdown .dropdown-selected {
+  white-space: normal !important;
+  word-wrap: break-word !important;
+  overflow-wrap: break-word !important;
+  line-height: 1.3 !important;
+  overflow: hidden !important;
+}
+
+::ng-deep .item-code-dropdown .dropdown-btn {
+  min-height: 38px !important;
+  height: auto !important;
+}

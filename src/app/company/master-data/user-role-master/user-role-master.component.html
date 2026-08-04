@@ -1,0 +1,76 @@
+<div class="page-container master-page">
+    <section class="hero-card">
+      <div>
+        <span class="hero-pill">Master Data Service</span>
+        <h1>User/Role Master</h1>
+        <p>Manage account provisioning, role governance, approval authority, and plant-aligned security ownership from one workspace.</p>
+        <div class="hero-actions">
+          <a class="hero-link" routerLink="/qms/users">Open Users</a>
+          <a class="hero-link hero-link--ghost" routerLink="/qms/roles">Open Roles</a>
+        </div>
+      </div>
+      <div class="metric-panel">
+        <div class="metric-box"><span>Users</span><strong>{{ users.length }}</strong></div>
+        <div class="metric-box"><span>Roles</span><strong>{{ roles.length }}</strong></div>
+        <div class="metric-box"><span>Inactive Users</span><strong>{{ inactiveUsers }}</strong></div>
+        <div class="metric-box"><span>Unassigned Users</span><strong>{{ unassignedUsers }}</strong></div>
+      </div>
+    </section>
+
+    <section class="summary-grid">
+      <mat-card>
+        <mat-card-content>
+          <div class="section-header">
+            <div><h2>Recent Users</h2><p>Latest provisioned or maintained accounts.</p></div>
+            <div class="section-actions">
+              
+                <a mat-raised-button color="primary" routerLink="/qms/users/new"><i class="material-icons">add</i> New</a>
+              
+              <a mat-button routerLink="/qms/users">View All</a>
+            </div>
+          </div>
+          <div class="record-list">
+            @for (user of users.slice(0, 8); track user.id) {
+              <a class="record-row" [routerLink]="['/qms/users', user.id]">
+                <div>
+                  <strong>{{ user.first_name }} {{ user.last_name }}</strong>
+                  <small>{{ user.employee_code || user.email }} - {{ user.site_name || 'No site' }}</small>
+                </div>
+                <span>{{ user.roles?.join(', ') || 'No role' }}</span>
+              </a>
+            } @empty {
+              <div class="empty-state">No users configured yet.</div>
+            }
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card>
+        <mat-card-content>
+          <div class="section-header">
+            <div><h2>Role Controls</h2><p>Operational authority and signature governance.</p></div>
+            <div class="section-actions">
+              
+                <a mat-raised-button color="primary" routerLink="/qms/roles/new"><i class="material-icons">add</i> New</a>
+              
+              <a mat-button routerLink="/qms/roles">View All</a>
+            </div>
+          </div>
+          <div class="insight-list">
+            @for (role of roles.slice(0, 8); track role.id) {
+              <a class="record-row" [routerLink]="['/qms/roles', role.id]">
+                <div>
+                  <strong>{{ role.name }}</strong>
+                  <small>{{ role.scope_type || 'Global' }} - {{ role.approval_level || 'None' }}</small>
+                </div>
+                <span>{{ role.requires_esign ? 'E-Sign' : 'No E-Sign' }}</span>
+              </a>
+            } @empty {
+              <div class="empty-state">No roles configured yet.</div>
+            }
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </section>
+  </div>
+

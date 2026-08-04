@@ -1,0 +1,199 @@
+<div class="form-builder-container">
+  <!-- Loader -->
+  <div *ngIf="loader" class="loader-overlay">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <h1>Edit Form</h1>
+    <div class="header-actions">
+      <button class="btn btn-secondary" (click)="cancelEdit()">
+        Cancel
+      </button>
+      <button class="btn btn-secondary" (click)="togglePreview()">
+        {{ isPreviewMode ? 'Edit Form' : 'Preview' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Edit Mode -->
+  <div *ngIf="!isPreviewMode" class="edit-mode">
+    <!-- Form Header -->
+    <div class="form-header">
+      <input type="text" class="form-title-input" [(ngModel)]="formTitle" placeholder="Form Title">
+    </div>
+
+    <!-- Form Fields -->
+    <div class="fields-container">
+      <div *ngFor="let field of formFields; let i = index; trackBy: trackById" class="field-card">
+
+        <div class="field-header">
+          <input type="text" class="field-label-input" [(ngModel)]="field.label" placeholder="Question">
+
+          <select class="field-type-select" [(ngModel)]="field.type">
+            <option *ngFor="let type of fieldTypes" [value]="type.value">
+              {{ type.label }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Field Content Based on Type -->
+        <div class="field-content">
+          <!-- Text Input -->
+          <div *ngIf="field.type === 'text'">
+            <input type="text" class="field-preview" [placeholder]="field.placeholder || 'Short answer text'" disabled>
+          </div>
+
+          <!-- Textarea -->
+          <div *ngIf="field.type === 'textarea'">
+            <textarea class="field-preview" [placeholder]="field.placeholder || 'Long answer text'" rows="3"
+              disabled></textarea>
+          </div>
+
+          <!-- Radio, Checkbox, Dropdown Options -->
+          <div *ngIf="field.type === 'radio' || field.type === 'checkbox' || field.type === 'dropdown'">
+            <div class="options-list">
+              <div *ngFor="let option of field.options; let j = index; trackBy: trackByIndex" class="option-item">
+                <span class="option-icon">
+                  <span *ngIf="field.type === 'radio'">○</span>
+                  <span *ngIf="field.type === 'checkbox'">☐</span>
+                  <span *ngIf="field.type === 'dropdown'">{{ j + 1 }}.</span>
+                </span>
+                <input type="text" class="option-input" [(ngModel)]="field.options![j]" placeholder="Option">
+                <button class="btn-icon" (click)="removeOption(field, j)" *ngIf="field.options!.length > 1">
+                  ✕
+                </button>
+              </div>
+            </div>
+            <button class="btn btn-text" (click)="addOption(field)">
+              + Add Option
+            </button>
+          </div>
+
+          <!-- Image Upload -->
+          <div *ngIf="field.type === 'image'">
+            <input type="file" class="field-preview" disabled>
+          </div>
+
+          <!-- Date -->
+          <div *ngIf="field.type === 'date'">
+            <input type="date" class="field-preview" disabled>
+          </div>
+        </div>
+
+        <!-- Field Actions -->
+        <div class="field-actions">
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="field.required">
+            Required
+          </label>
+
+          <div class="action-buttons">
+            <button class="btn-icon" (click)="duplicateField(i)" title="Duplicate">
+              ⎘
+            </button>
+            <button class="btn-icon" (click)="moveFieldUp(i)" [disabled]="i === 0" title="Move Up">
+              ↑
+            </button>
+            <button class="btn-icon" (click)="moveFieldDown(i)" [disabled]="i === formFields.length - 1"
+              title="Move Down">
+              ↓
+            </button>
+            <button class="btn-icon delete" (click)="removeField(i)" title="Delete">
+              🗑
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Field Button -->
+      <button class="btn btn-add-field" (click)="addField()">
+        + Add Question
+      </button>
+    </div>
+
+    <!-- Save Button -->
+    <div class="form-footer">
+      <button class="btn btn-primary" (click)="updateForm()">
+        Update Form
+      </button>
+    </div>
+  </div>
+
+  <!-- Preview Mode -->
+  <div *ngIf="isPreviewMode" class="preview-mode">
+    <div class="form-preview">
+      <div class="form-header preview">
+        <h2>{{ formTitle }}</h2>
+      </div>
+
+      <!-- Preview Fields -->
+      <div class="preview-fields">
+        <div *ngFor="let field of formFields; let i = index" class="preview-field">
+          <label class="preview-label">
+            {{ field.label }}
+            <span *ngIf="field.required" class="required-mark">*</span>
+          </label>
+
+          <!-- Text -->
+          <input *ngIf="field.type === 'text'" type="text" class="preview-input" [(ngModel)]="field.value"
+            [placeholder]="field.placeholder || 'Your answer'">
+
+          <!-- Textarea -->
+          <textarea *ngIf="field.type === 'textarea'" class="preview-input" [(ngModel)]="field.value"
+            [placeholder]="field.placeholder || 'Your answer'" rows="4"></textarea>
+
+          <!-- Radio -->
+          <div *ngIf="field.type === 'radio'" class="preview-options">
+            <label *ngFor="let option of field.options; let j = index" class="preview-option">
+              <input type="radio" [name]="field.id" [value]="option" [(ngModel)]="field.value">
+              {{ option }}
+            </label>
+          </div>
+
+          <!-- Image Upload -->
+          <div *ngIf="field.type === 'image'">
+            <input type="file" accept="image/*" class="preview-input" (change)="onImageSelect($event, field)">
+          </div>
+
+          <!-- Checkbox -->
+          <div *ngIf="field.type === 'checkbox'" class="preview-options">
+            <label *ngFor="let option of field.options; let j = index" class="preview-option">
+              <input type="checkbox" [value]="option" (change)="onCheckboxChange(field, option, $event)">
+              {{ option }}
+            </label>
+          </div>
+
+          <!-- Dropdown -->
+          <select *ngIf="field.type === 'dropdown'" class="preview-input" [(ngModel)]="field.value">
+            <option value="">Choose</option>
+            <option *ngFor="let option of field.options" [value]="option">
+              {{ option }}
+            </option>
+          </select>
+
+          <!-- Date -->
+          <input *ngIf="field.type === 'date'" type="date" class="preview-input" [(ngModel)]="field.value">
+        </div>
+      </div>
+
+      <!-- Submit Buttons -->
+      <div class="preview-actions">
+        <button class="btn btn-primary">
+          Submit
+        </button>
+        <button class="btn btn-secondary" (click)="resetForm()">
+          Clear Form
+        </button>
+      </div>
+
+      <!-- Submitted Data Display -->
+      <div *ngIf="submittedData" class="submitted-data">
+        <h3>Form Submitted Successfully!</h3>
+        <pre>{{ submittedData | json }}</pre>
+      </div>
+    </div>
+  </div>
+</div>
+

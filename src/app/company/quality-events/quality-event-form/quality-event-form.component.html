@@ -1,0 +1,66 @@
+<div class="page-container">
+    <div class="tt-page-band">
+      <div class="tt-main-container">
+        <div class="tt-page-row">
+          <div class="col">
+            <h2 class="tt-page-title">{{ isEdit ? 'Update Quality Event' : 'Add Quality Event' }}</h2>
+          </div>
+          <button class="tt-btn ai-trigger-btn" (click)="aiOpen=true" title="AI Assist">
+            <i class="fas fa-robot"></i>
+          </button>
+          <a class="tt-btn tt-btn-gradient" routerLink="/qms/quality-events">
+            <i class="material-icons">arrow_back</i>
+            <span>Back</span>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="tt-card">
+      <div class="tt-card-body">
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          <div class="tt-form-grid">
+            <div class="tt-col-12">
+              <div class="tt-form-section">1. Event Information</div>
+            </div>
+
+            <div class="tt-field-block tt-col-3">
+              <label class="tt-label">Quality Event ID</label>
+              <input class="tt-control" formControlName="event_id" readonly
+                style="background:#f1eff7;color:#6d6780;cursor:not-allowed;"
+                placeholder="Auto-generated on save" />
+            </div>
+
+            <div class="tt-field-block tt-col-6" [ngClass]="{ 'tt-field-invalid': isFieldInvalid('title') }">
+              <label class="tt-label">Title <span class="tt-req">*</span></label>
+              <input class="tt-control" formControlName="title" placeholder="Enter Event Title" />
+              @if (isFieldInvalid('title')) {
+                <div class="tt-error-message">{{ getFieldLabel('title') }} is required</div>
+              }
+            </div>
+
+            <div class="tt-field-block tt-col-6">
+              <label class="tt-label">Event Type</label>
+              <input class="tt-control" formControlName="event_type" placeholder="Enter Event Type" />
+            </div>
+
+            <div class="tt-field-block tt-col-12" [ngClass]="{ 'tt-field-invalid': isFieldInvalid('description') }">
+              <label class="tt-label">Description <span class="tt-req">*</span></label>
+              <textarea class="tt-textarea" formControlName="description" placeholder="Enter Description"></textarea>
+              @if (isFieldInvalid('description')) {
+                <div class="tt-error-message">{{ getFieldLabel('description') }} is required</div>
+              }
+            </div>
+
+            <div class="tt-col-12">
+              <div class="tt-actions">
+                <a class="tt-btn tt-btn-secondary" routerLink="/qms/quality-events">Cancel</a>
+                <button class="tt-btn tt-btn-gradient" type="submit" [disabled]="loading">Save</button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+<app-ai-panel context="quality_event" [open]="aiOpen" (apply)="applyAi($event)" (closePanel)="aiOpen=false" />

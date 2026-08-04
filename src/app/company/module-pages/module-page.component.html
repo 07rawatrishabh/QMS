@@ -1,0 +1,79 @@
+<div class="page-container module-page">
+    <section class="module-hero">
+      <span class="module-pill">{{ service }}</span>
+      <div class="module-copy">
+        <div>
+          <h1>{{ title }}</h1>
+          <p>{{ description }}</p>
+          @if (intro) { <p class="module-intro">{{ intro }}</p> }
+        </div>
+        <span class="module-status">{{ status }}</span>
+      </div>
+    </section>
+
+    @if (steps.length) {
+      <section class="module-section">
+        <div class="section-heading"><h2>Workflow Outline</h2><p>Stage progression taken from the sample frontend.</p></div>
+        <div class="step-grid">@for (step of steps; track step; let idx = $index) { <div class="step-chip"><span>{{ idx + 1 }}</span><strong>{{ step }}</strong></div> }</div>
+      </section>
+    }
+
+    @if (sections.length) {
+      <section class="module-section">
+        <div class="section-heading"><h2>Reference Form Layout</h2><p>Fields suggested for the modules that still do not have full implementation.</p></div>
+        <div class="preview-card-grid">
+          @for (section of sections; track section.title) {
+            <mat-card><mat-card-content>
+              <div class="section-heading section-heading--compact"><h3>{{ section.title }}</h3><p>{{ section.description }}</p></div>
+              <div class="preview-grid">
+                @for (field of section.fields; track field.label) {
+                  <div class="preview-field" [style.gridColumn]="'span ' + (field.span || 1)">
+                    <label>{{ field.label }}</label>
+                    <div class="preview-control">{{ field.value }}</div>
+                  </div>
+                }
+              </div>
+            </mat-card-content></mat-card>
+          }
+        </div>
+      </section>
+    }
+
+    @if (tables.length) {
+      <section class="module-section">
+        <div class="section-heading"><h2>Reference Grid Preview</h2><p>Sample line items and review tables for future CRUD implementation.</p></div>
+        <div class="preview-card-grid">
+          @for (table of tables; track table.title) {
+            <mat-card><mat-card-content>
+              <div class="section-heading section-heading--compact"><h3>{{ table.title }}</h3><p>{{ table.description }}</p></div>
+              <div class="table-wrap">
+                <table class="preview-table">
+                  <thead><tr>@for (column of table.columns; track column.key) { <th>{{ column.label }}</th> }</tr></thead>
+                  <tbody>@for (row of table.rows; track $index) { <tr>@for (column of table.columns; track column.key) { <td>{{ row[column.key] }}</td> }</tr> }</tbody>
+                </table>
+              </div>
+            </mat-card-content></mat-card>
+          }
+        </div>
+      </section>
+    }
+
+    @if (quickLinks.length) {
+      <section class="module-section">
+        <div class="section-heading"><h2>Available In This Application</h2><p>Mapped to existing modules so the navigation is complete today.</p></div>
+        <div class="link-grid">
+          @for (link of quickLinks; track link.route) {
+            <a class="module-link-card" [routerLink]="link.route"><i class="material-icons">{{ link.icon }}</i><span>{{ link.label }}</span></a>
+          }
+        </div>
+      </section>
+    }
+
+    @if (highlights.length) {
+      <mat-card><mat-card-content>
+        <div class="section-heading"><h2>Planned Scope</h2><p>Use this scaffold to align navigation and module ownership before full implementation.</p></div>
+        <div class="highlight-grid">@for (item of highlights; track item) { <div class="highlight-item"><i class="material-icons">task_alt</i><span>{{ item }}</span></div> }</div>
+      </mat-card-content></mat-card>
+    }
+  </div>
+

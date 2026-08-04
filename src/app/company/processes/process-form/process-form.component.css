@@ -1,0 +1,6 @@
+thead > tr > th { cursor: pointer; }
+
+.successBadge {
+  background-color: #c2ffcc;
+  color: #0a8a2a;
+}

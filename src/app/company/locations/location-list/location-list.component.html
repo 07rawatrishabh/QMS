@@ -1,0 +1,78 @@
+<div class="page-container">
+    <div class="tt-page-band">
+      <div class="tt-main-container">
+        <div class="tt-page-row">
+          <div class="col">
+            <h2 class="tt-page-title">Locations</h2>
+          </div>
+          
+            <a class="tt-btn tt-btn-gradient" routerLink="/qms/locations/new">
+              <i class="material-icons">add</i>
+              <span>Add Location</span>
+            </a>
+          
+        </div>
+      </div>
+    </div>
+
+    <div class="tt-card">
+      <div class="tt-card-header">
+        <div class="tt-filter-row">
+          <div class="tt-field-block search">
+            <label class="tt-label">Search</label>
+            <input class="tt-control" [(ngModel)]="search" (ngModelChange)="load()" placeholder="Search Location" />
+          </div>
+        </div>
+      </div>
+
+      <div class="tt-card-body">
+        <div class="tt-table-wrap">
+          <table class="tt-table">
+            <thead>
+              <tr>
+                <th>Sr No.</th>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Parent Location</th>
+                <th>Type</th>
+                <th>Storage</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of items; track item.id; let i = $index) {
+                <tr>
+                  <td>{{ i + 1 }}</td>
+                  <td>{{ item.location_id }}</td>
+                  <td>{{ item.name }}</td>
+                  <td>{{ item.parent_location_name || '-' }}</td>
+                  <td>{{ item.location_type || '-' }}</td>
+                  <td>{{ item.storage_condition || '-' }}</td>
+                  <td><span class="status-chip {{ item.status }}">{{ item.status }}</span></td>
+                  <td>
+                    <div class="tt-icon-actions">
+                      
+                        <a class="tt-icon-btn" [routerLink]="['/qms/locations', item.id]" title="Edit">
+                          <i class="fa fa-edit"></i>
+                        </a>
+                        <button class="tt-icon-btn warn" type="button" (click)="del(item.id)" title="Delete">
+                          <i class="fa fa-trash"></i>
+                        </button>
+                      
+                    </div>
+                  </td>
+                </tr>
+              }
+              @if (!items.length) {
+                <tr>
+                  <td colspan="8" class="tt-empty">No Record Found</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
